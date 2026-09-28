@@ -13,9 +13,11 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 | F5 | no fix: cross-time cuts ≤11% where windowed drifts | Equal-q random/archive cross pairs do not span enough corrective signal under soft BT + gradual η in high-d (C4 Q5 table) | C5 Q8: oldest_cross / contrast_cross; Q9: checked_reward / ensemble_LCB pessimism | pending C5 | open |
 | F6 | κ non-specific: no-drift p95 = 1.0 | κ is a ratio; when wᵀm≈0 under no-drift (or exact-null), κ→1 regardless of true drift risk | C5 Q10: κ_abs (scale-normalized) and κ_gated (require wᵀm > 2 SE) | pending C5 | open |
 
-## Iteration log
+## Iteration log (C5)
 
-### Iter 1 (Q5/Q6) — 2026-09-28
+### C5 runtime iter0 — 2026-09-28
+Killed first sim_c5.py after ~28min wall / 300min CPU with zero flushed output: full-buffer BT-MLE + 5× ensemble every round at T=48 was intractable.
+**Fix (not criterion):** truncate fit to last MAX_FIT=400 pairs; skip ensemble unless needed; flush prints. Re-run.
 | ID | Failure | Cause | Fix | Dev result | Status |
 |----|---------|-------|-----|------------|--------|
 | F4/Q5 | no (β,d) eligible; cut_ratio≈0.93–0.99 | High-d archive polluted with on-policy drifted φ; cross pairs lose clean–current span; fixed_cross barely helps | Freeze archive to initial clean-only samples; raise N_pairs_HD=100, N_ROUNDS_HD=12 (criteria unchanged) | pending re-run | in progress |
