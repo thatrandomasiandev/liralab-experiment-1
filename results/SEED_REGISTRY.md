@@ -23,8 +23,8 @@ Statuses: `used-completed` | `queued` | `reserved` | `retired` | `unknown on CAR
 | 21051–21060 | Stoc teacher prereg Arm M (Mistake ε=0.2); amendment keeps as PRIMARY M | `STOC_TEACHER_PREREG.md` (`835d62f`); `STOC_TEACHER_AMENDMENT_2026-09-28.md` (`d539557`); `nullspace_stoc_teacher_walker.job` | reserved / queued | — |
 | 21061–21070 | Stoc amendment PRIMARY A80 (`bt_matched`, target_acc=0.80); was parent S_match | same | reserved / queued | — |
 | 21071–21080 | Stoc amendment SECONDARY S_match (fixed Stoc β=0.25); was parent S_high | same | reserved / queued | — |
-| **21081–21083** | **New held-out H1** (null-space dumps; fresh seeds) | `NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md`; `nullspace_heldout_h1_walker.job` (post-AMENDMENT2) | reserved (no data for these seeds; verify empty on CARC before submit) | — |
-| **21084–21088** | **New held-out H2** (+5 → n=8) | AMENDMENT2 | reserved; **check CARC before use** | — |
+| **21081–21083** | **New held-out H1** (null-space dumps; fresh seeds) | `NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md`; `NULLSPACE_HELDOUT_AMENDMENT3_2026-09-28.md`; `nullspace_heldout_h1_walker.job` | reserved; **CARC empty verified 2026-09-28** (Josh: ls → No such file or directory for 2108x) | — |
+| **21084–21088** | **New held-out H2** (+5 → n=8) | AMENDMENT2; AMENDMENT3 covers 2108x empty-check | reserved; 2108x empty on CARC as of 2026-09-28; re-check before use | — |
 | 21101–21103 | Optional Oracle held-out control C1 | `HELD_OUT_FREEZE_RM_GRID_PLAN.md` | reserved | — |
 | 22021–22023 | Quadruped held-out reserved (Fork C narrow) | grid plan §; `STOC_TEACHER_PREREG.md` collision table | reserved | — |
 | 30001–30003 | Null-space planted-drift mechanism test | `nullspace_planted_walker.job` (`c30a0b7` / secondary prereg) | reserved / queued | — |
