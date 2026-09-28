@@ -240,6 +240,59 @@ Under the conditions of Lemma~\ref{lem:cross-linear} with fixed $q>0$, $\that_2\
 \end{corollary}
 
 %----------------------------------------------------------------------
+\section{C3 / H1: Fisher information vs teacher discrimination}
+%----------------------------------------------------------------------
+\begin{proposition}[\texorpdfstring{Fisher $I_{22}$ vs $|\Delta\phi_2|$ under BT}{Fisher I22 vs delta}]\label{prop:fisher-bt}
+Fix a pair difference $\Delta\phi=(\Delta_1,\delta)$ and $\thstar=(1,0)^\top$, so the true margin is
+$m^\star=\Delta_1$ (independent of $\delta$).
+Under a correctly specified BT teacher with scale $\beta>0$,
+$\mathbb{P}(y=1)=\sigma(\beta m^\star)$, the Fisher information for $\theta$ at $\thstar$ has
+\[
+I_{22}(\thstar)=\beta^2\,\sigma(\beta m^\star)\big(1-\sigma(\beta m^\star)\big)\,\delta^2
+\le \tfrac{\beta^2}{4}\,\delta^2.
+\]
+Hence as $|\delta|\to 0$, $I_{22}=O(\delta^2)$. Softer teachers (smaller $\beta$) shrink the
+prefactor $\beta^2\sigma(1-\sigma)$ when $|\beta m^\star|$ is not tiny, so less information
+accrues per unit $\delta^2$.
+\end{proposition}
+\begin{proof}
+Standard Bernoulli–logistic Fisher: score $=\beta(y-p)\Delta\phi$,
+$I=\beta^2 p(1-p)\,\Delta\phi\Delta\phi^\top$ with $p=\sigma(\beta m^\star)$.
+\end{proof}
+
+\begin{proposition}[\texorpdfstring{Deterministic$+$Mistake and Equal teachers}{Mistake and Equal}]\label{prop:fisher-hard}
+\textbf{(b)~Deterministic$+$Mistake $\varepsilon$.}
+Labels are $y=\mathbf{1}\{m^\star>0\}$ flipped w.p.\ $\varepsilon$ (B-Pref Mistake).
+Fitting BT-MLE is \emph{misspecified}: Zhu Lemma~3.1 rates do not apply as stated.
+The \emph{observed} BT Hessian at a fitted $\that$ still has the form
+$\sum_i \sigma(\inner{\that}{\Delta\phi_i})(1-\sigma)\,\Delta\phi_i\Delta\phi_i^\top$, so the
+$(2,2)$ curvature remains $O(\delta^2)$ when $|\Delta\phi_2|=\delta$.
+Under symmetric $\varepsilon<1/2$, direction recovery on the \emph{identified} subspace is
+\UNVERIFIED{} as a theorem (sim: acc$=$Bayes in \texttt{sim\_c3.py}).
+Hard labels have $\mathrm{Var}(y)=\varepsilon(1-\varepsilon)$ (vs near $1/4$ for soft BT on small
+margins), so residual within-window $\delta\neq 0$ corrects $\that_2$ more sharply---consistent
+with closed-loop Mistake drift\_frac$\approx 0$ while soft BT drifts.
+
+\textbf{(c)~Equal / threshold $\tau$.}
+If $|m^\star|<\tau$, B-Pref sets the label to tie ($-1$) / skip: that pair contributes
+$0$ to the MLE. Pairs with small margins are dropped; if small $|\delta|$ co-occurs with
+small $|m^\star|$, Equal removes the weak-$\delta$ information. If $|m^\star|\ge\tau$ always,
+Equal coincides with the deterministic teacher on kept pairs.
+
+\textbf{(d)~BT$+$Mistake.}
+Effective success probability $p_{\mathrm{eff}}=(1-\varepsilon)\sigma(\beta m^\star)+\varepsilon(1-\sigma)$;
+BT-MLE remains misspecified unless $\varepsilon=0$. Fisher under the true law is
+\UNVERIFIED{} here; proxy $\beta^2 p_{\mathrm{eff}}(1-p_{\mathrm{eff}})\delta^2$.
+\end{proposition}
+
+\begin{remark}[Finite-information link]
+Proposition~\ref{prop:fisher-bt} sharpens Lemma~\ref{lem:finite-info}: if
+$\sum_t\E[(\Delta\phi_2^{(t)})^2]<\infty$ then $\sum_t I_{t,2}<\infty$ under BT.
+Hard teachers do not create Fisher from $\delta=0$, but they increase SNR for correcting
+$\theta_2$ whenever a soft policy still produces rare clean--quirk pairs.
+\end{remark}
+
+%----------------------------------------------------------------------
 \section{T3 / O9: equal-composition steering}
 %----------------------------------------------------------------------
 \begin{definition}[Drift-spanning score]
@@ -282,9 +335,11 @@ T1 under Mistake & \UNVERIFIED{} & sim support \\
 Prop.\ post-drift static & \textbf{Proven} & was mislabeled T2 \\
 T2-dyn BR absorption & \textbf{Proven} & Thm.~\ref{thm:t2dyn-br} \\
 T2-dyn rate / finite info & \textbf{Proven} & Thm.~\ref{thm:t2dyn-rate} \\
-T2-dyn endogenous entry & \UNVERIFIED{} & sim \\
+T2-dyn endogenous entry & \UNVERIFIED{} & sim H4 basin \\
 T3 asym.\ $q>0$ & \textbf{Proven} given T1 & \\
-Steer $\succ$ cross\_rand (high $d$) & Empirical & see SUMMARY \\
+Steer $\succ$ cross\_rand (high $d$) & Empirical FAIL & SUMMARY / C3 \\
+Fisher $I_{22}$ vs $|\delta|$ (BT) & \textbf{Proven} & Prop.~\ref{prop:fisher-bt} \\
+Mistake/Equal Fisher claims & Partial / \UNVERIFIED{} & Prop.~\ref{prop:fisher-hard} \\
 T4 $\kappa\equiv 1$ exact null & \textbf{Proven} & \\
 \bottomrule
 \end{tabular}

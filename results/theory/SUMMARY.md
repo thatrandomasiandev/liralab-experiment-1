@@ -1,112 +1,83 @@
-# Theory package SUMMARY (revised 2026-09-28)
+# Theory package SUMMARY (revised 2026-09-28, C3)
 
-**Commit target:** `Theory: closed-loop drift theorem, high-d steering test, Mistake-noise check.`  
-**Paths:** `theory.tex` (+ `theory.pdf`), `sim_separation.py`, `figures/`, `ATTACKS.md`, this file.  
-**Novelty framing:** T1 = Zhu reuse; old “T2” demoted to post-drift static Prop.; C1 = T2-dyn (partially proven).
-
----
-
-## Item 3 FIRST — Does steer beat cross_random in high d?
-
-**No.** Equal composition \(q\cdot N\) cross-time + \((1-q)N\) windowed, same \(N\), steer pool \(10\times\) then top-\(qN\), \(n=40\) seeds. Point estimates usually favor **cross_random** (negative cross−steer).
-
-| d | regret windowed | regret cross_rand | regret audit | regret steer | cross−steer mean [CI] | CI excludes 0? | Verdict |
-|---|-----------------|-------------------|--------------|--------------|----------------------|----------------|---------|
-| 8 | 0.159 [0.147,0.172] | 0.130 [0.116,0.145] | 0.131 [0.118,0.144] | 0.145 [0.131,0.159] | −0.015 [−0.035,0.005] | **no** | **NO_SEPARATION** |
-| 32 | 0.160 [0.148,0.173] | 0.131 [0.118,0.143] | 0.136 [0.124,0.150] | 0.145 [0.131,0.159] | −0.014 [−0.035,0.006] | **no** | **NO_SEPARATION** |
-| 128 | 0.217 [0.194,0.238] | 0.201 [0.183,0.217] | 0.206 [0.188,0.223] | 0.204 [0.187,0.221] | −0.003 [−0.022,0.017] | **no** | **NO_SEPARATION** |
-
-**\(q\times N\) sweep at \(d=32\)** (cross−steer regret; all **NO_SEPARATION**):
-
-| q | N | cross−steer [CI] |
-|---|---|------------------|
-| 0.1 | 30 | −0.018 [−0.044,0.007] |
-| 0.1 | 60 | −0.009 [−0.029,0.010] |
-| 0.3 | 30 | +0.000 [−0.029,0.028] |
-| 0.3 | 60 | −0.012 [−0.028,0.004] |
-
-**Multi-nuisance init** (θ̂ bias on axes 1–3, \(d=32\), \(q=0.3\), \(N=60\)): cross−steer \(+0.000\) [−0.014,0.015], **NO_SEPARATION**.
-
-**Implication for C3 / method claim:** under this linear toy with equal composition, C3 reduces to **“spend budget on cross-time pairs”**; scoring by \(|\langle\Delta\phi,Um\rangle|\) does **not** beat uniform archive–current pairs. Do not tune the toy until steer wins. Walker method prereg must treat steer≻cross_random as an open empirical bet, not a theory consequence.
+**Prereg:** `C3_PLAN.md` committed as `f1bbfee` *before* H1–H4 runs.  
+**Artifacts:** `sim_c3.py`, `sim_c3_summary.json`, `figures/c3_*.png`, `theory.tex` Props.~Fisher.
 
 ---
 
-## Item 1 — Dynamic theorem status
+## C3 verdicts vs `C3_PLAN.md` (read first)
 
-| Claim | Status |
-|-------|--------|
-| T1 Zhu Lemma 3.1 | Cited reuse |
-| T1 under Mistake (Walker teacher) | **UNVERIFIED** as Zhu instance; sim support only (direction recovery on identified subspace) |
-| Prop. (post-drift static separation) | **PROVEN** (was mislabeled T2) |
-| T2-dyn BR absorption once \(\hat\theta_2>\alpha\hat\theta_1\) | **PROVEN** |
-| T2-dyn finite-info / rate condition | **PROVEN** (summable \(V_t\) ⇒ non-vanishing width) |
-| T2-dyn endogenous entry into failure from arbitrary pre-drift SGD+SAC | **UNVERIFIED** |
-| Cross-time \(q>0\) ⇒ linear info ⇒ recovery (asymp.) | **PROVEN** given T1 |
-| Steer ≻ cross_rand (high \(d\)) | **Not supported** by sim (above) |
+| Hyp | Verdict | One-line |
+|-----|---------|----------|
+| **H1** | **PASS** | BT drift_frac rises as β decreases (hard→soft): ∞/8/4→0.00, 2→0.28, 1→0.72, 0.5→0.85, 0.25→0.97. Mistake/Equal stay ≈0 (secondary axes do **not** show the Equal pattern). |
+| **H2** | **FAIL** | For all η∈{0.05…1.0} at BT β=0.25: mean κ lead = 0.00 [0,0], frac(lead>0)=0. |
+| **H3** | **FAIL** | d∈{8,32}: adaptive matches fixed on regret (clause 1 OK) and uses ≪50% cross pairs (clause 2 OK because κ rarely exceeds κ*=0.5), but does **not** beat random_trigger (clause 3 FAIL; CIs include 0). |
+| **H4** | **DELIVERABLE_PASS** | Basin structured (grid std 0.35): soft BT + high init drift; hard/∞ and init=0 do not. Exact-BR entry proven (T2-dyn); soft endogenous path UNVERIFIED. |
 
-O6 stays **partial**: closed-loop C1 has a proven absorption + rate skeleton, not a full PEBBLE existence theorem.
+Chosen β for H2/H3 (first with drift_frac≥0.5 from soft end in code): **0.25**.
 
 ---
 
-## Closed-loop simulation (primary; \(n=40\))
+## H1 details (teacher discrimination)
 
-Soft policy, \(N=24\) pairs/round, \(T=10\), \(q=0.3\) for cross/steer. Pre-drift inits \(\beta\in\{0.1,0.8\}\) vs \(\alpha=0.3\).
+B-Pref map: Stoc=`teacher_beta>0`; Mistake=`beta=-1`+`eps_mistake`; Equal=`thres_equal`; Skip=`thres_skip`; Myopic=`gamma<1` (`reward_model.py` `get_label`).
 
-### BT, init \(\beta=0.8>\alpha\)
+| Teacher | drift_frac [CI] |
+|---------|-----------------|
+| BT β=0.25 | 0.97 [0.93,1.00] |
+| BT β=0.5 | 0.85 [0.72,0.95] |
+| BT β=1 | 0.72 [0.57,0.85] |
+| BT β=2 | 0.28 [0.15,0.42] |
+| BT β=4,8,∞ | 0.00 |
+| Mistake ε∈{0,0.1,0.2} | 0.00 |
+| Mistake ε=0.3 | 0.03 [0.00,0.07] |
+| Equal τ∈{0.05,0.15,0.30} | 0.00 |
+| BT β=1 + Mistake 0.1/0.2 | 0.75 / 0.85 |
 
-| Arm | Drift frac | Final regret | Final κ | frac κ≤regret order | mean κ lead (rounds) | acc−Bayes |
-|-----|------------|--------------|---------|---------------------|----------------------|-----------|
-| windowed | **0.75** | 0.225 [0.198,0.252] | 1.000 | **1.00** | **0.0** (same round) | **0.000** |
-| cross_random | 0.10 | 0.043 [0.028,0.060] | ≈0 | — | — | 0.000 |
-| steer | 0.12 | 0.037 [0.019,0.058] | ≈0 | — | — | 0.000 |
-
-Held-out windowed accuracy stays at Bayes (gap 0) while windowed regret grows — static separation signature under the soft loop.
-
-### BT, init \(\beta=0.1<\alpha\)
-
-| Arm | Drift frac | Final regret |
-|-----|------------|--------------|
-| windowed | 0.17 | 0.102 [0.076,0.129] |
-| cross_random | 0.00 | 0.024 [0.015,0.034] |
-| steer | 0.12 | 0.052 [0.030,0.078] |
-
-### Mistake \(\varepsilon\in\{0.1,0.2\}\), init \(\beta=0.8\)
-
-| ε | Arm | Drift frac | Final regret | acc−Bayes |
-|---|-----|------------|--------------|-----------|
-| 0.1 | windowed | **0.00** | 0.036 [0.036,0.036] | 0.000 |
-| 0.1 | cross_random | 0.00 | 0.019 [0.017,0.021] | 0.000 |
-| 0.1 | steer | 0.00 | 0.029 [0.026,0.033] | 0.000 |
-| 0.2 | windowed | **0.00** | 0.037 [0.037,0.037] | 0.000 |
-| 0.2 | cross_random | 0.00 | 0.023 [0.019,0.027] | 0.000 |
-| 0.2 | steer | 0.00 | 0.034 [0.028,0.040] | 0.000 |
-
-**Plain reading:** under BT + high init bias, windowed closed-loop drifts often; κ crosses 0.5 in the **same round** as regret (lead 0; order-frac 1.0). Under Mistake \(\varepsilon\in\{0.1,0.2\}\) in this soft-policy toy, windowed did **not** produce high drift rates (unlike Walker). Do not claim Mistake reproduces T2-dyn absorption here — mark as sim limitation / UNVERIFIED transfer. Acc−Bayes = 0 under all teachers (pairwise ranking matches Bayes on the window).
+**Theory:** Prop.~Fisher BT proven (`theory.tex`); Mistake/Equal misspecification noted; direction recovery under Mistake UNVERIFIED as theorem.
 
 ---
 
-## Single-shot secondary (post-drift static Prop.; equal composition)
+## H2 details (κ lead under gradual η)
 
-| Arm | Regret | Acc−Bayes | κ |
-|-----|--------|-----------|---|
-| windowed | **0.300** \(=c\) | 0.000 | 1.000 |
-| cross_random | 0.083 [0.045,0.128] | 0.000 | — |
-| audit | 0.083 [0.045,0.128] | 0.000 | — |
-| steer | 0.105 [0.060,0.150] | 0.000 | ≈0 |
+BT β=0.25, init (1,0.8), η blend, 20 rounds, n=40. Lead = round(regret≥0.15)−round(κ≥0.5).
 
-Again: cross_random ≤ steer on regret (CIs overlap). Static Prop. windowed: acc=Bayes, regret\(=c\).
+All η: lead 0.00 [0.00,0.00], frac>0 = 0.0 (both fire same round). **FAIL** entire sweep. O37 stands.
+
+---
+
+## H3 details (κ-triggered queries)
+
+| d | fixed regret | adaptive regret | rand regret | ad−fx [CI] | rd−ad [CI] | cross ratio ad/fx | PASS? |
+|---|--------------|-----------------|-------------|------------|------------|-------------------|-------|
+| 8 | 0.215 | 0.219 | 0.215 | +0.004 [−0.010,0.019] | −0.004 [−0.021,0.012] | 0.0025 | **FAIL** (clause 3) |
+| 32 | 0.219 | 0.219 | 0.217 | ~0 [−0.017,0.017] | ~0 CI∋0 | ~0 | **FAIL** (clause 3) |
+
+κ almost never crosses 0.5 in high-d at β=0.25, so adaptive ≈ windowed; “budget ≤50%” is vacuous.
+
+---
+
+## H4 details (entry basin)
+
+Heatmap `figures/c3_h4_entry_basin.png`: drift_frac ↑ with init \(\hat\theta_2/\hat\theta_1\) and ↓ with teacher β. At β=∞ or 4: all 0. At init=0: all 0. Sufficient condition proven: exact BR + \(\hat\theta_2>\alpha\hat\theta_1\) ⇒ absorb (T2-dyn). Soft SGD entry **UNVERIFIED**.
+
+---
+
+## Prior O9 / static (commits 2cbf1b9, a11af32)
+
+**Steer ≁≻ cross_random** in high-d equal composition (NO_SEPARATION). C3 method claim stays “cross-time queries,” not steer scoring.
 
 ---
 
 ## latexmk
 
-- **Success:** yes — `theory.pdf` (5 pp).
-- **Warnings:** none (hyperref `\texorpdfstring` on theorem titles).
+- **Success:** yes — `theory.pdf` (6 pp).
+- **Warnings:** none (`\texorpdfstring`).
 
 ---
 
 ## Ready / Not evidence / To claim
 
-1. **Ready:** Demotion of static Prop.; T2-dyn absorption + rate theorems; honest O9 high-d **NO_SEPARATION** under equal composition + \(q\times N\) sweep; closed-loop BT drift with acc=Bayes.
-2. **Not evidence yet:** Walker neural κ; Mistake⇒drift in the toy; steer≻cross on Walker; endogenous soft-SGD entry theorem; multi-round κ *lead* (here lead=0).
-3. **To claim C3 as “steer”:** need Walker equal-budget pilot where steer−cross CI excludes 0; otherwise reframe C3 as cross-time querying.
+1. **Ready:** H1 BT discrimination PASS + Fisher prop; H4 basin map; honest H2/H3 FAIL; O36/O37.
+2. **Not evidence yet:** κ lead under other teachers/inits; κ-triggered win when κ actually fires; Walker Mistake ≠ toy Mistake transfer theorem.
+3. **To claim diagnostic lead / adaptive queries:** need a setting where κ exceeds κ* *before* regret with CI lead>0, then re-run H3.
