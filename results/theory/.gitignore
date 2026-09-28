@@ -1,0 +1,7 @@
+# LaTeX build junk (theory package)
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.log
