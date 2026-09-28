@@ -17,4 +17,8 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 | ID | Failure | Cause | Fix | Dev result | Status |
 |----|---------|-------|-----|------------|--------|
 | F4/Q5 | no (β,d) eligible; cut_ratio≈0.93–0.99 | High-d archive polluted with on-policy drifted φ; cross pairs lose clean–current span; fixed_cross barely helps | Freeze archive to initial clean-only samples; raise N_pairs_HD=100, N_ROUNDS_HD=12 (criteria unchanged) | pending re-run | in progress |
-| F2/Q6 | κ*=1.0 from β=∞; lead_κ nan; lead_κpred=−1 | Exact-null κ≡1 on m∥e₂ under no-drift → 95th pct=1; trigger never informative; κ_pred fires after regret | Calibrate κ on ‖m‖>ε gated κ_along(m_cur); treat non-finite/‖m‖ small as 0 in no-drift pool | pending re-run | in progress |
+### Iter 2 (Q5/Q6) — 2026-09-28
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| F4/Q5 | still no eligible; cut≈0.94–1.05 after clean archive | Abrupt η=1 absorbs into quirk before fixed_cross can correct θ̂ | Run Q5 selection+arms at η=0.2 (C4_PLAN does not lock Q5 η; Q6 locks 0.2) | pending | in progress |
+| F2/Q6 | κ* still 1.0; lead_κpred≈−1 | κ_pred scored before MLE fit; fires after regret round | Reorder 2d loop: collect→fit→κ_pred look-ahead→blend→regret; calibrate κ on m_pred-gated values | pending | in progress |

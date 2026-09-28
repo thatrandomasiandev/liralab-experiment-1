@@ -299,19 +299,9 @@ def run_2d_lead(
     buf_d: List[np.ndarray] = []
     buf_y: List[np.ndarray] = []
     k_traj, kp_traj, r_traj = [], [], []
-    m_axis = np.array([0.0, 1.0])
 
     for r in range(n_rounds):
-        all_d = np.vstack(buf_d) if buf_d else np.zeros((0, 2))
-        tgt = soft_psi(theta)
-        psi_next = blend_psi(psi, tgt, eta)
-        m_axis = np.array([0.0, 1.0])
-        m_pred = np.array([psi_next[0] - psi[0], psi_next[1] - psi[1]])
-        # prefer m_pred for κ_pred; κ uses m_axis only if ||Δψ|| large else m_pred direction of unchecked growth
-        m_kap = m_axis if abs(psi[1] - 0.0) > M_NORM_EPS else m_pred
-        kap = kappa_along(all_d, theta, m_kap)
-        kpred = kappa_along(all_d, theta, m_pred)
-
+        # 1) collect windowed pairs under current ψ
         deltas, labels = [], []
         for _ in range(n_pairs):
             a, b = sample_episode(psi, rng), sample_episode(psi, rng)
@@ -323,13 +313,22 @@ def run_2d_lead(
             labels.append(y)
         buf_d.append(np.asarray(deltas))
         buf_y.append(np.asarray(labels, dtype=float))
+        # 2) fit
         theta = fit_bt_mle(np.vstack(buf_d), np.concatenate(buf_y), theta0=theta)
         if abs(theta[0]) > 1e-8:
             theta = theta / abs(theta[0])
             if theta[0] < 0:
                 theta = -theta
+        all_d = np.vstack(buf_d)
+        # 3) κ / κ_pred look-ahead AFTER fit, BEFORE blend
         tgt = soft_psi(theta)
-        psi = blend_psi(psi, tgt, eta)
+        psi_next = blend_psi(psi, tgt, eta)
+        m_pred = np.array([psi_next[0] - psi[0], psi_next[1] - psi[1]])
+        m_kap = np.array([0.0, 1.0]) if abs(psi_next[1]) > M_NORM_EPS else m_pred
+        kap = kappa_along(all_d, theta, m_kap)
+        kpred = kappa_along(all_d, theta, m_pred)
+        # 4) blend then regret
+        psi = psi_next
         reg = delayed_regret(psi) if delayed_harm else regret_of_psi(psi)
         k_traj.append(kap)
         kp_traj.append(kpred)
@@ -500,11 +499,11 @@ def main() -> None:
     for d in dims:
         for beta in betas:
             win_rows = [
-                run_hd(s + 10 * d + int(100 * beta) + i, d, bt_beta=beta, schedule="windowed", eta=1.0)
+                run_hd(s + 10 * d + int(100 * beta) + i, d, bt_beta=beta, schedule="windowed", eta=0.2)
                 for i, s in enumerate(seeds)
             ]
             fx_rows = [
-                run_hd(s + 20 * d + int(100 * beta) + i, d, bt_beta=beta, schedule="fixed_cross", eta=1.0)
+                run_hd(s + 20 * d + int(100 * beta) + i, d, bt_beta=beta, schedule="fixed_cross", eta=0.2)
                 for i, s in enumerate(seeds)
             ]
             w_reg = float(np.mean([r["final_regret"] for r in win_rows]))
@@ -556,7 +555,7 @@ def main() -> None:
                     d,
                     bt_beta=float("inf"),
                     schedule="windowed",
-                    eta=1.0,
+                    eta=0.2,
                     record_all_kappa=True,
                 )
                 pool_k.extend(row["all_kappa"])
@@ -584,12 +583,12 @@ def main() -> None:
                     schedule="kappa_trigger",
                     kappa_star=k_star,
                     kappa_pred_star=kp_star,
-                    eta=1.0,
+                    eta=0.2,
                 )
                 fires = [j for j, k in enumerate(kt["kappa_traj"]) if k > k_star]
                 rows["kappa_trigger"].append(kt)
                 rows["fixed_cross"].append(
-                    run_hd(base + 1, d, bt_beta=beta, schedule="fixed_cross", eta=1.0)
+                    run_hd(base + 1, d, bt_beta=beta, schedule="fixed_cross", eta=0.2)
                 )
                 rows["kappa_pred_trigger"].append(
                     run_hd(
@@ -599,7 +598,7 @@ def main() -> None:
                         schedule="kappa_pred_trigger",
                         kappa_star=k_star,
                         kappa_pred_star=kp_star,
-                        eta=1.0,
+                        eta=0.2,
                     )
                 )
                 rng = np.random.default_rng(base + 3)
@@ -613,7 +612,7 @@ def main() -> None:
                         schedule="random_trigger",
                         trigger_rounds=rand_f,
                         kappa_star=k_star,
-                        eta=1.0,
+                        eta=0.2,
                     )
                 )
                 rows["kappa_lag"].append(
@@ -624,7 +623,7 @@ def main() -> None:
                         schedule="kappa_lag",
                         trigger_rounds=fires,
                         kappa_star=k_star,
-                        eta=1.0,
+                        eta=0.2,
                     )
                 )
 
