@@ -1,0 +1,396 @@
+% Null-space / unchecked-gain drift --- paper skeleton
+% NeurIPS 2026 style (official neurips_2026.sty in this directory).
+% Rule: never invent results. Every numeric Exp1 claim cites a JSON key in a LaTeX comment.
+% Pending analyses use \todo[inline]{PENDING: ...} or \todo[inline]{UNVERIFIED}.
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{construction}{Construction}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\thstar}{\theta^{\star}}
+\newcommand{\that}{\hat{\theta}}
+\newcommand{\SigD}{\Sigma_{\mathcal{D}}}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+
+\title{Unchecked-Gain Drift under Windowed Preference Queries:\\
+Mechanism, Diagnostic, and Steering}
+
+\author{
+  Anonymous Authors\\
+  Affiliation\\
+  Address\\
+  \texttt{email}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Pairwise preference losses identify a reward model only through segment differences, so estimation error is controlled in the semi-norm induced by the empirical covariance of those differences.
+When both segments of each online query come from a sliding window of the same evolving policy---as in PEBBLE---shared behavioral drift cancels in the difference features, and the direction of policy improvement can remain weakly checked while held-out pairwise accuracy stays high.
+We study this closed-loop failure mode (unchecked-gain / ``null-space'' drift): a mechanism claim, a label-free diagnostic $\kappa$ for the share of proxy gain along unchecked directions, and query steering that spends budget on pairs spanning that direction.
+This is a skeleton: empirical slots are marked pending; static identifiability is credited to prior theory.
+\end{abstract}
+
+%----------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+%----------------------------------------------------------------------
+
+Preference-based reinforcement learning (PbRL) fits a scalar reward model (RM) from pairwise segment comparisons and then optimizes a policy against that proxy.
+The structural fact is well known: preferences constrain the RM only along differences of compared segments, leaving weakly covered directions of the feature space underdetermined
+\citep{zhu2023principled,skalse2023invariance}.
+Separately, low preference error need not imply low regret once a policy is optimized
+\citep{fluri2025perils,gao2023scaling}.
+Online PbRL has debated whether queries should hug the current policy
+\citep{hu2024qpa}
+or diversify across policies
+\citep{kadokawa2025dapper}.
+
+We study a failure mode that sits in that gap.
+When both segments of each query are drawn from a \emph{sliding window of the same evolving policy}---as in PEBBLE~\citep{lee2021pebble}---shared behavioral drift cancels in segment-difference features $\Delta g$, so the direction of policy improvement $m$ can remain unchecked even while held-out pairwise accuracy stays high.
+We call the resulting self-reinforcing climb of proxy reward along that direction \emph{unchecked-gain drift} (plan branding: ``null-space drift''; we soften the name per O26).
+
+\paragraph{Exp1 observation (diagnostic $n{=}3$).}
+On Walker-walk with a Mistake teacher at $\varepsilon{=}0.2$ and RM freeze at $190$k steps, three development seeds show matched freeze held-out preference accuracy with opposite episode-level proxy--true rankings.
+% SOURCE: results/ruiqi_three_asks_summary.json
+%   protocol.freeze_step = 190000
+%   protocol.seeds = [12348, 20011, 20012]
+%   protocol.teacher = "Mistake ε=0.2"
+%   q2_freeze_predictors[seed=12348].freeze_heldout ≈ 0.5967
+%   q2_freeze_predictors[seed=20011].freeze_heldout ≈ 0.5983
+%   q2_freeze_predictors[seed=12348].final_true_last20 ≈ 42.98
+%   q2_freeze_predictors[seed=20011].final_true_last20 ≈ 646.34
+%   q1_timing["12348"].first_neg_roll_corr_after_100k = 123000
+%   q1_timing["12348"].collapse_step_roll20_lt100 = 229000
+%   q1_timing["12348"].anti_align_precedes_collapse = true
+%   claim (string)
+Seed $12348$ reaches freeze held-out accuracy $\approx 0.597$ and collapses (final true return $\approx 43$ on the last-$20$ mean), while seed $20011$ reaches $\approx 0.598$ held-out with final true $\approx 646$; log proxy--true anti-alignment on the failing seed begins near $123$k and precedes collapse near $229$k.
+% SOURCE: results/multiseed_summary.json
+%   runs[seed=12348].final_heldout = 0.5967, final_true = 44.2491, failed = true
+%   runs[seed=20011].final_heldout = 0.5983, final_true = 644.6507, failed = false
+%   runs[seed=20012].final_heldout = 0.6383, final_true = 864.3075, failed = false
+%   n_failed = 1 (among the ε=0.2 development trio in this dump)
+The same pattern appears in the multiseed summary finals ($44$ vs $645$ vs $864$ true return; held-out $0.597$ / $0.598$ / $0.638$).
+This is a development autopsy only ($n{=}3$, one failure); it motivates the mechanism, not a paper-scale claim.
+
+\paragraph{Contributions.}
+Following the novelty rewrite in \texttt{results/review/NOVELTY\_VERDICT.md}~\S2--\S3:
+\begin{itemize}
+  \item[\textbf{C1}] \textbf{Dynamic / closed-loop claim.}
+  Under policy improvement on $\hat r$ with sliding-window same-policy pairwise queries, the improvement direction $m$ is systematically weakly checked (shared components cancel in $\Delta g$), so unchecked gain can self-reinforce---explaining matched held-out accuracy with divergent returns without requiring large visitation shift.
+  The \emph{static} last-layer / $\SigD$ fact is \textbf{not} claimed as novel: it is credited to Zhu et al.\ and Skalse et al.\ (Section~\ref{sec:mech}).
+  \item[\textbf{C2}] \textbf{Operational diagnostic.}
+  $\kappa_t = (w^\top U m)/(w^\top m)$ as a label-free, ground-truth-free early indicator of the share of proxy gain attributable to unchecked directions, from preference buffer + episode archive.
+  \item[\textbf{C3}] \textbf{Direction-targeted queries.}
+  Spend preference budget on pairs scored by $|\inner{\Delta g}{U m}|$ (current window $\times$ archive), distinct in objective from information-gain and disagreement sampling---to be tested against equal-budget baselines (Section~\ref{sec:method}).
+\end{itemize}
+
+%----------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+%----------------------------------------------------------------------
+
+\paragraph{Positioning.}
+Pairwise preference losses identify a reward model only through segment \emph{differences}, so estimation error is controlled in the semi-norm induced by the empirical covariance $\SigD$ of those differences~\citep{zhu2023principled}; equivalently, preferences leave a soft null space of weakly checked directions~\citep{skalse2023invariance}.
+Separately, low preference error does not imply low regret once a policy is optimized~\citep{fluri2025perils,gao2023scaling}, and online PbRL work has debated whether queries should hug the current policy~\citep{hu2024qpa} or diversify across policies~\citep{kadokawa2025dapper}.
+We study a failure mode that sits in the gap: when both segments of each query are drawn from a sliding window of the same evolving policy---as in PEBBLE~\citep{lee2021pebble}---shared behavioral drift cancels in $\Delta g$, so the direction of policy improvement can remain unchecked even while held-out pairwise accuracy stays high.
+
+\paragraph{Static identifiability and error--regret.}
+Skalse et al.~\citep{skalse2023invariance} characterize preference invariances and partial identifiability; Zhu et al.~\citep{zhu2023principled} bound BT MLE error by $\SigD^{-1}$ widths (our static T1 is a cited reuse of their Lemma~3.1).
+Fluri et al.~\citep{fluri2025perils} show that low training preference error need not imply low policy regret under shift into low-coverage regions; Karwowski et al.~\citep{karwowski2023goodhart} and Gao et al.~\citep{gao2023scaling} study Goodhart / overoptimization phenomena.
+Wolf et al.~\citep{wolf2025overoptimisation} document iterated RLHF overoptimization empirically (LLM setting).
+
+\paragraph{Query--policy geometry.}
+QPA~\citep{hu2024qpa} argues that query--policy misalignment hurts PbRL and recommends hugging $d^\pi$; our mechanism is a foil---only hugging the current window can leave the improvement direction unchecked, so a fraction of budget should compare current vs.\ past.
+DAPPER~\citep{kadokawa2025dapper} selects policy-to-policy pairs for discriminability; SENIOR~\citep{ni2025senior} and PBRR~\citep{hatgiskessell2025pbrr} use related but distinct selection scores.
+RIME~\citep{cheng2024rime} targets noisy preferences; EvalStop~\citep{zhang2026evalstop} detects overoptimization via world feedback after the fact.
+PEBBLE / B-Pref~\citep{lee2021pebble,lee2021bpref} supply our experimental substrate (disagreement sampling as a baseline).
+
+\paragraph{PreferenceEKF (O30) --- complementary.}
+Concurrent subspace Bayesian preference learning in our lab~\citep{zhou2026preferenceekf} (PreferenceEKF) supplies a scalable posterior for soft uncheckedness $U$; we do \textbf{not} claim that operator.
+PreferenceEKF uses uncertainty for classical InfoGain / disagreement acquisition in an offline-pool $\to$ IQL loop; we study closed-loop unchecked-gain under online PEBBLE + windowed queries, with $\kappa$ and drift-spanning steer.
+Optional implementation merge (EKF posterior as drop-in $U$) is collaboration-dependent; claims stay separate.
+
+\paragraph{InfoGain / disagreement vs.\ steering (O31) --- to be tested.}
+Information-gain maximizes average uncertainty reduction; PEBBLE disagreement fires on ensemble variance of candidate pairs.
+Neither objective equals covering the policy movement's unchecked component via $|\inner{\Delta g}{U m}|$ on archive$\times$current pairs~\citep{zhou2026preferenceekf,lee2021pebble,hu2024qpa,ni2025senior}.
+\todo[inline]{PENDING: O31 equal-budget bake-off (steer vs.\ feed\_type=1 disagreement vs.\ random vs.\ audits-only); objective distinctness is argued in NOVELTY\_VERDICT \S5, empirics open.}
+
+%----------------------------------------------------------------------
+\section{Background}
+\label{sec:background}
+%----------------------------------------------------------------------
+
+\paragraph{PbRL and Bradley--Terry.}
+A teacher provides pairwise preferences over trajectory segments.
+Under the Bradley--Terry (BT) model, $P(\sigma_1 \succ \sigma_2) = \sigma(R(\sigma_1)-R(\sigma_2))$ with segment return $R(\sigma)=\sum_t r(s_t,a_t)$.
+The RM $\hat r_\theta$ is trained by cross-entropy on labeled pairs; only differences of segment scores enter the loss.
+
+\paragraph{PEBBLE (our configuration).}
+We use PEBBLE~\citep{lee2021pebble} on DMControl Walker-walk via B-Pref~\citep{lee2021bpref}:
+ensemble RM (3 MLPs, $3\times 256$ LeakyReLU, tanh output); segment length $50$; queries from the last $\texttt{max\_size}{=}100$ episodes of the current policy (both segments from the same recent window); scripted Mistake teacher with flip probability $\varepsilon$; SAC policy learning with experience relabeling; RM updates every $\texttt{num\_interact}$ steps until $\texttt{max\_feedback}$, then freeze.
+Ground-truth environment reward is used for evaluation only (never as the training target).
+
+%----------------------------------------------------------------------
+\section{Mechanism}
+\label{sec:mech}
+%----------------------------------------------------------------------
+
+\subsection{Static fact (cited; not a contribution)}
+\label{sec:static}
+
+Preferences constrain the last-layer / linear parameter only through difference features.
+Writing $\hat r(s,a)=\tanh(w^\top\phi(s,a)+b)$ with penultimate features $\phi$, segment gradients $g(\sigma)=\sum_t \tanh'(z_t)\phi(s_t,a_t)$ yield BT gradients proportional to $g(\sigma_1)-g(\sigma_2)$.
+Directions orthogonal (or weakly covered) relative to $\mathrm{span}\{\Delta g_i\}$ are unchecked by the teacher~\citep{skalse2023invariance,zhu2023principled}.
+Soft uncheckedness $U=\tau(F+\tau I)^{-1}$ with Fisher $F=\sum_i \Delta g_i\Delta g_i^\top$ is the Laplace / Gaussian BT posterior width (equivalently $\SigD^{-1}$ confidence width)---not a new lemma.
+
+\begin{theorem}[T1 --- cited reuse of Zhu et al.\ Lemma~3.1]
+\label{thm:t1}
+\textbf{Source:} Zhu, Jordan \& Jiao, ICML 2023 / arXiv:2301.11270, Lemma~3.1
+(as restated in \texttt{results/theory/theory.tex}).
+Under their BT linear assumptions, with probability $\ge 1-\delta$,
+\[
+\norm{\that-\thstar}_{\SigD+\lambda I}
+\le C\sqrt{\frac{d+\log(1/\delta)}{\gamma^2 n}+\lambda B^2},
+\]
+hence for any $v$, $|\inner{\that-\thstar}{v}|\le R_n\,\norm{v}_{(\SigD+\lambda I)^{-1}}$.
+\end{theorem}
+\todo[inline]{UNVERIFIED: T1 under Mistake teacher (Walker uses deterministic+Mistake flips; Zhu Lemma 3.1 assumes correctly specified BT). Sim support only; see theory.tex remark.}
+
+\subsection{Post-drift static separation (former ``T2''; not the closed-loop claim)}
+\label{sec:prop-static}
+
+The statement previously labeled ``T2'' in early drafts is a \emph{post-drift} proposition: once the query window has already collapsed along a null feature, windowed queries cannot correct $\that$, and exact best response keeps constant true regret while held-out accuracy matches Bayes.
+That is the static Skalse/Zhu coverage fact under a PEBBLE-style window---\textbf{not} contribution C1.
+
+\begin{assumption}[Window already collapsed on feature $2$]
+\label{ass:window}
+After time $t_\star$, every episode in the window has identical coordinate~$2$ (zero within-window variance on $\phi_2$).
+\end{assumption}
+
+\begin{construction}[Family $\mathcal{M}_{\mathrm{sep}}$]
+\label{cons:sep}
+$d=2$, $\thstar=(1,0)^\top$, episodes $\Phi_1=\psi_1+\sigma\eta$, $\Phi_2=\psi_2$,
+admissible set $\psi_1\le 1-\alpha\psi_2$, exact BR / soft policy, warm-start $\that_2=\beta>\alpha$.
+\end{construction}
+
+\begin{proposition}[Post-drift static separation]
+\label{prop:static}
+In $\mathcal{M}_{\mathrm{sep}}$ under Assumption~\ref{ass:window}, with windowed-only queries and $\that_2=\beta>\alpha\that_1$:
+\begin{enumerate}
+  \item held-out windowed pairwise accuracy equals Bayes accuracy (gap $\delta=0$ under BT; both $1-\varepsilon$ in expectation under Mistake);
+  \item exact BR has true regret $c=\alpha>0$ for every budget $N$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Closed-loop claim (C1) --- placeholder}
+\label{sec:t2dyn}
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{
+\textbf{PLACEHOLDER --- closed-loop dynamic theorem (revision in progress).}\\[0.4em]
+The novel C1 claim is a \emph{dynamic} theorem: under policy improvement on $\hat r$ with sliding-window same-policy queries, the loop endogenously enters and sustains a regime where information along the drift coordinate stays finite (policy concentrates faster than preferences accrue coverage), so $\that$ need not converge and regret can remain bounded away from zero with positive probability; a fixed fraction of cross-time pairs restores linear information growth.\\[0.35em]
+\texttt{results/theory/theory.tex} currently provides a proven \emph{absorption} skeleton (exact BR once a threshold is crossed) and a \emph{rate / finite-information} condition, but \textbf{endogenous entry from arbitrary pre-drift PEBBLE/SAC dynamics is not fully proven}.
+A revised closed-loop theorem statement will replace this box.
+\todo[inline]{UNVERIFIED: full endogenous closed-loop theorem under PEBBLE-like SGD+SAC (theory.tex T2-dyn entry; revision in progress).}
+}}
+\end{center}
+
+\paragraph{Proven lemmas/theorems from the current theory package (partial C1 skeleton).}
+We record the statements that \emph{are} fully checked in \texttt{theory.tex}, without equating them to the placeholder above.
+
+\begin{lemma}[Finite information implies non-vanishing posterior width]
+\label{lem:finite-info}
+Suppose $\sum_{t=1}^\infty I_{t,j}<\infty$ a.s.\ and ridge $\lambda\ge 0$.
+Then the cumulative Fisher $F_{\infty,jj}<\infty$ a.s., so the Gaussian / Laplace width
+$(F_{\infty,jj}+\lambda)^{-1/2}$ stays bounded away from $0$.
+\end{lemma}
+
+\begin{theorem}[T2-dyn --- absorption under exact BR]
+\label{thm:t2dyn-br}
+In $\mathcal{M}_{\mathrm{sep}}$ with exact BR and windowed-only queries ($q=0$):
+if at any round $\that_2>\alpha\that_1$, then BR selects the quirk corner, Assumption~\ref{ass:window} holds thereafter,
+and Proposition~\ref{prop:static} applies for all later rounds.
+Consequently, if the initialization satisfies $\mathbb{P}(\that_2^{(0)}>\alpha\that_1^{(0)})=p>0$, then with probability at least $p$ the closed loop absorbs in the failure regime in one step.
+\end{theorem}
+
+\begin{theorem}[T2-dyn --- rate condition]
+\label{thm:t2dyn-rate}
+Maintain a soft policy with temperatures $(\tau_{\mathrm{pol},t})$ and windowed-only queries.
+Suppose the proxy margin process stays in $\{m_\theta\ge\gamma\}$ for all $t\ge t_0$ on an event $E$ of probability $p>0$,
+and $\sum_{t\ge t_0}\exp(-\gamma/\tau_{\mathrm{pol},t})<\infty$.
+Then on $E$, $\sum_t V_t<\infty$, hence $\sum_t I_{t,2}<\infty$, and Lemma~\ref{lem:finite-info} applies.
+If additionally the soft policy's mean regret is $\ge c'>0$ whenever $m_\theta\ge\gamma$, then $\liminf_t\mathrm{Reg}(\pi_t)\ge c'$ on $E$.
+\end{theorem}
+
+\begin{corollary}[Cross-time prevents absorption]
+\label{cor:cross}
+Under a fixed fraction $q>0$ of archive--current pairs with non-vanishing expected squared gap on the drift coordinate, $\that_2\to 0$ in probability (asymptotically), so the BR threshold fails for large $T$ and regret $\to 0$.
+\end{corollary}
+\todo[inline]{UNVERIFIED: finite-sample constants in Corollary~\ref{cor:cross}.}
+
+%----------------------------------------------------------------------
+\section{Diagnostic $\kappa$}
+\label{sec:kappa}
+%----------------------------------------------------------------------
+
+Definitions match the Phase~1 amendment
+(\texttt{NULLSPACE\_PHASE1\_PREREG\_AMENDMENT\_2026-09-28.md})
+and secondary prereg
+(\texttt{NULLSPACE\_PHASE1\_SECONDARY\_PREREG.md}).
+Parent prereg formulas are retained where the amendment did not change them.
+
+\paragraph{Features (per ensemble member $k$).}
+Penultimate $\phi\in\R^{256}$; pre-tanh logit $z=w^\top\phi+b$;
+segment feature $g(\sigma)=\sum_t \tanh'(z_t)\phi(s_t,a_t)$;
+episode feature $=$ same formula on the full episode.
+All quantities use the \textbf{current} RM at the checkpoint.
+
+\paragraph{Per-member Fisher / soft $U$ / movement (amendment).}
+For each member $k$ independently, on train preference pairs only:
+\begin{align}
+  \Delta g_i &= g_k(\sigma_{1i})-g_k(\sigma_{2i}), \\
+  F_k &= \sum_i \Delta g_i\Delta g_i^\top, \\
+  \tau_k &= 0.05 \times \text{(mean positive eigenvalue of $F_k$)}, \\
+  U_k &= \tau_k (F_k + \tau_k I)^{-1}, \\
+  m_k &= \overline{g_k}(\mathrm{archive}_t) - \overline{g_k}(\mathrm{archive}_{t-\Delta}), \\
+  \kappa_k &= \frac{w_k^\top U_k m_k}{w_k^\top m_k}, \qquad
+  \rho_k = \frac{\norm{U_k m_k}}{\norm{m_k}}.
+\end{align}
+Primary lag $\Delta=40{,}000$ env steps (sensitivity $20{,}000$);
+nearest-archive match within $\pm \texttt{num\_interact}/2$ of $t-\Delta$.
+Skip rows with $\norm{m_k}<10^{-12}$ or $|w_k^\top m_k|<10^{-12}$.
+Primary aggregates: $\kappa_{\mathrm{mean}}=\mathrm{mean}_k\kappa_k$, $\rho_{\mathrm{mean}}=\mathrm{mean}_k\rho_k$,
+$\mathrm{ens\_spread}=\mathrm{std}_k(w_k^\top m_k)$.
+$\kappa$ uses the \textbf{reward head only} (no SAC entropy bonus).
+
+\paragraph{Secondary metrics (report-only; secondary prereg).}
+Curvature-weighted Fisher $F_k^{\mathrm{curv}}=\sum_i p_i(1-p_i)\Delta g_i\Delta g_i^\top$ (S1);
+empirical-Bayes $\tau$ and $\kappa(\tau)$ curves (S2);
+calibrated uncheckedness $\kappa_{\mathrm{cal}}=P(w^\top m>0\mid D)$ under Laplace (S3);
+null-direction / label-shuffle percentiles (S4);
+full-network $\kappa$ via \texttt{torch.func} (S5);
+predicted $w^\top m$ vs.\ actual $\Delta\hat r$ (S6);
+principal angles of top-$k$ eigenspaces of $F$, $k\in\{10,50\}$ (S7);
+policy-mean $\kappa$ on $10$ mean-action episodes (S8; do not claim offline $=$ online);
+SAC $\alpha$ beside $\kappa$ (S9);
+lead-time monitors vs.\ roll20-true / EvalStop-style / anti-align (S10).
+
+\begin{proposition}[$\kappa$ in the exact null]
+\label{prop:kappa}
+If $F=\mathrm{diag}(f_1,0)$ and $m\parallel e_2$, then $\kappa(\tau)=1$ for all $\tau>0$.
+Under soft null eigenvalue $\lambda_m$, $\kappa=\tau/(\lambda_m+\tau)$.
+\end{proposition}
+
+\todo[inline]{PENDING: Phase 1 $\kappa$ kill-test on seeds 12348/20011/20012 (NULLSPACE\_PHASE1\_PREREG + amendment); no Phase 1 GPU numbers in this draft.}
+
+%----------------------------------------------------------------------
+\section{Method: query steering}
+\label{sec:method}
+%----------------------------------------------------------------------
+
+At each RM update, replace a fraction $q$ of standard windowed queries with \emph{drift-spanning} pairs:
+candidates $(\sigma_1,\sigma_2)$ with $\sigma_1$ from the current window and $\sigma_2$ from an older archive at lag $\Delta$;
+score $s(\sigma_1,\sigma_2)=|\inner{\Delta g}{U m}|/\norm{\Delta g}$; take top-$k$ (optionally mixed with disagreement).
+Equal total preference budget vs.\ baselines.
+Progress audits (time-only current-vs-past pairs) are the special case without $U m$ scoring.
+Checked-reward relabeling (pessimism along $U$) is optional and \textbf{not} the lead contribution (least novel; ensemble LCB / Zhu pessimistic MLE lineage).
+
+\begin{theorem}[T3 --- asymptotic recovery under equal composition]
+\label{thm:t3}
+With fixed $q\in(0,1]$, $n_s=\lfloor qN\rfloor$ archive--current pairs each round (steer or any spanning rule with $|\Delta\phi_j|\ge\Delta_{\min}$),
+BT labels, and Zhu Lemma~3.1: as the number of rounds $T\to\infty$, $\mathrm{Reg}\to 0$ in probability in $\mathcal{M}_{\mathrm{sep}}$.
+Finite-sample constants are unmarked pending a full check.
+\end{theorem}
+\todo[inline]{UNVERIFIED: finite-sample constants in Theorem~\ref{thm:t3}.}
+
+\todo[inline]{PENDING: method design may change --- high-d equal-composition linear sim found NO\_SEPARATION of steer vs.\ cross\_random (theory SUMMARY Item 3); Walker pilot must decide whether C3 is ``Um-scored steer'' or ``spend budget on cross-time pairs.'' Do not claim steer $\succ$ cross\_random until that result lands.}
+
+%----------------------------------------------------------------------
+\section{Experiments}
+\label{sec:experiments}
+%----------------------------------------------------------------------
+
+Structure only. Every result cell is pending a named run / prereg.
+
+\subsection{Development autopsy (Exp1; already logged, not paper-scale)}
+Diagnostic Walker Mistake $\varepsilon{=}0.2$ trio motivating C1 (Section~\ref{sec:intro}).
+\todo[inline]{PENDING: cite only results/multiseed\_summary.json + results/ruiqi\_three\_asks\_summary.json; no new numbers here.}
+
+\subsection{Phase 1 --- $\kappa$ kill-test}
+Seeds $12348$ / $20011$ / $20012$; $260$k; \texttt{dump\_nullspace}; PASS on pre-collapse and freeze $\kappa$ separation
+(\texttt{NULLSPACE\_PHASE1\_PREREG.md} + amendment).
+\todo[inline]{PENDING: Phase 1 GPU run + RESULTS commit (prereg PASS/FAIL).}
+
+\subsection{Phase 1 secondary / controls}
+Oracle $\varepsilon{=}0$ $\kappa$ distribution; planted-drift mechanism test; secondary S1--S12.
+\todo[inline]{PENDING: nullspace\_oracle\_walker / nullspace\_planted\_walker jobs + secondary probe outputs.}
+
+\subsection{Theory / linear sim}
+Closed-loop absorption rates; Mistake transfer; high-d steer vs.\ cross\_random.
+\todo[inline]{PENDING: promote only pre-registered sim tables from results/theory/ after theory revision lands; do not paste unverified sim as paper findings here.}
+
+\subsection{Method pilot}
+Equal-budget steer vs.\ disagreement vs.\ cross\_random / audits on Walker; log steered-pair share and $\kappa$ trajectories.
+\todo[inline]{PENDING: METHOD\_PILOT\_PREREG (not yet written) + pilot PASS rule.}
+
+\subsection{Held-out / scale-out}
+Held-out seed grid (H2); base-rate failure frequency; second task / teacher panel / PrefPPO arm as scoped.
+\todo[inline]{PENDING: HELD\_OUT\_FREEZE\_RM\_GRID\_PLAN H1/H2; BASE\_RATE\_PREREG; E4 FULL\_EVAL\_PREREG.}
+
+%----------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limitations}
+%----------------------------------------------------------------------
+
+We pre-state scoped limitations from the objection register (\texttt{results/review/OBJECTIONS.md}) rather than closing them in this draft.
+
+\begin{itemize}
+  \item \textbf{O13 (scripted teachers).}
+  All preference labels come from B-Pref scripted teachers (Mistake / related); we do not claim transfer to human feedback without a human study.
+  \item \textbf{O34 (dense locomotion).}
+  Walker-walk provides dense GT returns that make collapse visually obvious; the claim may weaken on sparse or visual-reward tasks until a second domain is run.
+  \item \textbf{O1 / O10 / O14 (scope of evidence).}
+  Development evidence is $n{=}3$ seeds, one failure, one task, one algo (PEBBLE/SAC). Paper-scale claims require held-out seeds, base-rate reporting, and/or an explicit Walker-Mistake-only scope lock.
+  \item \textbf{O26 (naming).}
+  ``Null-space drift'' overclaims algebraic nullity when $U$ is soft; we prefer \emph{unchecked-gain share} / preference-coverage gap in the narrative, reserving exact nullity for the linear toy.
+  \item \textbf{O29 (GT reward).}
+  True return and collapse monitors use environment GT reward for evaluation only; the learner never trains on GT.
+  \item \textbf{O16 / O25 (systems).}
+  Archive + steer overhead and ports beyond PEBBLE are unmeasured; method claims may remain PEBBLE-scoped until overhead tables and ports exist.
+\end{itemize}
+
+\section*{Acknowledgments}
+\todo[inline]{PENDING: acknowledgments after non-anonymous version.}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
