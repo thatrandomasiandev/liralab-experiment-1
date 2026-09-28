@@ -39,6 +39,8 @@ conda activate "${CARC_ENV_NAME}"
 
 export MUJOCO_GL=egl
 export PYOPENGL_PLATFORM=egl
+# O35: CUDA BLAS workspace for deterministic algorithms
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
 EPS=0.2
 SEED_LIST=(12348 20011 20012)
@@ -76,5 +78,6 @@ python -u train_PEBBLE.py \
   onpolicy_acc_episodes=3 \
   save_rm_every_update=true \
   dump_nullspace=true \
+  deterministic=true \
   eval_frequency=20000 \
   experiment="PEBBLE_nullspace_phase1_m0.2"

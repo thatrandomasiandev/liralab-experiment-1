@@ -97,7 +97,8 @@ class RewardModel:
                  teacher_eps_skip=0, 
                  teacher_eps_equal=0,
                  val_fraction=0.0,
-                 fixed_ref_size=0):
+                 fixed_ref_size=0,
+                 rm_init_bias=0.0):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -111,6 +112,7 @@ class RewardModel:
         self.max_size = max_size
         self.activation = activation
         self.size_segment = size_segment
+        self.rm_init_bias = float(rm_init_bias)
         
         self.capacity = int(capacity)
         self.buffer_seg1 = np.empty((self.capacity, size_segment, self.ds+self.da), dtype=np.float32)
@@ -188,6 +190,19 @@ class RewardModel:
             self.paramlst.extend(model.parameters())
             
         self.opt = torch.optim.Adam(self.paramlst, lr = self.lr)
+        if abs(self.rm_init_bias) > 0:
+            self.apply_rm_init_bias(self.rm_init_bias)
+
+    def apply_rm_init_bias(self, bias):
+        """Bias layer-1 input weights on the last observation dim (nuisance x_n)."""
+        # sa = obs || act; x_n is last obs feature at index ds-1.
+        idx = int(self.ds) - 1
+        if idx < 0:
+            return
+        for model in self.ensemble:
+            with torch.no_grad():
+                # gen_net: first module is Linear
+                model[0].weight[:, idx] += float(bias)
             
     def add_data(self, obs, act, rew, done):
         sa_t = np.concatenate([obs, act], axis=-1)

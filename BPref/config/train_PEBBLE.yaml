@@ -35,6 +35,13 @@ onpolicy_acc_episodes: 3
 save_rm_every_update: true
 dump_nullspace: false
 
+# Planted-drift mechanism test (O18/O24) — off for Phase 1 stock Walker
+nuisance_obs: false
+rm_init_bias: 0.0
+
+# Determinism (O35) — seed remains a trial id; Exp1 was not deterministic
+deterministic: false
+
 # scheduling
 reward_schedule: 0
 

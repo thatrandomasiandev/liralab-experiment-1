@@ -5,8 +5,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 import copy
 import csv
+import json
 import math
 import os
+import subprocess
 import sys
 import time
 import pickle as pkl
@@ -20,6 +22,75 @@ from collections import deque
 import utils
 import hydra
 
+
+def _configure_determinism(cfg):
+    """O35: optional cudnn / algo determinism. Exp1 historically did not set these."""
+    if not bool(getattr(cfg, "deterministic", False)):
+        return
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    try:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+    except TypeError:
+        # Older torch: warn_only unsupported
+        try:
+            torch.use_deterministic_algorithms(True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[determinism] use_deterministic_algorithms failed: {exc}")
+
+
+def _write_versions_json(work_dir, cfg):
+    """Record stack versions + git hash at run start (O35)."""
+    info = {
+        "python": sys.version,
+        "torch": torch.__version__,
+        "cuda_available": bool(torch.cuda.is_available()),
+        "cuda": torch.version.cuda if torch.cuda.is_available() else None,
+        "cudnn": (
+            torch.backends.cudnn.version()
+            if torch.cuda.is_available() and torch.backends.cudnn.is_available()
+            else None
+        ),
+        "deterministic_cfg": bool(getattr(cfg, "deterministic", False)),
+        "cubLAS_workspace": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        "seed": int(cfg.seed),
+        "nuisance_obs": bool(getattr(cfg, "nuisance_obs", False)),
+        "rm_init_bias": float(getattr(cfg, "rm_init_bias", 0.0)),
+    }
+    try:
+        import mujoco  # type: ignore
+
+        info["mujoco"] = getattr(mujoco, "__version__", str(mujoco))
+    except Exception:
+        try:
+            import mujoco_py  # type: ignore
+
+            info["mujoco"] = f"mujoco_py:{getattr(mujoco_py, '__version__', 'unknown')}"
+        except Exception:
+            info["mujoco"] = None
+    try:
+        import dm_control  # type: ignore
+
+        info["dm_control"] = getattr(dm_control, "__version__", "unknown")
+    except Exception:
+        info["dm_control"] = None
+    try:
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        git_hash = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=repo_root,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        info["git_hash"] = git_hash
+    except Exception:
+        info["git_hash"] = None
+    path = os.path.join(work_dir, "versions.json")
+    with open(path, "w") as f:
+        json.dump(info, f, indent=2)
+    print(f"[versions] wrote {path}")
+
+
 class Workspace(object):
     def __init__(self, cfg):
         self.work_dir = os.getcwd()
@@ -32,7 +103,9 @@ class Workspace(object):
             log_frequency=cfg.log_frequency,
             agent=cfg.agent.name)
 
+        _configure_determinism(cfg)
         utils.set_seed_everywhere(cfg.seed)
+        _write_versions_json(self.work_dir, cfg)
         self.device = torch.device(cfg.device)
         self.log_success = False
         
@@ -94,7 +167,8 @@ class Workspace(object):
             teacher_eps_skip=cfg.teacher_eps_skip, 
             teacher_eps_equal=cfg.teacher_eps_equal,
             val_fraction=cfg.val_fraction,
-            fixed_ref_size=cfg.fixed_ref_size)
+            fixed_ref_size=cfg.fixed_ref_size,
+            rm_init_bias=float(getattr(cfg, "rm_init_bias", 0.0)))
         
     def _init_causal_csvs(self):
         self.window_csv_path = os.path.join(self.work_dir, 'causal_window.csv')

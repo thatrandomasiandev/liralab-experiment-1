@@ -24,6 +24,46 @@ except ImportError:  # pragma: no cover - optional dependency for DMControl-only
     _env_dict = None
     NormalizedBoxEnv = None
     
+class NuisanceObsWrapper(gym.Wrapper):
+    """Append slow RW obs dim x_n and one extra action (planted-drift mechanism test).
+
+    True env reward is unchanged. Policy/RM see obs||[x_n] and act||[a_n].
+    x_n ← clip(x_n + rw_scale * a_n + noise, -1, 1).
+    """
+
+    def __init__(self, env, rw_scale=0.02, noise_std=0.005, seed=0):
+        super().__init__(env)
+        self.rw_scale = float(rw_scale)
+        self.noise_std = float(noise_std)
+        self._rng = np.random.RandomState(int(seed))
+        self.x_n = 0.0
+        obs_space = env.observation_space
+        act_space = env.action_space
+        low_o = np.concatenate([obs_space.low, np.array([-1.0], dtype=np.float32)])
+        high_o = np.concatenate([obs_space.high, np.array([1.0], dtype=np.float32)])
+        self.observation_space = gym.spaces.Box(low=low_o, high=high_o, dtype=np.float32)
+        low_a = np.concatenate([act_space.low, np.array([-1.0], dtype=np.float32)])
+        high_a = np.concatenate([act_space.high, np.array([1.0], dtype=np.float32)])
+        self.action_space = gym.spaces.Box(low=low_a, high=high_a, dtype=np.float32)
+        self._max_episode_steps = getattr(env, "_max_episode_steps", None)
+
+    def reset(self, **kwargs):
+        obs = self.env.reset(**kwargs) if kwargs else self.env.reset()
+        self.x_n = 0.0
+        return np.concatenate([np.asarray(obs, dtype=np.float32), [self.x_n]]).astype(np.float32)
+
+    def step(self, action):
+        action = np.asarray(action, dtype=np.float32).reshape(-1)
+        a_base, a_n = action[:-1], float(action[-1])
+        next_obs, reward, done, info = self.env.step(a_base)
+        noise = float(self._rng.randn() * self.noise_std)
+        self.x_n = float(np.clip(self.x_n + self.rw_scale * a_n + noise, -1.0, 1.0))
+        obs_ext = np.concatenate(
+            [np.asarray(next_obs, dtype=np.float32), [self.x_n]]
+        ).astype(np.float32)
+        return obs_ext, reward, done, info
+
+
 def make_env(cfg):
     """Helper function to create dm_control environment"""
     if cfg.env == 'ball_in_cup_catch':
@@ -40,6 +80,9 @@ def make_env(cfg):
     env.seed(cfg.seed)
     assert env.action_space.low.min() >= -1
     assert env.action_space.high.max() <= 1
+
+    if bool(getattr(cfg, "nuisance_obs", False)):
+        env = NuisanceObsWrapper(env, seed=int(cfg.seed))
 
     return env
 
