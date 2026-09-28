@@ -25,6 +25,10 @@ teacher_gamma: 1
 teacher_eps_mistake: 0
 teacher_eps_skip: 0
 teacher_eps_equal: 0
+# Teacher accuracy logging + accuracy-matched BT (see STOC_TEACHER_AMENDMENT_2026-09-28)
+log_teacher_acc: false
+teacher_mode: default   # default | bt_matched
+target_acc: 0.8
 
 # Causal instrumentation (proxy vs true / RM accuracy)
 enable_causal_metrics: true

@@ -98,7 +98,10 @@ class RewardModel:
                  teacher_eps_equal=0,
                  val_fraction=0.0,
                  fixed_ref_size=0,
-                 rm_init_bias=0.0):
+                 rm_init_bias=0.0,
+                 log_teacher_acc=False,
+                 teacher_mode='default',
+                 target_acc=0.8):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -118,6 +121,8 @@ class RewardModel:
         self.buffer_seg1 = np.empty((self.capacity, size_segment, self.ds+self.da), dtype=np.float32)
         self.buffer_seg2 = np.empty((self.capacity, size_segment, self.ds+self.da), dtype=np.float32)
         self.buffer_label = np.empty((self.capacity, 1), dtype=np.float32)
+        self.buffer_r_seg1 = np.empty((self.capacity, 1), dtype=np.float32)
+        self.buffer_r_seg2 = np.empty((self.capacity, 1), dtype=np.float32)
         self.buffer_index = 0
         self.buffer_full = False
 
@@ -127,6 +132,8 @@ class RewardModel:
         self.val_seg1 = np.empty((self.val_capacity, size_segment, self.ds+self.da), dtype=np.float32)
         self.val_seg2 = np.empty((self.val_capacity, size_segment, self.ds+self.da), dtype=np.float32)
         self.val_label = np.empty((self.val_capacity, 1), dtype=np.float32)
+        self.val_r_seg1 = np.empty((self.val_capacity, 1), dtype=np.float32)
+        self.val_r_seg2 = np.empty((self.val_capacity, 1), dtype=np.float32)
         self.val_index = 0
         self.val_full = False
 
@@ -161,9 +168,105 @@ class RewardModel:
         self.teacher_eps_skip = teacher_eps_skip
         self.teacher_thres_skip = 0
         self.teacher_thres_equal = 0
+        self.log_teacher_acc = bool(log_teacher_acc)
+        self.teacher_mode = str(teacher_mode) if teacher_mode is not None else 'default'
+        self.target_acc = float(target_acc)
+        self._reset_teacher_acc_batch()
+        self._teacher_cum_n = 0
+        self._teacher_cum_correct = 0
+        self._teacher_cum_ties = 0
+        self._teacher_cum_flipped = 0
+        self.last_teacher_beta_t = float('nan')
         
         self.label_margin = label_margin
         self.label_target = 1 - 2*self.label_margin
+
+    def _reset_teacher_acc_batch(self):
+        self._teacher_batch_n = 0
+        self._teacher_batch_correct = 0
+        self._teacher_batch_ties = 0
+        self._teacher_batch_flipped = 0
+
+    @staticmethod
+    def _sigmoid(x):
+        x = np.clip(np.asarray(x, dtype=np.float64), -50.0, 50.0)
+        return 1.0 / (1.0 + np.exp(-x))
+
+    @classmethod
+    def expected_bt_accuracy(cls, abs_margins, beta):
+        """E[acc] = mean σ(β |ΔR|) over non-tied pairs."""
+        abs_margins = np.asarray(abs_margins, dtype=np.float64).reshape(-1)
+        if abs_margins.size == 0:
+            return float('nan')
+        return float(np.mean(cls._sigmoid(float(beta) * abs_margins)))
+
+    @classmethod
+    def bisect_beta_for_target_acc(cls, abs_margins, target_acc, lo=1e-3, hi=1e3, iters=60):
+        """Largest-feasible β via bisection so expected BT acc ≈ target_acc."""
+        abs_margins = np.asarray(abs_margins, dtype=np.float64).reshape(-1)
+        target = float(target_acc)
+        if abs_margins.size == 0:
+            return float('nan')
+        a_lo = cls.expected_bt_accuracy(abs_margins, lo)
+        a_hi = cls.expected_bt_accuracy(abs_margins, hi)
+        if not (a_lo == a_lo and a_hi == a_hi):
+            return float('nan')
+        if target <= a_lo:
+            return float(lo)
+        if target >= a_hi:
+            return float(hi)
+        left, right = float(lo), float(hi)
+        for _ in range(int(iters)):
+            mid = 0.5 * (left + right)
+            if cls.expected_bt_accuracy(abs_margins, mid) < target:
+                left = mid
+            else:
+                right = mid
+        return float(0.5 * (left + right))
+
+    def pop_teacher_acc_stats(self):
+        """Snapshot + reset per-batch counters; cumulative counters keep growing."""
+        n = int(self._teacher_batch_n)
+        ties = int(self._teacher_batch_ties)
+        correct = int(self._teacher_batch_correct)
+        flipped = int(self._teacher_batch_flipped)
+        nontie = n - ties
+        batch_acc = float(correct / nontie) if nontie > 0 else float('nan')
+        cum_n = int(self._teacher_cum_n)
+        cum_ties = int(self._teacher_cum_ties)
+        cum_correct = int(self._teacher_cum_correct)
+        cum_nontie = cum_n - cum_ties
+        cum_acc = float(cum_correct / cum_nontie) if cum_nontie > 0 else float('nan')
+        stats = {
+            'teacher_acc_batch': batch_acc,
+            'teacher_acc_cum': cum_acc,
+            'teacher_ties': ties,
+            'teacher_n_batch': n,
+            'teacher_n_flipped': flipped,
+            'teacher_beta_t': float(self.last_teacher_beta_t),
+        }
+        self._reset_teacher_acc_batch()
+        return stats
+
+    def _record_teacher_acc(self, labels, rational_labels, tie_mask, n_flipped):
+        if not self.log_teacher_acc:
+            return
+        labels = np.asarray(labels).reshape(-1)
+        rational = np.asarray(rational_labels).reshape(-1)
+        ties = np.asarray(tie_mask).reshape(-1).astype(bool)
+        n = int(labels.shape[0])
+        n_ties = int(np.sum(ties))
+        nontie = ~ties
+        n_correct = int(np.sum((labels == rational) & nontie))
+        n_flip = int(n_flipped)
+        self._teacher_batch_n += n
+        self._teacher_batch_ties += n_ties
+        self._teacher_batch_correct += n_correct
+        self._teacher_batch_flipped += n_flip
+        self._teacher_cum_n += n
+        self._teacher_cum_ties += n_ties
+        self._teacher_cum_correct += n_correct
+        self._teacher_cum_flipped += n_flip
     
     def softXEnt_loss(self, input, target):
         logprobs = torch.nn.functional.log_softmax (input, dim = 1)
@@ -326,11 +429,15 @@ class RewardModel:
             buffer_seg1=self.buffer_seg1[:max_len].copy(),
             buffer_seg2=self.buffer_seg2[:max_len].copy(),
             buffer_label=self.buffer_label[:max_len].copy(),
+            r_seg1=self.buffer_r_seg1[:max_len].copy(),
+            r_seg2=self.buffer_r_seg2[:max_len].copy(),
             buffer_index=np.int64(max_len),
             buffer_full=np.bool_(self.buffer_full),
             val_seg1=self.val_seg1[:val_len].copy(),
             val_seg2=self.val_seg2[:val_len].copy(),
             val_label=self.val_label[:val_len].copy(),
+            val_r_seg1=self.val_r_seg1[:val_len].copy(),
+            val_r_seg2=self.val_r_seg2[:val_len].copy(),
             val_index=np.int64(val_len),
             val_full=np.bool_(self.val_full),
         )
@@ -450,6 +557,8 @@ class RewardModel:
             self.teacher_eps_equal,
             self.teacher_thres_skip,
             self.teacher_thres_equal,
+            self.teacher_mode,
+            self.log_teacher_acc,
         )
         self.teacher_beta = -1
         self.teacher_gamma = 1
@@ -458,8 +567,10 @@ class RewardModel:
         self.teacher_eps_equal = 0
         self.teacher_thres_skip = 0
         self.teacher_thres_equal = 0
+        self.teacher_mode = 'default'
+        self.log_teacher_acc = False
         try:
-            return self.get_label(sa_t_1, sa_t_2, r_t_1, r_t_2)
+            return self.get_label(sa_t_1, sa_t_2, r_t_1, r_t_2, record_stats=False)
         finally:
             (
                 self.teacher_beta,
@@ -469,6 +580,8 @@ class RewardModel:
                 self.teacher_eps_equal,
                 self.teacher_thres_skip,
                 self.teacher_thres_equal,
+                self.teacher_mode,
+                self.log_teacher_acc,
             ) = saved
 
     def set_fixed_reference(self, sa_t_1, sa_t_2, labels):
@@ -531,32 +644,55 @@ class RewardModel:
         return sa_t_1, sa_t_2, r_t_1, r_t_2
 
     def _write_circular(self, seg1_buf, seg2_buf, label_buf, index, full_flag_name,
-                        sa_t_1, sa_t_2, labels, capacity):
+                        sa_t_1, sa_t_2, labels, capacity,
+                        r_seg1_buf=None, r_seg2_buf=None, r_seg1=None, r_seg2=None):
         total_sample = sa_t_1.shape[0]
         next_index = index + total_sample
+        write_r = (
+            r_seg1_buf is not None and r_seg2_buf is not None
+            and r_seg1 is not None and r_seg2 is not None
+        )
         if next_index >= capacity:
             setattr(self, full_flag_name, True)
             maximum_index = capacity - index
             np.copyto(seg1_buf[index:capacity], sa_t_1[:maximum_index])
             np.copyto(seg2_buf[index:capacity], sa_t_2[:maximum_index])
             np.copyto(label_buf[index:capacity], labels[:maximum_index])
+            if write_r:
+                np.copyto(r_seg1_buf[index:capacity], r_seg1[:maximum_index])
+                np.copyto(r_seg2_buf[index:capacity], r_seg2[:maximum_index])
             remain = total_sample - maximum_index
             if remain > 0:
                 np.copyto(seg1_buf[0:remain], sa_t_1[maximum_index:])
                 np.copyto(seg2_buf[0:remain], sa_t_2[maximum_index:])
                 np.copyto(label_buf[0:remain], labels[maximum_index:])
+                if write_r:
+                    np.copyto(r_seg1_buf[0:remain], r_seg1[maximum_index:])
+                    np.copyto(r_seg2_buf[0:remain], r_seg2[maximum_index:])
             return remain
         np.copyto(seg1_buf[index:next_index], sa_t_1)
         np.copyto(seg2_buf[index:next_index], sa_t_2)
         np.copyto(label_buf[index:next_index], labels)
+        if write_r:
+            np.copyto(r_seg1_buf[index:next_index], r_seg1)
+            np.copyto(r_seg2_buf[index:next_index], r_seg2)
         return next_index
 
-    def put_queries(self, sa_t_1, sa_t_2, labels):
+    def put_queries(self, sa_t_1, sa_t_2, labels, r_seg1=None, r_seg2=None):
         """Store labeled pairs; optionally hold out a fraction never used for training."""
         labels = np.asarray(labels).reshape(-1, 1)
         total_sample = sa_t_1.shape[0]
         if total_sample == 0:
             return
+
+        if r_seg1 is None:
+            r_seg1 = np.full((total_sample, 1), np.nan, dtype=np.float32)
+        else:
+            r_seg1 = np.asarray(r_seg1, dtype=np.float32).reshape(-1, 1)
+        if r_seg2 is None:
+            r_seg2 = np.full((total_sample, 1), np.nan, dtype=np.float32)
+        else:
+            r_seg2 = np.asarray(r_seg2, dtype=np.float32).reshape(-1, 1)
 
         n_val = 0
         if self.val_fraction > 0 and total_sample > 1:
@@ -572,10 +708,14 @@ class RewardModel:
                 self.val_seg1, self.val_seg2, self.val_label,
                 self.val_index, 'val_full',
                 sa_t_1[val_idx], sa_t_2[val_idx], labels[val_idx],
-                self.val_capacity)
+                self.val_capacity,
+                r_seg1_buf=self.val_r_seg1, r_seg2_buf=self.val_r_seg2,
+                r_seg1=r_seg1[val_idx], r_seg2=r_seg2[val_idx])
             sa_t_1 = sa_t_1[train_idx]
             sa_t_2 = sa_t_2[train_idx]
             labels = labels[train_idx]
+            r_seg1 = r_seg1[train_idx]
+            r_seg2 = r_seg2[train_idx]
 
         if sa_t_1.shape[0] == 0:
             return
@@ -583,9 +723,18 @@ class RewardModel:
             self.buffer_seg1, self.buffer_seg2, self.buffer_label,
             self.buffer_index, 'buffer_full',
             sa_t_1, sa_t_2, labels,
-            self.capacity)
+            self.capacity,
+            r_seg1_buf=self.buffer_r_seg1, r_seg2_buf=self.buffer_r_seg2,
+            r_seg1=r_seg1, r_seg2=r_seg2)
+
+    def _store_labeled_batch(self, sa_t_1, sa_t_2, r_t_1, r_t_2, labels):
+        if labels is None or len(labels) == 0:
+            return
+        r_seg1 = np.sum(r_t_1, axis=1).reshape(-1, 1).astype(np.float32)
+        r_seg2 = np.sum(r_t_2, axis=1).reshape(-1, 1).astype(np.float32)
+        self.put_queries(sa_t_1, sa_t_2, labels, r_seg1=r_seg1, r_seg2=r_seg2)
             
-    def get_label(self, sa_t_1, sa_t_2, r_t_1, r_t_2):
+    def get_label(self, sa_t_1, sa_t_2, r_t_1, r_t_2, record_stats=True):
         sum_r_t_1 = np.sum(r_t_1, axis=1)
         sum_r_t_2 = np.sum(r_t_2, axis=1)
         
@@ -603,7 +752,7 @@ class RewardModel:
             sum_r_t_1 = np.sum(r_t_1, axis=1)
             sum_r_t_2 = np.sum(r_t_2, axis=1)
         
-        # equally preferable
+        # equally preferable (pre-gamma margin, matches prior B-Pref behavior)
         margin_index = (np.abs(sum_r_t_1 - sum_r_t_2) < self.teacher_thres_equal).reshape(-1)
         
         # perfectly rational
@@ -615,25 +764,53 @@ class RewardModel:
             temp_r_t_2[:,:index+1] *= self.teacher_gamma
         sum_r_t_1 = np.sum(temp_r_t_1, axis=1)
         sum_r_t_2 = np.sum(temp_r_t_2, axis=1)
+
+        # True ties under the labeling sums (and equal-threshold ties).
+        exact_tie = (sum_r_t_1.reshape(-1) == sum_r_t_2.reshape(-1))
+        tie_mask = np.asarray(margin_index).reshape(-1) | exact_tie
             
         rational_labels = 1*(sum_r_t_1 < sum_r_t_2)
-        if self.teacher_beta > 0: # Bradley-Terry rational model
+        mode = (self.teacher_mode or 'default').lower()
+        n_flipped = 0
+        self.last_teacher_beta_t = float('nan')
+
+        if mode == 'bt_matched':
+            delta = (sum_r_t_2 - sum_r_t_1).reshape(-1)
+            nontie = ~tie_mask
+            abs_m = np.abs(delta[nontie])
+            beta_t = self.bisect_beta_for_target_acc(abs_m, self.target_acc)
+            if beta_t != beta_t:  # NaN fallback
+                beta_t = 1.0
+            self.last_teacher_beta_t = float(beta_t)
+            # P(label=1) = σ(β ΔR), ΔR = sum2 - sum1 (matches BT softmax[:, 1]).
+            p_pref2 = self._sigmoid(beta_t * delta)
+            labels = (np.random.rand(len(p_pref2)) < p_pref2).astype(np.int64).reshape(-1, 1)
+        elif self.teacher_beta > 0:  # Bradley-Terry / fixed Stoc
+            self.last_teacher_beta_t = float(self.teacher_beta)
             r_hat = torch.cat([torch.Tensor(sum_r_t_1), 
                                torch.Tensor(sum_r_t_2)], axis=-1)
             r_hat = r_hat*self.teacher_beta
             ent = F.softmax(r_hat, dim=-1)[:, 1]
             labels = torch.bernoulli(ent).int().numpy().reshape(-1, 1)
         else:
-            labels = rational_labels
+            labels = rational_labels.copy() if isinstance(rational_labels, np.ndarray) else np.asarray(rational_labels)
+            if labels.ndim == 1:
+                labels = labels.reshape(-1, 1)
         
         # making a mistake
         len_labels = labels.shape[0]
         rand_num = np.random.rand(len_labels)
         noise_index = rand_num <= self.teacher_eps_mistake
+        n_flipped = int(np.sum(noise_index))
+        labels = labels.copy()
         labels[noise_index] = 1 - labels[noise_index]
  
         # equally preferable
-        labels[margin_index] = -1 
+        labels[margin_index] = -1
+
+        if record_stats:
+            # For equal labels (-1), treat as ties for accuracy (already in margin_index).
+            self._record_teacher_acc(labels, rational_labels.reshape(-1, 1), tie_mask, n_flipped)
         
         return sa_t_1, sa_t_2, r_t_1, r_t_2, labels
     
@@ -667,7 +844,7 @@ class RewardModel:
             sa_t_1, sa_t_2, r_t_1, r_t_2)
         
         if len(labels) > 0:
-            self.put_queries(sa_t_1, sa_t_2, labels)
+            self._store_labeled_batch(sa_t_1, sa_t_2, r_t_1, r_t_2, labels)
         
         return len(labels)
     
@@ -710,7 +887,7 @@ class RewardModel:
             sa_t_1, sa_t_2, r_t_1, r_t_2)
         
         if len(labels) > 0:
-            self.put_queries(sa_t_1, sa_t_2, labels)
+            self._store_labeled_batch(sa_t_1, sa_t_2, r_t_1, r_t_2, labels)
         
         return len(labels)
     
@@ -754,7 +931,7 @@ class RewardModel:
             sa_t_1, sa_t_2, r_t_1, r_t_2)
         
         if len(labels) > 0:
-            self.put_queries(sa_t_1, sa_t_2, labels)
+            self._store_labeled_batch(sa_t_1, sa_t_2, r_t_1, r_t_2, labels)
         
         return len(labels)
     
@@ -768,7 +945,7 @@ class RewardModel:
             sa_t_1, sa_t_2, r_t_1, r_t_2)
         
         if len(labels) > 0:
-            self.put_queries(sa_t_1, sa_t_2, labels)
+            self._store_labeled_batch(sa_t_1, sa_t_2, r_t_1, r_t_2, labels)
         
         return len(labels)
     
@@ -788,7 +965,7 @@ class RewardModel:
         sa_t_1, sa_t_2, r_t_1, r_t_2, labels = self.get_label(
             sa_t_1, sa_t_2, r_t_1, r_t_2)        
         if len(labels) > 0:
-            self.put_queries(sa_t_1, sa_t_2, labels)
+            self._store_labeled_batch(sa_t_1, sa_t_2, r_t_1, r_t_2, labels)
         
         return len(labels)
     
@@ -810,7 +987,7 @@ class RewardModel:
             sa_t_1, sa_t_2, r_t_1, r_t_2)
         
         if len(labels) > 0:
-            self.put_queries(sa_t_1, sa_t_2, labels)
+            self._store_labeled_batch(sa_t_1, sa_t_2, r_t_1, r_t_2, labels)
         
         return len(labels)
     

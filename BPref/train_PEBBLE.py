@@ -168,26 +168,38 @@ class Workspace(object):
             teacher_eps_equal=cfg.teacher_eps_equal,
             val_fraction=cfg.val_fraction,
             fixed_ref_size=cfg.fixed_ref_size,
-            rm_init_bias=float(getattr(cfg, "rm_init_bias", 0.0)))
+            rm_init_bias=float(getattr(cfg, "rm_init_bias", 0.0)),
+            log_teacher_acc=bool(getattr(cfg, "log_teacher_acc", False)),
+            teacher_mode=str(getattr(cfg, "teacher_mode", "default")),
+            target_acc=float(getattr(cfg, "target_acc", 0.8)))
         
     def _init_causal_csvs(self):
         self.window_csv_path = os.path.join(self.work_dir, 'causal_window.csv')
         self.reward_csv_path = os.path.join(self.work_dir, 'reward_update_metrics.csv')
-        if not self.enable_causal_metrics:
+        self.log_teacher_acc = bool(getattr(self.cfg, "log_teacher_acc", False))
+        reward_fields = [
+            'step', 'window_id', 'reward_update_count', 'total_feedback',
+            'labeled_feedback', 'train_fit_acc',
+            'acc_train', 'acc_heldout', 'acc_onpolicy', 'acc_fixed_ref',
+        ]
+        if self.log_teacher_acc:
+            reward_fields.extend([
+                'teacher_acc_batch', 'teacher_acc_cum', 'teacher_ties',
+                'teacher_n_batch', 'teacher_n_flipped', 'teacher_beta_t',
+            ])
+        if not self.enable_causal_metrics and not self.log_teacher_acc:
             return
-        with open(self.window_csv_path, 'w', newline='') as f:
-            writer = csv.DictWriter(f, fieldnames=[
-                'step', 'episode', 'window_id', 'step_in_window',
-                'proxy_return', 'true_return', 'total_feedback',
-            ])
-            writer.writeheader()
+        if self.enable_causal_metrics:
+            with open(self.window_csv_path, 'w', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=[
+                    'step', 'episode', 'window_id', 'step_in_window',
+                    'proxy_return', 'true_return', 'total_feedback',
+                ])
+                writer.writeheader()
         with open(self.reward_csv_path, 'w', newline='') as f:
-            writer = csv.DictWriter(f, fieldnames=[
-                'step', 'window_id', 'reward_update_count', 'total_feedback',
-                'labeled_feedback', 'train_fit_acc',
-                'acc_train', 'acc_heldout', 'acc_onpolicy', 'acc_fixed_ref',
-            ])
+            writer = csv.DictWriter(f, fieldnames=reward_fields)
             writer.writeheader()
+        self._reward_csv_fields = reward_fields
 
     def _append_csv(self, path, row):
         with open(path, 'a', newline='') as f:
@@ -324,13 +336,20 @@ class Workspace(object):
         self.window_id += 1
         self.window_start_step = self.step
 
-        if self.enable_causal_metrics:
-            self.reward_model.maybe_init_fixed_reference()
+        teacher_stats = {}
+        if getattr(self, 'log_teacher_acc', False):
+            teacher_stats = self.reward_model.pop_teacher_acc_stats()
 
-            acc_train = self.reward_model.get_train_acc()
-            acc_heldout = self.reward_model.get_heldout_acc()
-            acc_onpolicy = self.measure_onpolicy_acc()
-            acc_fixed_ref = self.reward_model.get_fixed_ref_acc()
+        if self.enable_causal_metrics or teacher_stats:
+            if self.enable_causal_metrics:
+                self.reward_model.maybe_init_fixed_reference()
+
+                acc_train = self.reward_model.get_train_acc()
+                acc_heldout = self.reward_model.get_heldout_acc()
+                acc_onpolicy = self.measure_onpolicy_acc()
+                acc_fixed_ref = self.reward_model.get_fixed_ref_acc()
+            else:
+                acc_train = acc_heldout = acc_onpolicy = acc_fixed_ref = float('nan')
 
             metrics = {
                 'step': self.step,
@@ -344,29 +363,45 @@ class Workspace(object):
                 'acc_onpolicy': acc_onpolicy,
                 'acc_fixed_ref': acc_fixed_ref,
             }
-            self._append_csv(self.reward_csv_path, metrics)
+            metrics.update(teacher_stats)
+            # Keep CSV column order stable when header was pre-written.
+            fields = getattr(self, '_reward_csv_fields', list(metrics.keys()))
+            ordered = {k: metrics.get(k, float('nan')) for k in fields}
+            with open(self.reward_csv_path, 'a', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=fields)
+                writer.writerow(ordered)
 
-            # Log into meters for TB/console on the next train dump; do not dump here
-            # (avoids mid-episode train.csv rows and CSV schema races).
-            for key, value in [
-                ('train/window_id', self.window_id),
-                ('train/reward_acc_train', acc_train),
-                ('train/reward_acc_heldout', acc_heldout),
-                ('train/reward_acc_onpolicy', acc_onpolicy),
-                ('train/reward_acc_fixed_ref', acc_fixed_ref),
-            ]:
-                if value == value:  # skip NaN
-                    self.logger.log(key, value, self.step, log_frequency=1)
+            if self.enable_causal_metrics:
+                # Log into meters for TB/console on the next train dump; do not dump here
+                # (avoids mid-episode train.csv rows and CSV schema races).
+                for key, value in [
+                    ('train/window_id', self.window_id),
+                    ('train/reward_acc_train', acc_train),
+                    ('train/reward_acc_heldout', acc_heldout),
+                    ('train/reward_acc_onpolicy', acc_onpolicy),
+                    ('train/reward_acc_fixed_ref', acc_fixed_ref),
+                ]:
+                    if value == value:  # skip NaN
+                        self.logger.log(key, value, self.step, log_frequency=1)
 
-            def _fmt(x):
-                return 'nan' if x != x else f'{x:.4f}'
+                def _fmt(x):
+                    return 'nan' if x != x else f'{x:.4f}'
 
-            print(
-                f"[causal] RM update #{self.reward_update_count} step={self.step} "
-                f"window={self.window_id} "
-                f"acc_train={_fmt(acc_train)} acc_heldout={_fmt(acc_heldout)} "
-                f"acc_onpolicy={_fmt(acc_onpolicy)} acc_fixed_ref={_fmt(acc_fixed_ref)}"
-            )
+                print(
+                    f"[causal] RM update #{self.reward_update_count} step={self.step} "
+                    f"window={self.window_id} "
+                    f"acc_train={_fmt(acc_train)} acc_heldout={_fmt(acc_heldout)} "
+                    f"acc_onpolicy={_fmt(acc_onpolicy)} acc_fixed_ref={_fmt(acc_fixed_ref)}"
+                )
+            if teacher_stats:
+                def _fmt_t(x):
+                    return 'nan' if x != x else f'{x:.4f}'
+                print(
+                    f"[teacher_acc] batch={_fmt_t(teacher_stats.get('teacher_acc_batch', float('nan')))} "
+                    f"cum={_fmt_t(teacher_stats.get('teacher_acc_cum', float('nan')))} "
+                    f"ties={teacher_stats.get('teacher_ties', 0)} "
+                    f"beta_t={_fmt_t(teacher_stats.get('teacher_beta_t', float('nan')))}"
+                )
 
         if self.cfg.save_rm_every_update:
             ckpt_dir = os.path.join(self.work_dir, 'checkpoints')
