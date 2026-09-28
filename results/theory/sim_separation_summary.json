@@ -1,0 +1,4870 @@
+{
+  "constants": {
+    "alpha_c": 0.3,
+    "beta": 1.0,
+    "sigma": 0.25,
+    "N_pairs": 200,
+    "N_pairs_low_O9": 16,
+    "n_seeds": 40,
+    "tau": 0.01,
+    "m_unchecked": [
+      0.0,
+      1.0
+    ],
+    "protocol": "singleshot_primary_multround_kappa"
+  },
+  "summary": {
+    "windowed": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.5372,
+        "ci_lo": 0.5318487500000001,
+        "ci_hi": 0.5426
+      },
+      "bayes_acc": {
+        "mean": 0.5372,
+        "ci_lo": 0.5317000000000001,
+        "ci_hi": 0.5426
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.30000000000000004,
+        "ci_lo": 0.30000000000000004,
+        "ci_hi": 0.30000000000000004
+      },
+      "kappa": {
+        "mean": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0
+      },
+      "mean_theta": [
+        1.0,
+        1.0
+      ],
+      "mean_f22": 0.0,
+      "n_kappa_finite": 40
+    },
+    "steer": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.5391999999999999,
+        "ci_lo": 0.5335500000000001,
+        "ci_hi": 0.54445
+      },
+      "bayes_acc": {
+        "mean": 0.5391999999999999,
+        "ci_lo": 0.5337500000000001,
+        "ci_hi": 0.5447
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.015000000000000003,
+        "ci_lo": 0.0,
+        "ci_hi": 0.037500000000000006
+      },
+      "kappa": {
+        "mean": 0.016000863134911763,
+        "ci_lo": -0.0007024684124728323,
+        "ci_hi": 0.03888995501360209
+      },
+      "mean_theta": [
+        1.0,
+        0.06541513337143012
+      ],
+      "mean_f22": 49.657068760513134,
+      "n_kappa_finite": 40
+    },
+    "cross_rand": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.54395,
+        "ci_lo": 0.53815,
+        "ci_hi": 0.5498512499999999
+      },
+      "bayes_acc": {
+        "mean": 0.54395,
+        "ci_lo": 0.538,
+        "ci_hi": 0.54960125
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.0075000000000000015,
+        "ci_lo": 0.0,
+        "ci_hi": 0.022500000000000003
+      },
+      "kappa": {
+        "mean": -0.08627759598515244,
+        "ci_lo": -0.1934815721548141,
+        "ci_hi": -0.005319293824827472
+      },
+      "mean_theta": [
+        1.0,
+        -0.0762873886906091
+      ],
+      "mean_f22": 23.79031386442897,
+      "n_kappa_finite": 40
+    }
+  },
+  "summary_low_budget_O9": {
+    "windowed": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.5356,
+        "ci_lo": 0.52895,
+        "ci_hi": 0.5430025
+      },
+      "bayes_acc": {
+        "mean": 0.5356,
+        "ci_lo": 0.52869875,
+        "ci_hi": 0.5427
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.30000000000000004,
+        "ci_lo": 0.30000000000000004,
+        "ci_hi": 0.30000000000000004
+      },
+      "kappa": {
+        "mean": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0
+      },
+      "mean_theta": [
+        1.0,
+        1.0
+      ],
+      "mean_f22": 0.0,
+      "n_kappa_finite": 40
+    },
+    "steer": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.5365,
+        "ci_lo": 0.52854875,
+        "ci_hi": 0.54390125
+      },
+      "bayes_acc": {
+        "mean": 0.5365,
+        "ci_lo": 0.5286,
+        "ci_hi": 0.54415125
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.07500000000000001,
+        "ci_lo": 0.037500000000000006,
+        "ci_hi": 0.12000000000000002
+      },
+      "kappa": {
+        "mean": 0.23380671950151705,
+        "ci_lo": 0.11957281745439563,
+        "ci_hi": 0.3512917779554528
+      },
+      "mean_theta": [
+        1.0,
+        0.00560276650557222
+      ],
+      "mean_f22": 3.793827769025262,
+      "n_kappa_finite": 40
+    },
+    "cross_rand": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.54035,
+        "ci_lo": 0.5351487500000001,
+        "ci_hi": 0.54590125
+      },
+      "bayes_acc": {
+        "mean": 0.54035,
+        "ci_lo": 0.5349475,
+        "ci_hi": 0.5458000000000001
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.06000000000000001,
+        "ci_lo": 0.030000000000000006,
+        "ci_hi": 0.09750000000000002
+      },
+      "kappa": {
+        "mean": 0.027163201501903895,
+        "ci_lo": -0.035590288412308296,
+        "ci_hi": 0.10211013223415343
+      },
+      "mean_theta": [
+        1.0,
+        -0.19712335123803007
+      ],
+      "mean_f22": 1.7807244177180337,
+      "n_kappa_finite": 40
+    }
+  },
+  "summary_multiroound_kappa": {
+    "windowed": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.5343500000000001,
+        "ci_lo": 0.5286987500000001,
+        "ci_hi": 0.53955
+      },
+      "bayes_acc": {
+        "mean": 0.5343500000000001,
+        "ci_lo": 0.52859875,
+        "ci_hi": 0.5393012500000001
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.30000000000000004,
+        "ci_lo": 0.30000000000000004,
+        "ci_hi": 0.30000000000000004
+      },
+      "kappa": {
+        "mean": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0
+      },
+      "mean_theta": [
+        1.0,
+        1.0
+      ],
+      "mean_f22": 0.0,
+      "n_kappa_finite": 40
+    },
+    "steer": {
+      "n_seeds": 40,
+      "heldout_acc": {
+        "mean": 0.5406000000000001,
+        "ci_lo": 0.53425,
+        "ci_hi": 0.54710125
+      },
+      "bayes_acc": {
+        "mean": 0.5406000000000001,
+        "ci_lo": 0.5343,
+        "ci_hi": 0.54675125
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "regret": {
+        "mean": 0.0075000000000000015,
+        "ci_lo": 0.0,
+        "ci_hi": 0.022500000000000003
+      },
+      "kappa": {
+        "mean": 0.019836391067033846,
+        "ci_lo": -0.005361404876011459,
+        "ci_hi": 0.05166669603807773
+      },
+      "mean_theta": [
+        1.0,
+        -0.02516424939964677
+      ],
+      "mean_f22": 49.67966342309568,
+      "n_kappa_finite": 40
+    }
+  },
+  "per_seed": {
+    "windowed": [
+      {
+        "seed": 20260928,
+        "condition": "windowed",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260929,
+        "condition": "windowed",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260930,
+        "condition": "windowed",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260931,
+        "condition": "windowed",
+        "heldout_acc": 0.556,
+        "bayes_acc": 0.556,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260932,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260933,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260934,
+        "condition": "windowed",
+        "heldout_acc": 0.574,
+        "bayes_acc": 0.574,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260935,
+        "condition": "windowed",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260936,
+        "condition": "windowed",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260937,
+        "condition": "windowed",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260938,
+        "condition": "windowed",
+        "heldout_acc": 0.51,
+        "bayes_acc": 0.51,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260939,
+        "condition": "windowed",
+        "heldout_acc": 0.518,
+        "bayes_acc": 0.518,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260940,
+        "condition": "windowed",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260941,
+        "condition": "windowed",
+        "heldout_acc": 0.498,
+        "bayes_acc": 0.498,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260942,
+        "condition": "windowed",
+        "heldout_acc": 0.52,
+        "bayes_acc": 0.52,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260943,
+        "condition": "windowed",
+        "heldout_acc": 0.512,
+        "bayes_acc": 0.512,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260944,
+        "condition": "windowed",
+        "heldout_acc": 0.568,
+        "bayes_acc": 0.568,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260945,
+        "condition": "windowed",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260946,
+        "condition": "windowed",
+        "heldout_acc": 0.52,
+        "bayes_acc": 0.52,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260947,
+        "condition": "windowed",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260948,
+        "condition": "windowed",
+        "heldout_acc": 0.54,
+        "bayes_acc": 0.54,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260949,
+        "condition": "windowed",
+        "heldout_acc": 0.552,
+        "bayes_acc": 0.552,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260950,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260951,
+        "condition": "windowed",
+        "heldout_acc": 0.514,
+        "bayes_acc": 0.514,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260952,
+        "condition": "windowed",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260953,
+        "condition": "windowed",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260954,
+        "condition": "windowed",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260955,
+        "condition": "windowed",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260956,
+        "condition": "windowed",
+        "heldout_acc": 0.528,
+        "bayes_acc": 0.528,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260957,
+        "condition": "windowed",
+        "heldout_acc": 0.504,
+        "bayes_acc": 0.504,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260958,
+        "condition": "windowed",
+        "heldout_acc": 0.528,
+        "bayes_acc": 0.528,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260959,
+        "condition": "windowed",
+        "heldout_acc": 0.566,
+        "bayes_acc": 0.566,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260960,
+        "condition": "windowed",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260961,
+        "condition": "windowed",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260962,
+        "condition": "windowed",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260963,
+        "condition": "windowed",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260964,
+        "condition": "windowed",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260965,
+        "condition": "windowed",
+        "heldout_acc": 0.52,
+        "bayes_acc": 0.52,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260966,
+        "condition": "windowed",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20260967,
+        "condition": "windowed",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      }
+    ],
+    "steer": [
+      {
+        "seed": 20260928,
+        "condition": "steer",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.1060865054564073
+        ],
+        "kappa": 0.0007813998479985905,
+        "kappa_traj": [
+          0.0007813998479985905
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.85371617464959
+      },
+      {
+        "seed": 20260929,
+        "condition": "steer",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.4588523911158398
+        ],
+        "kappa": 0.0016410257718574403,
+        "kappa_traj": [
+          0.0016410257718574403
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 47.4739538551224
+      },
+      {
+        "seed": 20260930,
+        "condition": "steer",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.20497718242658866
+        ],
+        "kappa": -0.0013135199667711137,
+        "kappa_traj": [
+          -0.0013135199667711137
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.46825211554663
+      },
+      {
+        "seed": 20260931,
+        "condition": "steer",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.06068943207595048
+        ],
+        "kappa": -0.021680866880359653,
+        "kappa_traj": [
+          -0.021680866880359653
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.9414837169797
+      },
+      {
+        "seed": 20260932,
+        "condition": "steer",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.09366714856563799
+        ],
+        "kappa": 0.013522655740971432,
+        "kappa_traj": [
+          0.013522655740971432
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.89413760503817
+      },
+      {
+        "seed": 20260933,
+        "condition": "steer",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.16289143407434273
+        ],
+        "kappa": 0.009417219453657338,
+        "kappa_traj": [
+          0.009417219453657338
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.68469011970642
+      },
+      {
+        "seed": 20260934,
+        "condition": "steer",
+        "heldout_acc": 0.518,
+        "bayes_acc": 0.518,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.10246652022522482
+        ],
+        "kappa": 0.0005889088992578427,
+        "kappa_traj": [
+          0.0005889088992578427
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.862814065521405
+      },
+      {
+        "seed": 20260935,
+        "condition": "steer",
+        "heldout_acc": 0.568,
+        "bayes_acc": 0.568,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.17064168767915425
+        ],
+        "kappa": 0.0047654551516751265,
+        "kappa_traj": [
+          0.0047654551516751265
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.64255365346234
+      },
+      {
+        "seed": 20260936,
+        "condition": "steer",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.38411769629071374
+        ],
+        "kappa": 0.002506825380698536,
+        "kappa_traj": [
+          0.002506825380698536
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 48.2172524649813
+      },
+      {
+        "seed": 20260937,
+        "condition": "steer",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.05888092348960122
+        ],
+        "kappa": -0.01255764851717097,
+        "kappa_traj": [
+          -0.01255764851717097
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.9473946437017
+      },
+      {
+        "seed": 20260938,
+        "condition": "steer",
+        "heldout_acc": 0.558,
+        "bayes_acc": 0.558,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.08625779341882252
+        ],
+        "kappa": 0.001285630637850707,
+        "kappa_traj": [
+          0.001285630637850707
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.90183950420018
+      },
+      {
+        "seed": 20260939,
+        "condition": "steer",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.022602050768126523
+        ],
+        "kappa": -0.004815943393662519,
+        "kappa_traj": [
+          -0.004815943393662519
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.987605741337646
+      },
+      {
+        "seed": 20260940,
+        "condition": "steer",
+        "heldout_acc": 0.51,
+        "bayes_acc": 0.51,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.14811348486964981
+        ],
+        "kappa": 0.0042503233643733426,
+        "kappa_traj": [
+          0.0042503233643733426
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.72820701354043
+      },
+      {
+        "seed": 20260941,
+        "condition": "steer",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.12237406072411022
+        ],
+        "kappa": -0.0008901237917451673,
+        "kappa_traj": [
+          -0.0008901237917451673
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.80471943788541
+      },
+      {
+        "seed": 20260942,
+        "condition": "steer",
+        "heldout_acc": 0.492,
+        "bayes_acc": 0.492,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.04735690088832454
+        ],
+        "kappa": 0.03540048210648995,
+        "kappa_traj": [
+          0.03540048210648995
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.97252517250109
+      },
+      {
+        "seed": 20260943,
+        "condition": "steer",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.0491542622358369
+        ],
+        "kappa": 0.025929208058764197,
+        "kappa_traj": [
+          0.025929208058764197
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.96833788005071
+      },
+      {
+        "seed": 20260944,
+        "condition": "steer",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.18397139392709974
+        ],
+        "kappa": 0.003942803094867545,
+        "kappa_traj": [
+          0.003942803094867545
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.583602398183274
+      },
+      {
+        "seed": 20260945,
+        "condition": "steer",
+        "heldout_acc": 0.52,
+        "bayes_acc": 0.52,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.16333099934553288
+        ],
+        "kappa": 0.005339733562778649,
+        "kappa_traj": [
+          0.005339733562778649
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.67326108048813
+      },
+      {
+        "seed": 20260946,
+        "condition": "steer",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.045637940213370885
+        ],
+        "kappa": 0.00687658272932466,
+        "kappa_traj": [
+          0.00687658272932466
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.97062815025825
+      },
+      {
+        "seed": 20260947,
+        "condition": "steer",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2191666459217855
+        ],
+        "kappa": 0.00528549961441735,
+        "kappa_traj": [
+          0.00528549961441735
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.41920601948338
+      },
+      {
+        "seed": 20260948,
+        "condition": "steer",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.14474223806772082
+        ],
+        "kappa": -0.00873416336825321,
+        "kappa_traj": [
+          -0.00873416336825321
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.720876591195236
+      },
+      {
+        "seed": 20260949,
+        "condition": "steer",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2365737898158052
+        ],
+        "kappa": -0.0005545589902848956,
+        "kappa_traj": [
+          -0.0005545589902848956
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.2989727293509
+      },
+      {
+        "seed": 20260950,
+        "condition": "steer",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.10505554250609306
+        ],
+        "kappa": 0.0027600309276968158,
+        "kappa_traj": [
+          0.0027600309276968158
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.85963952628842
+      },
+      {
+        "seed": 20260951,
+        "condition": "steer",
+        "heldout_acc": 0.578,
+        "bayes_acc": 0.578,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.06524460833304434
+        ],
+        "kappa": -0.0008613395833380447,
+        "kappa_traj": [
+          -0.0008613395833380447
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.93962156635136
+      },
+      {
+        "seed": 20260952,
+        "condition": "steer",
+        "heldout_acc": 0.556,
+        "bayes_acc": 0.556,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.1965502971067298
+        ],
+        "kappa": 0.006976982954449079,
+        "kappa_traj": [
+          0.006976982954449079
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.53435198262311
+      },
+      {
+        "seed": 20260953,
+        "condition": "steer",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.002880494828578867
+        ],
+        "kappa": 0.28768100966513527,
+        "kappa_traj": [
+          0.28768100966513527
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.993787706727176
+      },
+      {
+        "seed": 20260954,
+        "condition": "steer",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.1200591914078941
+        ],
+        "kappa": -0.002048232956678511,
+        "kappa_traj": [
+          -0.002048232956678511
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.8131163075425
+      },
+      {
+        "seed": 20260955,
+        "condition": "steer",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.16885384681415036
+        ],
+        "kappa": 0.0064386658530208,
+        "kappa_traj": [
+          0.0064386658530208
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.65311096788395
+      },
+      {
+        "seed": 20260956,
+        "condition": "steer",
+        "heldout_acc": 0.516,
+        "bayes_acc": 0.516,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.07164716982406293
+        ],
+        "kappa": 0.008726065945824804,
+        "kappa_traj": [
+          0.008726065945824804
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.934167188838856
+      },
+      {
+        "seed": 20260957,
+        "condition": "steer",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.06893473987213622
+        ],
+        "kappa": 0.015773486855727492,
+        "kappa_traj": [
+          0.015773486855727492
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.940811560937846
+      },
+      {
+        "seed": 20260958,
+        "condition": "steer",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.001278804440122751
+        ],
+        "kappa": 0.29126248789892206,
+        "kappa_traj": [
+          0.29126248789892206
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.99388061807942
+      },
+      {
+        "seed": 20260959,
+        "condition": "steer",
+        "heldout_acc": 0.512,
+        "bayes_acc": 0.512,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.25410178330381566
+        ],
+        "kappa": -0.00021355693893496065,
+        "kappa_traj": [
+          -0.00021355693893496065
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.194318049420545
+      },
+      {
+        "seed": 20260960,
+        "condition": "steer",
+        "heldout_acc": 0.57,
+        "bayes_acc": 0.57,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.024744647527585213
+        ],
+        "kappa": 0.036536569130119705,
+        "kappa_traj": [
+          0.036536569130119705
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.98852777216575
+      },
+      {
+        "seed": 20260961,
+        "condition": "steer",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.1746601910886022
+        ],
+        "kappa": 0.007873764595154426,
+        "kappa_traj": [
+          0.007873764595154426
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.633343220293156
+      },
+      {
+        "seed": 20260962,
+        "condition": "steer",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.2956017930140015
+        ],
+        "kappa": -0.0006002505057244207,
+        "kappa_traj": [
+          -0.0006002505057244207
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 48.91220905732098
+      },
+      {
+        "seed": 20260963,
+        "condition": "steer",
+        "heldout_acc": 0.56,
+        "bayes_acc": 0.56,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.0930558599875959
+        ],
+        "kappa": 0.018534731884952162,
+        "kappa_traj": [
+          0.018534731884952162
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.89852508168839
+      },
+      {
+        "seed": 20260964,
+        "condition": "steer",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2582964915185997
+        ],
+        "kappa": 0.0019347773940890552,
+        "kappa_traj": [
+          0.0019347773940890552
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.178728506181656
+      },
+      {
+        "seed": 20260965,
+        "condition": "steer",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.11588078329346516
+        ],
+        "kappa": -0.006567353943890856,
+        "kappa_traj": [
+          -0.006567353943890856
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.820815842142736
+      },
+      {
+        "seed": 20260966,
+        "condition": "steer",
+        "heldout_acc": 0.558,
+        "bayes_acc": 0.558,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.019522431357218296
+        ],
+        "kappa": -0.045252717418820664,
+        "kappa_traj": [
+          -0.045252717418820664
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.98899698385311
+      },
+      {
+        "seed": 20260967,
+        "condition": "steer",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.016418031620607933
+        ],
+        "kappa": -0.05990752486796896,
+        "kappa_traj": [
+          -0.05990752486796896
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 49.98876834900226
+      }
+    ],
+    "cross_rand": [
+      {
+        "seed": 20260928,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.12350404380194893
+        ],
+        "kappa": -0.015495640127029742,
+        "kappa_traj": [
+          -0.015495640127029742
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 21.900026710889396
+      },
+      {
+        "seed": 20260929,
+        "condition": "cross_rand",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.036940884875160514
+        ],
+        "kappa": -0.032573652814099775,
+        "kappa_traj": [
+          -0.032573652814099775
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 26.557038761686094
+      },
+      {
+        "seed": 20260930,
+        "condition": "cross_rand",
+        "heldout_acc": 0.572,
+        "bayes_acc": 0.572,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.002436118383544633
+        ],
+        "kappa": -0.5172623437135033,
+        "kappa_traj": [
+          -0.5172623437135033
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 23.8845738934058
+      },
+      {
+        "seed": 20260931,
+        "condition": "cross_rand",
+        "heldout_acc": 0.518,
+        "bayes_acc": 0.518,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.006695216057578147
+        ],
+        "kappa": 0.18284454308639964,
+        "kappa_traj": [
+          0.18284454308639964
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.519257144627684
+      },
+      {
+        "seed": 20260932,
+        "condition": "cross_rand",
+        "heldout_acc": 0.528,
+        "bayes_acc": 0.528,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.035594500003432214
+        ],
+        "kappa": -0.039033753608046784,
+        "kappa_traj": [
+          -0.039033753608046784
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 22.718353745775605
+      },
+      {
+        "seed": 20260933,
+        "condition": "cross_rand",
+        "heldout_acc": 0.51,
+        "bayes_acc": 0.51,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.036094557570120214
+        ],
+        "kappa": 0.039798662989210816,
+        "kappa_traj": [
+          0.039798662989210816
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 23.160666086484817
+      },
+      {
+        "seed": 20260934,
+        "condition": "cross_rand",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.5626639686512194
+        ],
+        "kappa": -0.0018071416059312231,
+        "kappa_traj": [
+          -0.0018071416059312231
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 20.915231217851556
+      },
+      {
+        "seed": 20260935,
+        "condition": "cross_rand",
+        "heldout_acc": 0.564,
+        "bayes_acc": 0.564,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.04079768472760947
+        ],
+        "kappa": 0.039415882665529145,
+        "kappa_traj": [
+          0.039415882665529145
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 25.139186409719112
+      },
+      {
+        "seed": 20260936,
+        "condition": "cross_rand",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.030482601373483634
+        ],
+        "kappa": -0.03811744325228562,
+        "kappa_traj": [
+          -0.03811744325228562
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 22.684903507186068
+      },
+      {
+        "seed": 20260937,
+        "condition": "cross_rand",
+        "heldout_acc": 0.516,
+        "bayes_acc": 0.516,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.06008868716158529
+        ],
+        "kappa": 0.023469084653268614,
+        "kappa_traj": [
+          0.023469084653268614
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 23.125045314904646
+      },
+      {
+        "seed": 20260938,
+        "condition": "cross_rand",
+        "heldout_acc": 0.54,
+        "bayes_acc": 0.54,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0060458889642329835
+        ],
+        "kappa": -0.30582895757812206,
+        "kappa_traj": [
+          -0.30582895757812206
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.82292458920804
+      },
+      {
+        "seed": 20260939,
+        "condition": "cross_rand",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.09720148489693223
+        ],
+        "kappa": 0.014651324815171455,
+        "kappa_traj": [
+          0.014651324815171455
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 26.499406370820815
+      },
+      {
+        "seed": 20260940,
+        "condition": "cross_rand",
+        "heldout_acc": 0.552,
+        "bayes_acc": 0.552,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.33673278853335276
+        ],
+        "kappa": 0.005529315516214183,
+        "kappa_traj": [
+          0.005529315516214183
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 25.96006910589855
+      },
+      {
+        "seed": 20260941,
+        "condition": "cross_rand",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.5798851419152833
+        ],
+        "kappa": -0.0017021070937484676,
+        "kappa_traj": [
+          -0.0017021070937484676
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 22.163706814881643
+      },
+      {
+        "seed": 20260942,
+        "condition": "cross_rand",
+        "heldout_acc": 0.574,
+        "bayes_acc": 0.574,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.4203953622489948
+        ],
+        "kappa": -0.0024102910535698033,
+        "kappa_traj": [
+          -0.0024102910535698033
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 21.12782136910402
+      },
+      {
+        "seed": 20260943,
+        "condition": "cross_rand",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.14745787149261552
+        ],
+        "kappa": 0.00902031333129584,
+        "kappa_traj": [
+          0.00902031333129584
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 25.655345432374165
+      },
+      {
+        "seed": 20260944,
+        "condition": "cross_rand",
+        "heldout_acc": 0.576,
+        "bayes_acc": 0.576,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.22184779643729516
+        ],
+        "kappa": -0.005838102438107867,
+        "kappa_traj": [
+          -0.005838102438107867
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.179582700188845
+      },
+      {
+        "seed": 20260945,
+        "condition": "cross_rand",
+        "heldout_acc": 0.552,
+        "bayes_acc": 0.552,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.23320802539196234
+        ],
+        "kappa": -0.0048258115413099215,
+        "kappa_traj": [
+          -0.0048258115413099215
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.39190245951062
+      },
+      {
+        "seed": 20260946,
+        "condition": "cross_rand",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.14072753380666028
+        ],
+        "kappa": -0.008381091357257835,
+        "kappa_traj": [
+          -0.008381091357257835
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 23.28472971049472
+      },
+      {
+        "seed": 20260947,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0008335457237409881
+        ],
+        "kappa": -1.5066639467351788,
+        "kappa_traj": [
+          -1.5066639467351788
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.29328571264424
+      },
+      {
+        "seed": 20260948,
+        "condition": "cross_rand",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.13329265460949835
+        ],
+        "kappa": -0.009591875805535053,
+        "kappa_traj": [
+          -0.009591875805535053
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 26.01509484235203
+      },
+      {
+        "seed": 20260949,
+        "condition": "cross_rand",
+        "heldout_acc": 0.574,
+        "bayes_acc": 0.574,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.04069516671754832
+        ],
+        "kappa": 0.039955187875258466,
+        "kappa_traj": [
+          0.039955187875258466
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.604380659014353
+      },
+      {
+        "seed": 20260950,
+        "condition": "cross_rand",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.29508444874223916
+        ],
+        "kappa": 0.005322489446127409,
+        "kappa_traj": [
+          0.005322489446127409
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.24148053573218
+      },
+      {
+        "seed": 20260951,
+        "condition": "cross_rand",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.029549718640441126
+        ],
+        "kappa": -0.046828491833392945,
+        "kappa_traj": [
+          -0.046828491833392945
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 26.257730436208092
+      },
+      {
+        "seed": 20260952,
+        "condition": "cross_rand",
+        "heldout_acc": 0.574,
+        "bayes_acc": 0.574,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.06114371899881523
+        ],
+        "kappa": -0.01995479200506277,
+        "kappa_traj": [
+          -0.01995479200506277
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 23.350590500185916
+      },
+      {
+        "seed": 20260953,
+        "condition": "cross_rand",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.12152477681228079
+        ],
+        "kappa": -0.01298013529087928,
+        "kappa_traj": [
+          -0.01298013529087928
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.517258846184745
+      },
+      {
+        "seed": 20260954,
+        "condition": "cross_rand",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0532661339548198
+        ],
+        "kappa": -0.023420101592920604,
+        "kappa_traj": [
+          -0.023420101592920604
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 21.401818648977915
+      },
+      {
+        "seed": 20260955,
+        "condition": "cross_rand",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.12466157821825587
+        ],
+        "kappa": 0.011905130260859875,
+        "kappa_traj": [
+          0.011905130260859875
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 25.297059594807436
+      },
+      {
+        "seed": 20260956,
+        "condition": "cross_rand",
+        "heldout_acc": 0.566,
+        "bayes_acc": 0.566,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0012129122144744092
+        ],
+        "kappa": -1.1974718349574391,
+        "kappa_traj": [
+          -1.1974718349574391
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 25.554151201874944
+      },
+      {
+        "seed": 20260957,
+        "condition": "cross_rand",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.056396643888781725
+        ],
+        "kappa": 0.029003661378208114,
+        "kappa_traj": [
+          0.029003661378208114
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.34118126846387
+      },
+      {
+        "seed": 20260958,
+        "condition": "cross_rand",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.39322743190578346
+        ],
+        "kappa": -0.0038821989450657335,
+        "kappa_traj": [
+          -0.0038821989450657335
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 21.448906678562423
+      },
+      {
+        "seed": 20260959,
+        "condition": "cross_rand",
+        "heldout_acc": 0.494,
+        "bayes_acc": 0.494,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.04153359202994984
+        ],
+        "kappa": 0.036923178285054065,
+        "kappa_traj": [
+          0.036923178285054065
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 23.931322521885463
+      },
+      {
+        "seed": 20260960,
+        "condition": "cross_rand",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.9924282843513784
+        ],
+        "kappa": -0.0006361578793572498,
+        "kappa_traj": [
+          -0.0006361578793572498
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 16.789764132298917
+      },
+      {
+        "seed": 20260961,
+        "condition": "cross_rand",
+        "heldout_acc": 0.564,
+        "bayes_acc": 0.564,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.20270260188277817
+        ],
+        "kappa": 0.008185185173503313,
+        "kappa_traj": [
+          0.008185185173503313
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 25.45290973876906
+      },
+      {
+        "seed": 20260962,
+        "condition": "cross_rand",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.1310592920297715
+        ],
+        "kappa": -0.010305168886134027,
+        "kappa_traj": [
+          -0.010305168886134027
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 21.697544273515597
+      },
+      {
+        "seed": 20260963,
+        "condition": "cross_rand",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.2189018446732279
+        ],
+        "kappa": -0.005771591756441197,
+        "kappa_traj": [
+          -0.005771591756441197
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 27.35456189712913
+      },
+      {
+        "seed": 20260964,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0278674228469308
+        ],
+        "kappa": -0.046258805841966275,
+        "kappa_traj": [
+          -0.046258805841966275
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 25.166832860616914
+      },
+      {
+        "seed": 20260965,
+        "condition": "cross_rand",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.16006225703430244
+        ],
+        "kappa": 0.009880969932803319,
+        "kappa_traj": [
+          0.009880969932803319
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 21.71841777634711
+      },
+      {
+        "seed": 20260966,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.08135676421878393
+        ],
+        "kappa": -0.01829518261462171,
+        "kappa_traj": [
+          -0.01829518261462171
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 24.926950247243038
+      },
+      {
+        "seed": 20260967,
+        "condition": "cross_rand",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.05830375974484807
+        ],
+        "kappa": -0.03167214848799502,
+        "kappa_traj": [
+          -0.03167214848799502
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 20.561540859333153
+      }
+    ]
+  },
+  "per_seed_low": {
+    "windowed": [
+      {
+        "seed": 20270928,
+        "condition": "windowed",
+        "heldout_acc": 0.53,
+        "bayes_acc": 0.53,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270929,
+        "condition": "windowed",
+        "heldout_acc": 0.54,
+        "bayes_acc": 0.54,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270930,
+        "condition": "windowed",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270931,
+        "condition": "windowed",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270932,
+        "condition": "windowed",
+        "heldout_acc": 0.542,
+        "bayes_acc": 0.542,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270933,
+        "condition": "windowed",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270934,
+        "condition": "windowed",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270935,
+        "condition": "windowed",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270936,
+        "condition": "windowed",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270937,
+        "condition": "windowed",
+        "heldout_acc": 0.504,
+        "bayes_acc": 0.504,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270938,
+        "condition": "windowed",
+        "heldout_acc": 0.59,
+        "bayes_acc": 0.59,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270939,
+        "condition": "windowed",
+        "heldout_acc": 0.588,
+        "bayes_acc": 0.588,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270940,
+        "condition": "windowed",
+        "heldout_acc": 0.484,
+        "bayes_acc": 0.484,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270941,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270942,
+        "condition": "windowed",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270943,
+        "condition": "windowed",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270944,
+        "condition": "windowed",
+        "heldout_acc": 0.552,
+        "bayes_acc": 0.552,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270945,
+        "condition": "windowed",
+        "heldout_acc": 0.504,
+        "bayes_acc": 0.504,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270946,
+        "condition": "windowed",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270947,
+        "condition": "windowed",
+        "heldout_acc": 0.564,
+        "bayes_acc": 0.564,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270948,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270949,
+        "condition": "windowed",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270950,
+        "condition": "windowed",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270951,
+        "condition": "windowed",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270952,
+        "condition": "windowed",
+        "heldout_acc": 0.504,
+        "bayes_acc": 0.504,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270953,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270954,
+        "condition": "windowed",
+        "heldout_acc": 0.516,
+        "bayes_acc": 0.516,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270955,
+        "condition": "windowed",
+        "heldout_acc": 0.528,
+        "bayes_acc": 0.528,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270956,
+        "condition": "windowed",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270957,
+        "condition": "windowed",
+        "heldout_acc": 0.58,
+        "bayes_acc": 0.58,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270958,
+        "condition": "windowed",
+        "heldout_acc": 0.528,
+        "bayes_acc": 0.528,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270959,
+        "condition": "windowed",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270960,
+        "condition": "windowed",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270961,
+        "condition": "windowed",
+        "heldout_acc": 0.518,
+        "bayes_acc": 0.518,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270962,
+        "condition": "windowed",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270963,
+        "condition": "windowed",
+        "heldout_acc": 0.512,
+        "bayes_acc": 0.512,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270964,
+        "condition": "windowed",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270965,
+        "condition": "windowed",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270966,
+        "condition": "windowed",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      },
+      {
+        "seed": 20270967,
+        "condition": "windowed",
+        "heldout_acc": 0.516,
+        "bayes_acc": 0.516,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          1.0
+        ],
+        "kappa": 1.0,
+        "kappa_traj": [
+          1.0
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 0.0
+      }
+    ],
+    "steer": [
+      {
+        "seed": 20270928,
+        "condition": "steer",
+        "heldout_acc": 0.542,
+        "bayes_acc": 0.542,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.36906353705674366
+        ],
+        "kappa": 0.004161917619236398,
+        "kappa_traj": [
+          0.004161917619236398
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.8665319729417624
+      },
+      {
+        "seed": 20270929,
+        "condition": "steer",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.7254712697562078
+        ],
+        "kappa": 0.013599001376969823,
+        "kappa_traj": [
+          0.013599001376969823
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.5265270688679906
+      },
+      {
+        "seed": 20270930,
+        "condition": "steer",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.24975662688790232
+        ],
+        "kappa": -0.0020339844567395142,
+        "kappa_traj": [
+          -0.0020339844567395142
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9373166160118513
+      },
+      {
+        "seed": 20270931,
+        "condition": "steer",
+        "heldout_acc": 0.51,
+        "bayes_acc": 0.51,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -1.1779572253693054
+        ],
+        "kappa": 0.0031425494564640156,
+        "kappa_traj": [
+          0.0031425494564640156
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.8791109119393696
+      },
+      {
+        "seed": 20270932,
+        "condition": "steer",
+        "heldout_acc": 0.514,
+        "bayes_acc": 0.514,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.19675050403531094
+        ],
+        "kappa": -0.04958749856921816,
+        "kappa_traj": [
+          -0.04958749856921816
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9564756176499247
+      },
+      {
+        "seed": 20270933,
+        "condition": "steer",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -1.1489958072585382
+        ],
+        "kappa": -0.003004183320097324,
+        "kappa_traj": [
+          -0.003004183320097324
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.9104018966776026
+      },
+      {
+        "seed": 20270934,
+        "condition": "steer",
+        "heldout_acc": 0.52,
+        "bayes_acc": 0.52,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.6744104989089242
+        ],
+        "kappa": 0.00803889488733738,
+        "kappa_traj": [
+          0.00803889488733738
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.58193409542921
+      },
+      {
+        "seed": 20270935,
+        "condition": "steer",
+        "heldout_acc": 0.572,
+        "bayes_acc": 0.572,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.4606500937897331
+        ],
+        "kappa": -0.006703643235509353,
+        "kappa_traj": [
+          -0.006703643235509353
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.789568286568874
+      },
+      {
+        "seed": 20270936,
+        "condition": "steer",
+        "heldout_acc": 0.508,
+        "bayes_acc": 0.508,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.0009149952141553289
+        ],
+        "kappa": 0.7978531272257432,
+        "kappa_traj": [
+          0.7978531272257432
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.99935297648986
+      },
+      {
+        "seed": 20270937,
+        "condition": "steer",
+        "heldout_acc": 0.49,
+        "bayes_acc": 0.49,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2990255444529064
+        ],
+        "kappa": 0.021514105107502995,
+        "kappa_traj": [
+          0.021514105107502995
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.915302590520659
+      },
+      {
+        "seed": 20270938,
+        "condition": "steer",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.5670873009671683
+        ],
+        "kappa": 0.0026229836986315183,
+        "kappa_traj": [
+          0.0026229836986315183
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.6946454698166784
+      },
+      {
+        "seed": 20270939,
+        "condition": "steer",
+        "heldout_acc": 0.512,
+        "bayes_acc": 0.512,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.47458066582551767
+        ],
+        "kappa": 7.476203603373113e-05,
+        "kappa_traj": [
+          7.476203603373113e-05
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.78137457652056
+      },
+      {
+        "seed": 20270940,
+        "condition": "steer",
+        "heldout_acc": 0.54,
+        "bayes_acc": 0.54,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.008568935748267708
+        ],
+        "kappa": 0.8823128480649873,
+        "kappa_traj": [
+          0.8823128480649873
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9997353387782844
+      },
+      {
+        "seed": 20270941,
+        "condition": "steer",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.006145475024312443
+        ],
+        "kappa": 0.7148040719680567,
+        "kappa_traj": [
+          0.7148040719680567
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9990526818177385
+      },
+      {
+        "seed": 20270942,
+        "condition": "steer",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2402507055808852
+        ],
+        "kappa": 0.008526205380571495,
+        "kappa_traj": [
+          0.008526205380571495
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9433069250478634
+      },
+      {
+        "seed": 20270943,
+        "condition": "steer",
+        "heldout_acc": 0.556,
+        "bayes_acc": 0.556,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.7067731691382969
+        ],
+        "kappa": -0.005518631167213396,
+        "kappa_traj": [
+          -0.005518631167213396
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.5310995669232836
+      },
+      {
+        "seed": 20270944,
+        "condition": "steer",
+        "heldout_acc": 0.564,
+        "bayes_acc": 0.564,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.0048856365189925135
+        ],
+        "kappa": 0.8822583126589695,
+        "kappa_traj": [
+          0.8822583126589695
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.999637970800199
+      },
+      {
+        "seed": 20270945,
+        "condition": "steer",
+        "heldout_acc": 0.516,
+        "bayes_acc": 0.516,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.004547559451722446
+        ],
+        "kappa": 0.863741782827188,
+        "kappa_traj": [
+          0.863741782827188
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.999617813667367
+      },
+      {
+        "seed": 20270946,
+        "condition": "steer",
+        "heldout_acc": 0.57,
+        "bayes_acc": 0.57,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0035697981398651077
+        ],
+        "kappa": 0.8969145540916529,
+        "kappa_traj": [
+          0.8969145540916529
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.999701016292065
+      },
+      {
+        "seed": 20270947,
+        "condition": "steer",
+        "heldout_acc": 0.556,
+        "bayes_acc": 0.556,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.004311614736350398
+        ],
+        "kappa": 0.8974765371772051,
+        "kappa_traj": [
+          0.8974765371772051
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.999747918154482
+      },
+      {
+        "seed": 20270948,
+        "condition": "steer",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.2621429311134747
+        ],
+        "kappa": -0.0029271572577594302,
+        "kappa_traj": [
+          -0.0029271572577594302
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9309358848071487
+      },
+      {
+        "seed": 20270949,
+        "condition": "steer",
+        "heldout_acc": 0.508,
+        "bayes_acc": 0.508,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.28581736414168374
+        ],
+        "kappa": 0.034324571764650785,
+        "kappa_traj": [
+          0.034324571764650785
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9247180005444777
+      },
+      {
+        "seed": 20270950,
+        "condition": "steer",
+        "heldout_acc": 0.558,
+        "bayes_acc": 0.558,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.5115175985734092
+        ],
+        "kappa": -0.001718729048454881,
+        "kappa_traj": [
+          -0.001718729048454881
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.7468452943965995
+      },
+      {
+        "seed": 20270951,
+        "condition": "steer",
+        "heldout_acc": 0.556,
+        "bayes_acc": 0.556,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.0031221586818352474
+        ],
+        "kappa": 0.9096356615075881,
+        "kappa_traj": [
+          0.9096356615075881
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9997722886036327
+      },
+      {
+        "seed": 20270952,
+        "condition": "steer",
+        "heldout_acc": 0.518,
+        "bayes_acc": 0.518,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.2759152428354557
+        ],
+        "kappa": -0.03025527794561454,
+        "kappa_traj": [
+          -0.03025527794561454
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9188318369350372
+      },
+      {
+        "seed": 20270953,
+        "condition": "steer",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.9642658596887974
+        ],
+        "kappa": 0.007313546163830513,
+        "kappa_traj": [
+          0.007313546163830513
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.2033472645214975
+      },
+      {
+        "seed": 20270954,
+        "condition": "steer",
+        "heldout_acc": 0.484,
+        "bayes_acc": 0.484,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.32918120062997264
+        ],
+        "kappa": 0.0046034103722559765,
+        "kappa_traj": [
+          0.0046034103722559765
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.8938219642147813
+      },
+      {
+        "seed": 20270955,
+        "condition": "steer",
+        "heldout_acc": 0.564,
+        "bayes_acc": 0.564,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.2606864086515016
+        ],
+        "kappa": -0.019148500447962104,
+        "kappa_traj": [
+          -0.019148500447962104
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9284940035964433
+      },
+      {
+        "seed": 20270956,
+        "condition": "steer",
+        "heldout_acc": 0.498,
+        "bayes_acc": 0.498,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.23718371924760412
+        ],
+        "kappa": -0.03809232160129317,
+        "kappa_traj": [
+          -0.03809232160129317
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9379180108269822
+      },
+      {
+        "seed": 20270957,
+        "condition": "steer",
+        "heldout_acc": 0.57,
+        "bayes_acc": 0.57,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.32931945427454173
+        ],
+        "kappa": 0.01762052682968907,
+        "kappa_traj": [
+          0.01762052682968907
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.8966629329146754
+      },
+      {
+        "seed": 20270958,
+        "condition": "steer",
+        "heldout_acc": 0.5,
+        "bayes_acc": 0.5,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.45743730304942304
+        ],
+        "kappa": -0.01267088176315084,
+        "kappa_traj": [
+          -0.01267088176315084
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.791392892514214
+      },
+      {
+        "seed": 20270959,
+        "condition": "steer",
+        "heldout_acc": 0.552,
+        "bayes_acc": 0.552,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.0005309662850383955
+        ],
+        "kappa": 0.7630038417062736,
+        "kappa_traj": [
+          0.7630038417062736
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9992075129323044
+      },
+      {
+        "seed": 20270960,
+        "condition": "steer",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.7888328341442282
+        ],
+        "kappa": 0.0035236867757137548,
+        "kappa_traj": [
+          0.0035236867757137548
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.4374263202938975
+      },
+      {
+        "seed": 20270961,
+        "condition": "steer",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2008480420748616
+        ],
+        "kappa": -0.04698222754096642,
+        "kappa_traj": [
+          -0.04698222754096642
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9534720768890668
+      },
+      {
+        "seed": 20270962,
+        "condition": "steer",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.00456900066130322
+        ],
+        "kappa": 0.9016607040127895,
+        "kappa_traj": [
+          0.9016607040127895
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9996999452629995
+      },
+      {
+        "seed": 20270963,
+        "condition": "steer",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.912718345849903
+        ],
+        "kappa": 0.014690592326906119,
+        "kappa_traj": [
+          0.014690592326906119
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.286218522401584
+      },
+      {
+        "seed": 20270964,
+        "condition": "steer",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.005293615512008186
+        ],
+        "kappa": 0.8926689462831717,
+        "kappa_traj": [
+          0.8926689462831717
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.9996827551910403
+      },
+      {
+        "seed": 20270965,
+        "condition": "steer",
+        "heldout_acc": 0.52,
+        "bayes_acc": 0.52,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.21178075831502158
+        ],
+        "kappa": -0.01175254897112088,
+        "kappa_traj": [
+          -0.01175254897112088
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.953350427848875
+      },
+      {
+        "seed": 20270966,
+        "condition": "steer",
+        "heldout_acc": 0.568,
+        "bayes_acc": 0.568,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.3489111837708166
+        ],
+        "kappa": 0.041483458480154216,
+        "kappa_traj": [
+          0.041483458480154216
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 3.890705777569918
+      },
+      {
+        "seed": 20270967,
+        "condition": "steer",
+        "heldout_acc": 0.528,
+        "bayes_acc": 0.528,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.5056027966791734
+        ],
+        "kappa": -0.004906234413792231,
+        "kappa_traj": [
+          -0.004906234413792231
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 3.7501657378296582
+      }
+    ],
+    "cross_rand": [
+      {
+        "seed": 20270928,
+        "condition": "cross_rand",
+        "heldout_acc": 0.506,
+        "bayes_acc": 0.506,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.7860325801852571
+        ],
+        "kappa": -0.012521898954022264,
+        "kappa_traj": [
+          -0.012521898954022264
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.6627075998501
+      },
+      {
+        "seed": 20270929,
+        "condition": "cross_rand",
+        "heldout_acc": 0.56,
+        "bayes_acc": 0.56,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -1.4149561144039033
+        ],
+        "kappa": 0.0023644092663913543,
+        "kappa_traj": [
+          0.0023644092663913543
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.2035638531111557
+      },
+      {
+        "seed": 20270930,
+        "condition": "cross_rand",
+        "heldout_acc": 0.526,
+        "bayes_acc": 0.526,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.12886937376509705
+        ],
+        "kappa": -0.11073983965787139,
+        "kappa_traj": [
+          -0.11073983965787139
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.6332837605429016
+      },
+      {
+        "seed": 20270931,
+        "condition": "cross_rand",
+        "heldout_acc": 0.532,
+        "bayes_acc": 0.532,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.9165392693024484
+        ],
+        "kappa": 0.03614948226929896,
+        "kappa_traj": [
+          0.03614948226929896
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 1.5669865447312208
+      },
+      {
+        "seed": 20270932,
+        "condition": "cross_rand",
+        "heldout_acc": 0.556,
+        "bayes_acc": 0.556,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.7269816108221536
+        ],
+        "kappa": 0.06403924081363989,
+        "kappa_traj": [
+          0.06403924081363989
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 1.4377060597485718
+      },
+      {
+        "seed": 20270933,
+        "condition": "cross_rand",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.2135137852418243
+        ],
+        "kappa": 0.08044415283229903,
+        "kappa_traj": [
+          0.08044415283229903
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.480966530603807
+      },
+      {
+        "seed": 20270934,
+        "condition": "cross_rand",
+        "heldout_acc": 0.56,
+        "bayes_acc": 0.56,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.47511480295007147
+        ],
+        "kappa": 0.07153889388988133,
+        "kappa_traj": [
+          0.07153889388988133
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 1.7399108851655811
+      },
+      {
+        "seed": 20270935,
+        "condition": "cross_rand",
+        "heldout_acc": 0.55,
+        "bayes_acc": 0.55,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.023300176716675187
+        ],
+        "kappa": 0.7580950980623744,
+        "kappa_traj": [
+          0.7580950980623744
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.2211622905184303
+      },
+      {
+        "seed": 20270936,
+        "condition": "cross_rand",
+        "heldout_acc": 0.542,
+        "bayes_acc": 0.542,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -1.1840790193239425
+        ],
+        "kappa": 0.0026602681956172953,
+        "kappa_traj": [
+          0.0026602681956172953
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 0.7242115284632172
+      },
+      {
+        "seed": 20270937,
+        "condition": "cross_rand",
+        "heldout_acc": 0.522,
+        "bayes_acc": 0.522,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.40509603119696713
+        ],
+        "kappa": -0.1078658735918004,
+        "kappa_traj": [
+          -0.1078658735918004
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.7151002512152076
+      },
+      {
+        "seed": 20270938,
+        "condition": "cross_rand",
+        "heldout_acc": 0.56,
+        "bayes_acc": 0.56,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.34524853525821125
+        ],
+        "kappa": -0.05776028617265419,
+        "kappa_traj": [
+          -0.05776028617265419
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.0933921543195764
+      },
+      {
+        "seed": 20270939,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.134636157858185
+        ],
+        "kappa": -0.12272380434773007,
+        "kappa_traj": [
+          -0.12272380434773007
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.338817033755555
+      },
+      {
+        "seed": 20270940,
+        "condition": "cross_rand",
+        "heldout_acc": 0.514,
+        "bayes_acc": 0.514,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.2788731618711611
+        ],
+        "kappa": -0.05444682393940704,
+        "kappa_traj": [
+          -0.05444682393940704
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.8310858444966254
+      },
+      {
+        "seed": 20270941,
+        "condition": "cross_rand",
+        "heldout_acc": 0.544,
+        "bayes_acc": 0.544,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -1.8898569669273952
+        ],
+        "kappa": 0.01202442901554384,
+        "kappa_traj": [
+          0.01202442901554384
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 0.5728759828795342
+      },
+      {
+        "seed": 20270942,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.5697045026132205
+        ],
+        "kappa": -0.011823866769409934,
+        "kappa_traj": [
+          -0.011823866769409934
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.0256152107854137
+      },
+      {
+        "seed": 20270943,
+        "condition": "cross_rand",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.06334985906413357
+        ],
+        "kappa": -0.1530043887063706,
+        "kappa_traj": [
+          -0.1530043887063706
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.191897329092137
+      },
+      {
+        "seed": 20270944,
+        "condition": "cross_rand",
+        "heldout_acc": 0.524,
+        "bayes_acc": 0.524,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.8570800949296465
+        ],
+        "kappa": -0.006974190969283638,
+        "kappa_traj": [
+          -0.006974190969283638
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.5806619372707036
+      },
+      {
+        "seed": 20270945,
+        "condition": "cross_rand",
+        "heldout_acc": 0.54,
+        "bayes_acc": 0.54,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.03598338582211893
+        ],
+        "kappa": -0.4556157593103936,
+        "kappa_traj": [
+          -0.4556157593103936
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.426168452122396
+      },
+      {
+        "seed": 20270946,
+        "condition": "cross_rand",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.27774222897268036
+        ],
+        "kappa": 0.08690518329290185,
+        "kappa_traj": [
+          0.08690518329290185
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.4714831647732454
+      },
+      {
+        "seed": 20270947,
+        "condition": "cross_rand",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.16696530287021175
+        ],
+        "kappa": -0.08493394052168066,
+        "kappa_traj": [
+          -0.08493394052168066
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.3696185928782794
+      },
+      {
+        "seed": 20270948,
+        "condition": "cross_rand",
+        "heldout_acc": 0.56,
+        "bayes_acc": 0.56,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.11942441125007926
+        ],
+        "kappa": -0.12962288760017504,
+        "kappa_traj": [
+          -0.12962288760017504
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.1158609411141853
+      },
+      {
+        "seed": 20270949,
+        "condition": "cross_rand",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.13946685776904608
+        ],
+        "kappa": -0.07398749566868586,
+        "kappa_traj": [
+          -0.07398749566868586
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.3798659042571306
+      },
+      {
+        "seed": 20270950,
+        "condition": "cross_rand",
+        "heldout_acc": 0.536,
+        "bayes_acc": 0.536,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.8247593288027276
+        ],
+        "kappa": -0.010232251752042875,
+        "kappa_traj": [
+          -0.010232251752042875
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.704445787171422
+      },
+      {
+        "seed": 20270951,
+        "condition": "cross_rand",
+        "heldout_acc": 0.518,
+        "bayes_acc": 0.518,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.6854905566358684
+        ],
+        "kappa": -0.017151356295174836,
+        "kappa_traj": [
+          -0.017151356295174836
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 0.9728467749880498
+      },
+      {
+        "seed": 20270952,
+        "condition": "cross_rand",
+        "heldout_acc": 0.558,
+        "bayes_acc": 0.558,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.7115414948027796
+        ],
+        "kappa": 0.04280247683903754,
+        "kappa_traj": [
+          0.04280247683903754
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 1.6644944977638683
+      },
+      {
+        "seed": 20270953,
+        "condition": "cross_rand",
+        "heldout_acc": 0.554,
+        "bayes_acc": 0.554,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.019186641547337683
+        ],
+        "kappa": 0.9742136846294543,
+        "kappa_traj": [
+          0.9742136846294543
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.4533978193322645
+      },
+      {
+        "seed": 20270954,
+        "condition": "cross_rand",
+        "heldout_acc": 0.512,
+        "bayes_acc": 0.512,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.3828038516121462
+        ],
+        "kappa": 0.056575064375282674,
+        "kappa_traj": [
+          0.056575064375282674
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 2.2132787896499715
+      },
+      {
+        "seed": 20270955,
+        "condition": "cross_rand",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.07369670272793744
+        ],
+        "kappa": 0.182267269487817,
+        "kappa_traj": [
+          0.182267269487817
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.4570605069794396
+      },
+      {
+        "seed": 20270956,
+        "condition": "cross_rand",
+        "heldout_acc": 0.562,
+        "bayes_acc": 0.562,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.5424611281606445
+        ],
+        "kappa": 0.04817411373853779,
+        "kappa_traj": [
+          0.04817411373853779
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 1.7200816647488062
+      },
+      {
+        "seed": 20270957,
+        "condition": "cross_rand",
+        "heldout_acc": 0.498,
+        "bayes_acc": 0.498,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.7927514719167872
+        ],
+        "kappa": -0.018124401996234007,
+        "kappa_traj": [
+          -0.018124401996234007
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.8266896574424978
+      },
+      {
+        "seed": 20270958,
+        "condition": "cross_rand",
+        "heldout_acc": 0.54,
+        "bayes_acc": 0.54,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.42647649612662675
+        ],
+        "kappa": -0.039195263455283125,
+        "kappa_traj": [
+          -0.039195263455283125
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.4395993556997824
+      },
+      {
+        "seed": 20270959,
+        "condition": "cross_rand",
+        "heldout_acc": 0.546,
+        "bayes_acc": 0.546,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.6389795829789046
+        ],
+        "kappa": -0.005948957289245883,
+        "kappa_traj": [
+          -0.005948957289245883
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.6612594961098897
+      },
+      {
+        "seed": 20270960,
+        "condition": "cross_rand",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.5529412222986615
+        ],
+        "kappa": -0.009966515307886968,
+        "kappa_traj": [
+          -0.009966515307886968
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.9276636282191475
+      },
+      {
+        "seed": 20270961,
+        "condition": "cross_rand",
+        "heldout_acc": 0.512,
+        "bayes_acc": 0.512,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.7286501340917942
+        ],
+        "kappa": -0.012218142971255215,
+        "kappa_traj": [
+          -0.012218142971255215
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 0.9378513088642869
+      },
+      {
+        "seed": 20270962,
+        "condition": "cross_rand",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.07998176739529822
+        ],
+        "kappa": -0.1405234348549876,
+        "kappa_traj": [
+          -0.1405234348549876
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.423980538103971
+      },
+      {
+        "seed": 20270963,
+        "condition": "cross_rand",
+        "heldout_acc": 0.552,
+        "bayes_acc": 0.552,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          -0.6517206957137629
+        ],
+        "kappa": -0.019026293899516978,
+        "kappa_traj": [
+          -0.019026293899516978
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.9599891401238212
+      },
+      {
+        "seed": 20270964,
+        "condition": "cross_rand",
+        "heldout_acc": 0.538,
+        "bayes_acc": 0.538,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.6601598878846563
+        ],
+        "kappa": 0.04264046312242509,
+        "kappa_traj": [
+          0.04264046312242509
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 1.2107503427661417
+      },
+      {
+        "seed": 20270965,
+        "condition": "cross_rand",
+        "heldout_acc": 0.548,
+        "bayes_acc": 0.548,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.06910647914423632
+        ],
+        "kappa": 0.17096170101283528,
+        "kappa_traj": [
+          0.17096170101283528
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 2.2279164458882015
+      },
+      {
+        "seed": 20270966,
+        "condition": "cross_rand",
+        "heldout_acc": 0.576,
+        "bayes_acc": 0.576,
+        "regret": 0.30000000000000004,
+        "theta": [
+          1.0,
+          0.6374071886322149
+        ],
+        "kappa": 0.036115142346897625,
+        "kappa_traj": [
+          0.036115142346897625
+        ],
+        "regret_traj": [
+          0.30000000000000004
+        ],
+        "f22": 2.151901692116934
+      },
+      {
+        "seed": 20270967,
+        "condition": "cross_rand",
+        "heldout_acc": 0.534,
+        "bayes_acc": 0.534,
+        "regret": 0.0,
+        "theta": [
+          1.0,
+          0.28688431302999495
+        ],
+        "kappa": 0.07296466091703284,
+        "kappa_traj": [
+          0.07296466091703284
+        ],
+        "regret_traj": [
+          0.0
+        ],
+        "f22": 1.4928274110578674
+      }
+    ]
+  }
+}
