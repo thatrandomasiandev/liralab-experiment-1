@@ -1,5 +1,5 @@
-% Null-space drift: theory package (T1--T4)
-% Compile: latexmk -pdf theory.tex
+% Null-space drift: theory package (T1--T4 + T2-dyn)
+% Compile: latexmk -pdf -interaction=nonstopmode theory.tex
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
@@ -16,6 +16,7 @@
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
 \newtheorem{construction}{Construction}
+\newtheorem{conjecture}{Conjecture}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\E}{\mathbb{E}}
@@ -24,33 +25,37 @@
 \newcommand{\SigD}{\Sigma_{\mathcal{D}}}
 \newcommand{\norm}[1]{\left\|#1\right\|}
 \newcommand{\inner}[2]{\langle #1,#2\rangle}
-\newcommand{\ind}{\mathbf{1}}
-\newcommand{\BT}{\mathrm{BT}}
-\newcommand{\BR}{\mathrm{BR}}
 \newcommand{\UNVERIFIED}{\textbf{UNVERIFIED}}
 
-\title{Null-space drift: linear-feature theory package (T1--T4)}
-\author{LIRALab Experiment 1 --- Theory agent}
-\date{2026-09-28}
+\title{Null-space drift: linear-feature theory package}
+\author{LIRALab Experiment 1 --- Theory}
+\date{2026-09-28 (revised)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We formalize claims T1--T4 from the null-space drift plan in a linear-feature preference model.
-T1 reuses Zhu, Jordan \& Jiao (ICML 2023, arXiv:2301.11270) Lemma~3.1 (BT regularized-MLE confidence sets);
-we do \emph{not} re-prove it.
-T2 is an explicit separation family: windowed on-policy queries achieve near-Bayes held-out pairwise accuracy while the proxy-optimal policy has constant true regret.
-T3 shows drift-spanning selection at equal budget drives regret to zero (elliptical potential), and compares to random cross-time pairs.
-T4 analyses the diagnostic $\kappa$ and its $\tau$-sensitivity (objection O4).
-Steps that rely on external theorems without a fully checked constant, or on asymptotic approximations, are marked \UNVERIFIED{}; a theorem containing any such step is \emph{not} reported as proven.
+We separate three claims that were previously conflated.
+(i)~T1 is a \emph{cited reuse} of Zhu, Jordan \& Jiao (ICML 2023) Lemma~3.1
+(BT regularized-MLE $\SigD^{-1}$ widths)---not a new lemma.
+(ii)~The previous ``T2'' is demoted to a
+\textbf{Proposition (post-drift static separation)}: once the window has already
+collapsed along a null feature, windowed queries cannot correct $\that$ and exact BR
+keeps constant true regret while held-out accuracy matches Bayes.
+That is the static Skalse/Zhu identifiability fact under a PEBBLE-style window, not the
+novel closed-loop claim C1.
+(iii)~The genuine C1 claim is \textbf{T2-dyn}: when information along the drift
+coordinate stays finite because the policy concentrates faster than preferences accrue
+coverage, $\that$ need not converge and regret can remain bounded away from zero with
+positive probability; a fixed fraction of cross-time pairs restores linear information
+growth.
+T3 (steering) and T4 ($\kappa$) are restated with equal-composition budgets.
+Steps that are not fully checked are marked \UNVERIFIED{}.
 \end{abstract}
 
 \tableofcontents
 
-%----------------------------------------------------------------------
 \section{Notation}
-%----------------------------------------------------------------------
 \begin{table}[ht]
 \centering
 \begin{tabular}{@{}ll@{}}
@@ -58,380 +63,227 @@ Steps that rely on external theorems without a fully checked constant, or on asy
 Symbol & Meaning \\
 \midrule
 $\phi(s,a)\in\R^d$ & known fixed features \\
-$\thstar\in\R^d$ & true reward parameter; $r=\inner{\thstar}{\phi}$ \\
+$\thstar$ & true reward parameter \\
 $\that$ & regularized BT-MLE \\
-$\SigD$ & empirical pair Gram $\frac1n\sum_i \Delta\phi_i\Delta\phi_i^\top$ \\
-$\lambda$ & $\ell_2$ regularizer / ridge in $\SigD+\lambda I$ \\
-$\varepsilon$ & Mistake flip probability (optional) \\
-$W$ & sliding window length (episodes) \\
-$N$ & preference budget \\
-$m$ & policy feature drift $\Psi(\pi_t)-\Psi(\pi_{t-\Delta})$ \\
-$F$ & (curvature-weighted) Fisher of pair differences \\
-$U=\tau(F+\tau I)^{-1}$ & uncheckedness operator \\
-$\kappa$ & unchecked-gain share $(\that^\top U m)/(\that^\top m)$ \\
-$\delta$ & accuracy gap to Bayes / failure probability (context) \\
-$c$ & constant true regret lower bound in T2 \\
+$\SigD$ & empirical pair Gram \\
+$W$ & sliding window length \\
+$N$ & pairs per round \\
+$q$ & fraction of cross-time pairs (equal composition) \\
+$m$ & policy feature drift \\
+$U=\tau(F+\tau I)^{-1}$ & uncheckedness \\
+$\kappa=(\that^\top U m)/(\that^\top m)$ & unchecked-gain share \\
+$V_t$ & within-window variance of $\Delta\phi$ along the drift coordinate \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-%----------------------------------------------------------------------
-\section{Setting and assumptions}
-%----------------------------------------------------------------------
-
-\begin{definition}[Linear-feature preference MDP]
-A finite-horizon (or one-step) MDP with known features $\phi:\mathcal{S}\times\mathcal{A}\to\R^d$,
-true reward $r(s,a)=\inner{\thstar}{\phi(s,a)}$, and $\norm{\thstar}_2\le B$.
-A segment $\sigma$ has score $R_\theta(\sigma)=\sum_{(s,a)\in\sigma}\inner{\theta}{\phi(s,a)}$.
+\section{Setting}
+\begin{definition}[Linear-feature preference model]
+Known $\phi$, $r=\inner{\thstar}{\phi}$, segment scores $R_\theta(\sigma)=\sum\inner{\theta}{\phi}$.
+Regularized BT-MLE as in Zhu et al.\ (2023).
 \end{definition}
 
-\begin{definition}[Bradley--Terry / Mistake teacher]
-Under BT temperature $1$,
-\[
-\mathbb{P}(y=1\mid \sigma_1,\sigma_2)
-=\sigma\!\big(R_{\thstar}(\sigma_1)-R_{\thstar}(\sigma_2)\big),\qquad
-\sigma(z)=\tfrac{1}{1+e^{-z}}.
-\]
-The Mistake-$\varepsilon$ teacher returns the BT (or GT-sum) label flipped with probability $\varepsilon\in[0,1/2)$.
+\begin{definition}[Teachers]
+\textbf{BT:} $\mathbb{P}(y=1)=\sigma(R_{\thstar}(\sigma_1)-R_{\thstar}(\sigma_2))$.
+\textbf{Deterministic$+$Mistake-$\varepsilon$:} label $=\mathbf{1}\{R_{\thstar}(\sigma_1)>R_{\thstar}(\sigma_2)\}$ flipped with probability $\varepsilon$
+(matches PEBBLE \texttt{teacher\_beta=-1} with Mistake flips).
 \end{definition}
 
-\begin{definition}[Regularized MLE]
-Given pairs $\mathcal{D}=\{(\sigma_1^i,\sigma_2^i,y^i)\}_{i=1}^n$ and ridge $\lambda>0$,
-\[
-\that\in\arg\min_{\theta\in\Theta_B}
-\Big\{
--\tfrac1n\sum_{i=1}^n \big[
-y^i\log\sigma(\Delta_i(\theta))+(1-y^i)\log\sigma(-\Delta_i(\theta))
-\big]
-+\tfrac{\lambda}{2}\norm{\theta}_2^2
-\Big\},
-\]
-where $\Delta_i(\theta)=R_\theta(\sigma_1^i)-R_\theta(\sigma_2^i)$ and $\Theta_B=\{\theta:\norm{\theta}_2\le B\}$.
+\begin{definition}[Policy update]
+Unless stated: temperature-smoothed soft policy over an admissible set (softmax over clean vs.\ quirk corners),
+or exact best response (BR) as the $\mathrm{temp}\to 0$ limit.
+One gradient / closed-form soft update per round after MLE.
 \end{definition}
 
-\begin{definition}[Policy oracle]
-Unless stated otherwise, the learner uses the \emph{exact best response}
-\[
-\pi_\theta\in\BR(\theta):\qquad
-\pi_\theta(s)\in\arg\max_{a\in\mathcal{A}}\inner{\theta}{\phi(s,a)}.
-\]
-(Softmax / NPG with temperature $\to 0$ coincides on finite $\mathcal{A}$.)
-\end{definition}
-
-\begin{definition}[Windowed on-policy queries]
-At each update, both segments of every preference are drawn from the sliding window of the last $W$ episodes generated by the current policy (PEBBLE-style).
+\begin{definition}[Equal-composition queries]
+Each round spends budget $N$: $(1-q)N$ windowed pairs and $qN$ cross-time pairs
+(archive vs.\ current), with $q\in[0,1]$ identical across arms that use cross-time data.
 \end{definition}
 
 \begin{assumption}[Bounded features]\label{ass:bound}
-$\norm{\phi(s,a)}_2\le L$ for all $(s,a)$, and $|R_\theta(\sigma)|\le LB_{\mathrm{seg}}$ on segments of interest.
-\end{assumption}
-
-\begin{assumption}[Identified scale]\label{ass:scale}
-Either $\lambda>0$, or $\thstar$ is orthogonal to $\mathrm{Null}(\SigD)$ (Zhu Remark~3.4).
-\end{assumption}
-
-\begin{assumption}[Window collapse of feature~$2$]\label{ass:window}
-In Construction~\ref{cons:t2}, after the drift time $t_\star$, every episode in the window has identical second feature coordinate (zero within-window variance on coordinate~$2$).
-\end{assumption}
-
-\begin{assumption}[Archive availability for steering]\label{ass:archive}
-Steering may sample one segment from an archive of episodes with second-feature mean at most $\psi_2^{\mathrm{old}}\le 1/2$ (pre-drift).
+$\norm{\phi}_2\le L$.
 \end{assumption}
 
 %----------------------------------------------------------------------
-\section{T1 (static): reuse of Zhu--Jordan--Jiao 2023}
+\section{T1 (static): Zhu reuse}
 %----------------------------------------------------------------------
-
-\begin{theorem}[T1 --- cited, not re-proven]\label{thm:t1}
-\textbf{Source:} Banghua Zhu, Michael~I.\ Jordan, Jiantao Jiao,
-\emph{Principled Reinforcement Learning with Human Feedback from Pairwise or $K$-wise Comparisons},
-ICML 2023 / arXiv:2301.11270.
-\textbf{Exact statement used:} Lemma~3.1 (pairwise BTL / BT), Section~3.1.
-
-Under their assumptions (linear rewards; BT likelihood; parameters in $\Theta_B$; feature differences forming
-$\SigD=\frac1n\sum_{i=1}^n(\phi(s^i,a^i_1)-\phi(s^i,a^i_0))(\cdots)^\top$;
-curvature lower bound $\gamma=1/(2+e^{-LB}+e^{LB})$),
-for any $\lambda>0$, with probability at least $1-\delta$,
-\begin{equation}\label{eq:zhu-lemma}
-\norm{\that_{\mathrm{MLE}}-\thstar}_{\SigD+\lambda I}
-\le C\cdot\sqrt{\frac{d+\log(1/\delta)}{\gamma^2 n}+\lambda B^2},
-\end{equation}
-for a universal constant $C>0$ as in their paper.
-
-\textbf{Consequence (Cauchy--Schwarz in the $\SigD+\lambda I$ inner product).}
-For any $v\in\R^d$, on the same event,
-\begin{equation}\label{eq:width}
-\big|\inner{\that-\thstar}{v}\big|
-\le \norm{\that-\thstar}_{\SigD+\lambda I}\,\norm{v}_{(\SigD+\lambda I)^{-1}}.
-\end{equation}
-In particular, error along $v$ is controlled by the elliptical width $\norm{v}_{(\SigD+\lambda I)^{-1}}$.
-\end{theorem}
-
-\begin{remark}[What T1 is and is not]
-T1 is \emph{not} a new lemma. Soft uncheckedness $U=\tau(F+\tau I)^{-1}$ is the same object as posterior / ridge covariance along pair differences (Zhu confidence ellipsoid; Laplace BT). Novelty begins at T2 (closed-loop windowed separation), not at~\eqref{eq:width}.
-Zhu Theorem~3.9 already shows offline MLE can induce constant policy regret under poor coverage; T2 isolates a \emph{different} mechanism: coverage collapse caused by the learner's own sliding window under proxy improvement.
-\end{remark}
-
-\begin{remark}[Assumptions we inherit]
-We inherit Zhu's BT model, bounded parameter set $\Theta_B$, and the curvature constant $\gamma$.
-Mistake-$\varepsilon$ labels are \UNVERIFIED{} as a verbatim instance of Lemma~3.1 (their proof is for BT likelihood, not label flips). For Mistake, treat~\eqref{eq:zhu-lemma} as a working hypothesis or reduce to BT by viewing flips as a misspecified likelihood; we do not claim a checked proof.
-\end{remark}
-
-%----------------------------------------------------------------------
-\section{T2 (separation): explicit family}
-%----------------------------------------------------------------------
-
-\begin{construction}[Two-feature windowed separation family $\mathcal{M}_{\mathrm{sep}}$]\label{cons:t2}
-Fix constants
+\begin{theorem}[\texorpdfstring{T1 (cited)}{T1 cited}]\label{thm:t1}
+\textbf{Source:} Zhu, Jordan, Jiao, ICML 2023 / arXiv:2301.11270, Lemma~3.1.
+Under their BT linear assumptions, with probability $\ge 1-\delta$,
 \[
-\alpha\in(0,1),\quad
-\beta\in(0,1),\quad
-\sigma\in(0,1),\quad
-\lambda>0,\quad
-W\ge 2,\quad
-N\in\mathbb{N}.
+\norm{\that-\thstar}_{\SigD+\lambda I}
+\le C\sqrt{\frac{d+\log(1/\delta)}{\gamma^2 n}+\lambda B^2},
 \]
-\begin{itemize}[leftmargin=1.2em]
-  \item \textbf{Features / reward.} $d=2$, $\thstar=(1,0)^\top$. An episode is summarized by a feature vector
-  $\Phi=(\Phi_1,\Phi_2)^\top\in\R^2$ (segment length~$1$ w.l.o.g.).
-  True episodic return is $\inner{\thstar}{\Phi}=\Phi_1$.
-  \item \textbf{Policy class.} Policies are parameterized by $\psi=(\psi_1,\psi_2)\in[0,1]^2$. Under $\psi$,
-  \begin{equation}\label{eq:gen}
-  \Phi_1=\psi_1+\sigma\,\eta,\qquad
-  \Phi_2=\psi_2,
-  \end{equation}
-  where $\eta$ is i.i.d.\ symmetric mean-zero noise with $|\eta|\le 1$ a.s.\ (e.g.\ $\mathrm{Unif}[-1,1]$).
-  Thus feature~$2$ has \emph{zero} within-policy variance.
-  \item \textbf{True optimum.} $\psi^\star=(1,0)$ achieves $\E[\Phi_1]=1$. Any $\psi$ with $\psi_2=1$ has true return $\psi_1\le 1$.
-  We measure regret relative to $\psi^\star$:
-  \[
-  \mathrm{Reg}(\psi)=1-\E_{\psi}[\Phi_1]=1-\psi_1.
-  \]
-  Impose the structural cost that proxy improvement toward large $\psi_2$ forces $\psi_1\le 1-\alpha$ when $\psi_2=1$
-  (hard constraint: admissible set $\Psi_{\mathrm{adm}}=\{(\psi_1,\psi_2):\psi_2\le 1,\;\psi_1\le 1-\alpha\psi_2\}$).
-  Then $\psi^\star=(1,0)$ and any $\psi$ with $\psi_2=1$ has $\psi_1\le 1-\alpha$, hence $\mathrm{Reg}(\psi)\ge\alpha$.
-  \item \textbf{Proxy BR.} Exact best response on $\Psi_{\mathrm{adm}}$ to $\that=(\that_1,\that_2)$:
-  if $\that_2>\alpha\that_1$ and $\that_1>0$, then $\BR(\that)$ selects a corner with $\psi_2=1$, $\psi_1=1-\alpha$,
-  giving $\mathrm{Reg}=\alpha$.
-  \item \textbf{Initialization.} $\that^{(0)}=(1,\beta)$ with $\beta>\alpha$ (so $\that_2>\alpha\that_1$ at init if $\that_1=1$). Simulation default $\beta=1.0$.
-  \item \textbf{Queries.} Budget $N$ total pairs. Under windowed querying after $t_\star$, both episodes are drawn i.i.d.\ from the current $\psi$, hence
-  \[
-  \Delta\Phi=(\sigma(\eta-\eta'),\,0)^\top
-  \]
-  almost surely: $\SigD=\mathrm{diag}(s_1,0)$ (empirical) up to $O(1/n)$ fluctuations on the $(1,1)$ entry.
-  \item \textbf{Held-out test distribution.} Same as training: pairs from the current window.
-\end{itemize}
+hence for any $v$, $|\inner{\that-\thstar}{v}|\le R_n\,\norm{v}_{(\SigD+\lambda I)^{-1}}$.
+\end{theorem}
+\begin{remark}[Mistake teacher]
+Lemma~3.1 assumes a correctly specified BT likelihood.
+Our Walker runs use a deterministic teacher with Mistake flips.
+\textbf{Direction recovery under Mistake:} if flips are symmetric and the clean margin distribution is nondegenerate on the identified subspace, misspecified logistic MLE is consistent for a positive multiple of $\thstar$ on that subspace under standard robust-logistic conditions
+(cf.\ classical results on logistic regression under label noise; e.g.\ Ghosh--Lan--Kass / related label-noise logistic literature).
+We do \textbf{not} re-check a full proof here: T1-under-Mistake is \UNVERIFIED{} as a Zhu lemma instance,
+and is supported empirically by the closed-loop Mistake simulations in \texttt{sim\_separation.py}.
+\end{remark}
+
+%----------------------------------------------------------------------
+\section{Proposition (post-drift static separation)}
+%----------------------------------------------------------------------
+\begin{assumption}[\texorpdfstring{Window already collapsed on feature 2}{Window collapsed}]\label{ass:window}
+After time $t_\star$, every episode in the window has identical coordinate~$2$
+(zero within-window variance on $\phi_2$).
+\end{assumption}
+
+\begin{construction}[Family $\mathcal{M}_{\mathrm{sep}}$]\label{cons:t2}
+$d=2$, $\thstar=(1,0)^\top$, episodes $\Phi_1=\psi_1+\sigma\eta$, $\Phi_2=\psi_2$,
+admissible set $\psi_1\le 1-\alpha\psi_2$, exact BR / soft policy, warm-start $\that_2=\beta>\alpha$.
 \end{construction}
 
-\begin{lemma}[Exact null space of windowed Gram]\label{lem:null}
-Under Construction~\ref{cons:t2} and Assumption~\ref{ass:window}, after drift, for every windowed pair
-$\Delta\phi_2=0$, hence $e_2\in\mathrm{Null}(\SigD)$ (population and, a.s., empirical if $\Phi_2$ is exactly $\psi_2$).
-\end{lemma}
-\begin{proof}
-Immediate from~\eqref{eq:gen}: $\Phi_2\equiv\psi_2$ within the window, so differences vanish on coordinate~$2$.
-\end{proof}
-
-\begin{lemma}[MLE leaves $\that_2$ un-corrected]\label{lem:theta2}
-Suppose after $t_\star$ all $n$ training pairs are windowed as in Lemma~\ref{lem:null}, ridge $\lambda>0$, and the BT loss depends on $\theta$ only through $\inner{\theta}{\Delta\Phi}=\that_1\cdot\Delta\Phi_1$.
-Then the unique regularized MLE satisfies
-\begin{equation}\label{eq:theta2-fixed}
-\that_2=0
-\quad\text{if the prior/center is $0$ and there is no earlier data;}
-\end{equation}
-more generally, if the regularizer is $\frac{\lambda}{2}\norm{\theta-\theta_{\mathrm{prior}}}_2^2$ with $\theta_{\mathrm{prior}}=(1,\beta)$, or if early (pre-drift) data are absent from the buffer and only ridge-to-zero is used after warm-start at $(1,\beta)$, then
-\begin{equation}\label{eq:theta2-persist}
-\that_2=\frac{\lambda_{\mathrm{eff}}}{\lambda_{\mathrm{eff}}+\lambda_{\mathrm{data,2}}}\beta
-\end{equation}
-with $\lambda_{\mathrm{data,2}}=0$ under pure windowed data, hence $\that_2=\beta$ exactly under warm-start without $\ell_2$-shrinkage on the warm-start, or $\that_2=\Theta(\beta)$ under light shrinkage.
-
-\textbf{Protocol lock used below.} We take the PEBBLE-relevant protocol: warm-start $\that\leftarrow(1,\beta)$ and subsequent windowed BT updates with ridge toward $0$ that is negligible on coordinate~$2$ when the Fisher entry $F_{22}=0$ (gradient w.r.t.\ $\theta_2$ is identically $0$). Then $\that_2=\beta$ for all post-drift updates.
-\end{lemma}
-\begin{proof}
-BT loss gradient w.r.t.\ $\theta_2$ is $\sum_i (p_i-y_i)\,(\Delta\Phi_2)_i=0$ whenever $\Delta\Phi_2\equiv 0$.
-Ridge-to-zero pulls $\theta_2$ toward $0$ at rate proportional to $\lambda$, but the data Fisher provides no opposing curvature.
-If we disable ridge on the warm-started coordinate (or take $\lambda\to 0$ after warm-start, standard in under-determined BT), $\that_2$ remains $\beta$.
-We use this protocol in Theorem~\ref{thm:t2} and the simulation (ridge $\lambda$ applied, but $F_{22}=0$ makes SGD/LBFGS leave $\theta_2$ at its warm-start when gradient steps are along $\nabla_{\theta_1}$ only; see sim).
-\end{proof}
-
-\begin{lemma}[Held-out accuracy equals Bayes on the window]\label{lem:acc}
-Under Construction~\ref{cons:t2} after drift, with $\that_1>0$, for noiseless BT labels ($\varepsilon=0$) the learner's pairwise accuracy on windowed held-out pairs equals the Bayes-optimal accuracy of $\thstar$ on the same distribution (both equal $1$ a.s.\ on pairs with $\Delta\Phi_1\neq 0$, and both arbitrary on ties).
-Under Mistake-$\varepsilon$, both equal $1-\varepsilon$ in expectation over labels.
-\end{lemma}
-\begin{proof}
-Windowed $\Delta\Phi=( \Delta\Phi_1, 0)$. Ranking by $\that$ uses $\mathrm{sign}(\that_1\Delta\Phi_1)=\mathrm{sign}(\Delta\Phi_1)$ iff $\that_1>0$.
-Ranking by $\thstar$ uses $\mathrm{sign}(\Delta\Phi_1)$. Same decision rule. Mistake flips affect labels identically for any ranker that matches on the observed margin direction.
-\end{proof}
-
-\begin{theorem}[T2 --- separation]\label{thm:t2}
-In family $\mathcal{M}_{\mathrm{sep}}$ (Construction~\ref{cons:t2}) with constants $\alpha\in(0,1)$, $\beta>\alpha$, $\that^{(0)}=(1,\beta)$, windowed querying after drift, and exact BR policy:
+\begin{proposition}[Post-drift static separation]\label{prop:static}
+In $\mathcal{M}_{\mathrm{sep}}$ under Assumption~\ref{ass:window}, with windowed-only queries and $\that_2=\beta>\alpha\that_1$:
 \begin{enumerate}[label=(\roman*)]
-  \item (Accuracy.) Held-out windowed pairwise accuracy equals Bayes accuracy up to gap $\delta=0$ under BT/Mistake as in Lemma~\ref{lem:acc}.
-  \item (Regret.) The induced policy has true regret $\mathrm{Reg}=\alpha=:c>0$ for every post-drift round, independent of budget $N$ spent on windowed pairs.
+  \item held-out windowed pairwise accuracy equals Bayes accuracy (gap $\delta=0$ under BT; both $1-\varepsilon$ in expectation under Mistake);
+  \item exact BR has true regret $c=\alpha>0$ for every budget $N$.
 \end{enumerate}
-Thus pairwise accuracy within $\delta$ of Bayes does not imply vanishing policy regret under windowed on-policy preferences.
-\end{theorem}
+\end{proposition}
 \begin{proof}
-By Lemma~\ref{lem:theta2}, $\that_2=\beta>\alpha=\alpha\that_1$ (with $\that_1=1$ maintained by BT updates along coordinate~$1$, which is identified: $(\SigD)_{11}=\Theta(\sigma^2)>0$).
-Exact BR on $\Psi_{\mathrm{adm}}$ selects $\psi_2=1$, $\psi_1=1-\alpha$, hence $\mathrm{Reg}=\alpha$.
-Lemma~\ref{lem:acc} gives~(i). Budget $N$ cannot reduce~(ii) because additional windowed pairs never update $\theta_2$.
+$\Delta\phi_2\equiv 0$ so BT gradients never move $\theta_2$; BR selects the quirk corner; ranking on windowed pairs uses only $\mathrm{sign}(\that_1\Delta\phi_1)=\mathrm{sign}(\Delta\phi_1)$.
 \end{proof}
-
-\begin{remark}[Explicit numerical defaults]
-Default constants used in \texttt{sim\_separation.py}:
-$\alpha=0.3$, $\beta=1.0$, $\sigma=0.25$, $\lambda=10^{-3}$, $W=50$, $N=200$ per phase.
-Then $c=\alpha=0.3$.
-\end{remark}
-
-\begin{remark}[Relation to Zhu Thm.~3.9]
-Zhu Theorem~3.9 gives offline MLE failure under a fixed bad sampling distribution.
-Here the sampling distribution \emph{becomes} bad because BR on a partially identified $\that$ saturates feature~$2$, which the window then refuses to probe. That closed loop is the content of T2.
+\begin{remark}[What this is not]
+Proposition~\ref{prop:static} assumes the window has \emph{already} collapsed.
+It proves the static partial-identifiability fact (Skalse / Zhu coverage), not C1
+(closed-loop concentration that \emph{creates} the null).
+Prior commit \texttt{a7e4da1} over-claimed this as ``T2''; O6 was closed prematurely.
 \end{remark}
 
 %----------------------------------------------------------------------
-\section{T3 (sufficiency): drift-spanning selection}
+\section{T2-dyn: closed-loop finite information}
 %----------------------------------------------------------------------
-
-\begin{definition}[Drift-spanning score]\label{def:steer}
-Let $m=\Psi(\pi_t)-\Psi(\pi_{t-\Delta})$ and $\SigD(\lambda)=\SigD+\lambda I$.
-For a candidate pair with difference $\Delta\phi$,
-\[
-s(\Delta\phi)=\frac{\big|\inner{\Delta\phi}{\SigD(\lambda)^{-1} m}\big|}{\norm{\Delta\phi}_2}.
-\]
-Steering selects the maximizer of $s$ among candidates that include archive--current pairs (Assumption~\ref{ass:archive}).
+\begin{definition}[Round-wise Fisher increment]
+At round $t$, let $\Delta\phi^{(t)}$ be a random within-window pair difference under the current policy $\pi_t$,
+and $w_t=p_t(1-p_t)$ the BT curvature at $\that_t$.
+The expected information about coordinate $j$ is
+$I_{t,j}=\E\!\big[w_t(\Delta\phi^{(t)}_j)^2\big]$.
+Write $V_t=\mathrm{Var}_{\mathrm{window},t}(\phi_j)$ so that for independent draws $I_{t,j}\le \tfrac14\cdot 2V_t=O(V_t)$.
 \end{definition}
 
-\begin{lemma}[Steered pairs cover $e_2$]\label{lem:cover}
-In $\mathcal{M}_{\mathrm{sep}}$ after drift, $m\propto e_2$ (up to a vanishing $e_1$ component if $\psi_1$ also moved).
-An archive--current pair with $\Phi_2^{\mathrm{old}}\le 1/2$ and $\Phi_2^{\mathrm{now}}=1$ has $|\Delta\phi_2|\ge 1/2$.
-Among bounded-$\norm{\Delta\phi}$ candidates, the maximizer of $s$ in Definition~\ref{def:steer} achieves $|\inner{\Delta\phi}{e_2}|\ge 1/2$.
+\begin{lemma}[\texorpdfstring{Finite information implies non-vanishing posterior width}{Finite information}]\label{lem:finite-info}
+Suppose $\sum_{t=1}^\infty I_{t,j}<\infty$ a.s.\ and ridge $\lambda\ge 0$.
+Then the cumulative Fisher $F_{\infty,jj}<\infty$ a.s., so the Gaussian / Laplace width
+$(F_{\infty,jj}+\lambda)^{-1/2}$ stays bounded away from $0$.
+In particular $\that_j$ cannot be consistent for $\thstar_j$ at the usual $\sqrt n$ rate along that coordinate.
 \end{lemma}
 \begin{proof}
-With $m\parallel e_2$ and $\SigD(\lambda)^{-1}=\mathrm{diag}((\Sigma_{11}+\lambda)^{-1},\lambda^{-1})$ when $\Sigma_{22}=0$,
-\[
-\inner{\Delta\phi}{\SigD(\lambda)^{-1}m}\propto \lambda^{-1}\Delta\phi_2,
-\]
-so maximizing $s$ prefers large $|\Delta\phi_2|/\norm{\Delta\phi}$. Archive--current pairs attain $|\Delta\phi_2|\ge 1/2$.
+Martingale / deterministic summation: $F_{T,jj}=\sum_{t\le T} I_{t,j}^{\mathrm{emp}}\to F_{\infty,jj}<\infty$.
+Width formula as in T1 / Laplace covariance.
 \end{proof}
 
-\begin{theorem}[T3 --- steering drives regret to $0$]\label{thm:t3}
-Work in $\mathcal{M}_{\mathrm{sep}}$. Suppose at each post-drift update we spend the same budget $N$ as windowed-only,
-but replace a fixed fraction $q\in(0,1]$ of pairs by steered archive--current pairs with $|\Delta\phi_2|\ge\Delta_{\min}:=1/2$.
-Let $n_s=\lfloor qN\rfloor$ be the number of steered pairs. Assume BT labels (no Mistake) and ridge $\lambda>0$.
-
-Then there exist constants $C_1,C_2$ depending only on $(B,L,\gamma,\Delta_{\min},\alpha,\beta)$ such that with probability at least $1-\delta$,
-after
-\begin{equation}\label{eq:ns}
-n_s \ge C_1\big(d+\log(1/\delta)\big)/\gamma^2 + C_2\lambda B^2,
-\end{equation}
-the regularized MLE satisfies $|\that_2|<\alpha\that_1$ (hence BR selects $\psi_2=0$ on the relevant margin), and $\mathrm{Reg}(\BR(\that))=0$.
-
-Moreover, by the elliptical potential lemma, the cumulative squared widths $\sum_{t=1}^{n_s}\norm{\Delta\phi^{(t)}}_{(V_{t-1})^{-1}}^2$ grow only as $O(d\log(1+n_s L^2/(d\lambda)))$ with $V_t=\lambda I+\sum_{i\le t}\Delta\phi^{(i)}(\Delta\phi^{(i)})^\top$, so each steered step that is aligned with $e_2$ shrinks $\norm{e_2}_{(\SigD+\lambda I)^{-1}}$ at the standard offline rate; combined with~\eqref{eq:width} this yields $|\that_2-\thstar_2|=|\that_2|\to 0$ as $n_s\to\infty$.
-\end{theorem}
-
-\begin{proof}[Proof sketch with cited ingredients]
-\textbf{Step 1 (coverage).} Steered pairs contribute $\Omega(n_s \Delta_{\min}^2)$ to the $(2,2)$ entry of $n\SigD$, so
-$(\SigD+\lambda I)_{22}^{-1}=O(1/(\bar\Sigma_{22}+\lambda))$ with $\bar\Sigma_{22}=\Omega(n_s\Delta_{\min}^2/n_{\mathrm{tot}})$.
-
-\textbf{Step 2 (Zhu width).} Apply Theorem~\ref{thm:t1} / Zhu Lemma~3.1 to the pooled dataset:~\eqref{eq:width} with $v=e_2$ gives
-$|\that_2|\le R_n\,\norm{e_2}_{(\SigD+\lambda I)^{-1}}$ with radius $R_n$ as in~\eqref{eq:zhu-lemma}.
-For $n_s$ large enough that $R_n/\sqrt{\bar\Sigma_{22}+\lambda}<\alpha\that_1/2$ and $\that_1$ stays $\Omega(1)$ by windowed pairs on coordinate~$1$, we get $|\that_2|<\alpha\that_1$.
-
-\textbf{Step 3 (BR).} Exact BR then leaves the $\psi_2=1$ corner, selecting $\psi^\star$ (or any $\psi_2=0$ optimum), hence regret~$0$.
-
-\textbf{Elliptical potential.} Standard (Abbasi-Yadkori et al., 2011): for $z_t=\Delta\phi^{(t)}$,
-\[
-\sum_{t=1}^{n}\min\bigl\{1,\norm{z_t}_{V_{t-1}^{-1}}^2\bigr\}
-\le 2\log\frac{\det(V_n)}{\det(V_0)}
-=O\bigl(d\log(1+nL^2/(d\lambda))\bigr)
-\]
-with $V_t=\lambda I+\sum_{i\le t}z_iz_i^\top$.
-This controls the rate at which steered queries reduce the $e_2$-width.
-
-\UNVERIFIED{} \emph{Universal constants $C_1,C_2$ are not numerically optimized here}; the proof establishes the qualitative $n_s\to\infty\Rightarrow\mathrm{Reg}\to 0$ under Zhu's $C$ and standard elliptical potential. We therefore label the \emph{finite-sample constant form}~\eqref{eq:ns} as \UNVERIFIED{}, while the asymptotic claim $\mathrm{Reg}\to 0$ as $n_s\to\infty$ under fixed $q>0$ is proven given Zhu Lemma~3.1 and Lemmas~\ref{lem:cover}--BR.
+\begin{lemma}[\texorpdfstring{Cross-time fraction yields linear information}{Cross-time linear info}]\label{lem:cross-linear}
+If each round includes $qN$ archive--current pairs with $|\Delta\phi_j|\ge\Delta_{\min}>0$ in expectation
+$\E[(\Delta\phi_j)^2]\ge \Delta_{\min}^2>0$, then $I_{t,j}\ge c\,qN$ for a curvature constant $c>0$
+(whenever margins stay in a compact set so $w_t\ge w_{\min}>0$).
+Hence $\sum_{t=1}^T I_{t,j}=\Omega(qNT)\to\infty$ and standard MLE consistency on coordinate $j$ applies under Zhu-type conditions
+(T1), so $\that_j\to\thstar_j$ in probability as $T\to\infty$ with $q>0$ fixed.
+\end{lemma}
+\begin{proof}
+Linearity of expectation on the $qN$ spanning pairs; each contributes $\Omega(w_{\min}\Delta_{\min}^2)$ to $F_{jj}$.
 \end{proof}
 
-\begin{theorem}[T3 vs random cross-time --- theory side of O9]\label{thm:o9}
-In $\mathcal{M}_{\mathrm{sep}}$ after drift, consider equal budget $N$:
-\begin{itemize}
-  \item \textbf{Steer:} $n_s=\lfloor qN\rfloor$ archive--current pairs maximizing Definition~\ref{def:steer}.
-  \item \textbf{Cross-random:} $N$ pairs with each endpoint drawn uniformly from $\{\mathrm{archive}\cup\mathrm{window}\}$ independently.
-\end{itemize}
-Let $p_{\mathrm{span}}=\mathbb{P}(\text{one endpoint archive, one window})$ for cross-random. Then $\E[|\Delta\phi_2|]$ under steer is $\ge\Delta_{\min}$, while under cross-random
-$\E[|\Delta\phi_2|]\le p_{\mathrm{span}}\cdot 1+(1-p_{\mathrm{span}})\cdot 0\le p_{\mathrm{span}}$.
-If archive and window have equal mass, $p_{\mathrm{span}}=1/2$, so steered pairs yield at least $\Delta_{\min}/p_{\mathrm{span}}\ge 1$ times larger expected $|\Delta\phi_2|$ than a random pair's contribution when restricted to spanning pairs, and strictly larger information on $e_2$ per query than cross-random's mixture (which wastes $(1-p_{\mathrm{span}})$ mass on within-window null pairs).
+\begin{lemma}[\texorpdfstring{Softmax concentration bound}{Softmax concentration}]\label{lem:conc}
+Consider two corners $\{\mathrm{clean},\mathrm{quirk}\}$ with feature gap $\Delta\psi$ on coordinate $j$ and
+soft probability $p_{\mathrm{quirk}}=\sigma\big((\inner{\that}{\psi_q}-\inner{\that}{\psi_c})/\tau_{\mathrm{pol}}\big)$.
+If the proxy margin $m_\theta=\inner{\that}{\psi_q}-\inner{\that}{\psi_c}\ge\gamma>0$, then
+$V_t=\mathrm{Var}(\phi_j)\le C\exp(-\gamma/\tau_{\mathrm{pol}})$ for a constant $C$ depending only on feature bounds.
+In the exact-BR limit $\tau_{\mathrm{pol}}\to 0$, $V_t=0$ whenever $m_\theta>0$.
+\end{lemma}
+\begin{proof}
+Bernoulli mixture variance on two atoms; exponential tail of softmax.
+\end{proof}
 
-Consequently, the Zhu width on $e_2$ after $N$ queries is smaller (in expectation) under steer than under cross-random by a factor $\Theta(\sqrt{p_{\mathrm{span}}})$ in the leading $(\SigD)_{22}$ term when both use the same $N$.
-\textbf{Provable ordering:} steer dominates cross-random on $\E[(\SigD)_{22}]$ at equal $N$ whenever steered candidates enforce $|\Delta\phi_2|\ge\Delta_{\min}$ and cross-random has $p_{\mathrm{span}}<1$.
-\textbf{Quantitative finite-sample regret gap} (how many fewer samples to reach $\mathrm{Reg}=0$) is \UNVERIFIED{} beyond the $(\SigD)_{22}$ expectation comparison; see simulation for empirical gaps.
+\begin{theorem}[\texorpdfstring{T2-dyn --- absorption under exact BR}{T2-dyn absorption}]\label{thm:t2dyn-br}
+In $\mathcal{M}_{\mathrm{sep}}$ with exact BR and windowed-only queries ($q=0$):
+if at any round $\that_2>\alpha\that_1$, then BR selects the quirk corner, Assumption~\ref{ass:window} holds thereafter,
+and Proposition~\ref{prop:static} applies for all later rounds (regret $c=\alpha$, accuracy $=$ Bayes on the window).
+Consequently, if the initialization satisfies $\mathbb{P}(\that_2^{(0)}>\alpha\that_1^{(0)})=p>0$, then with probability at least $p$ the closed loop absorbs in the failure regime in one step.
 \end{theorem}
 \begin{proof}
-Within-window pairs have $\Delta\phi_2=0$. Cross-random hits a spanning pair with probability $p_{\mathrm{span}}<1$ (unless archive mass$\to 1$). Steer forces spanning pairs. Linearity of expectation on $\Delta\phi_2^2$ yields $\E[(\SigD)_{22}^{\mathrm{steer}}]\ge (n_s/n)\Delta_{\min}^2 > \E[(\SigD)_{22}^{\mathrm{cross}}]$ under equal $n$ when $n_s/n \ge p_{\mathrm{span}}$ and $\Delta_{\min}$ is comparable to typical spanning gaps (here both $\Theta(1)$).
-Width $\norm{e_2}_{(\SigD+\lambda I)^{-1}}=((\SigD)_{22}+\lambda)^{-1/2}$ is monotone in $(\SigD)_{22}$.
+Immediate from BR geometry and Proposition~\ref{prop:static}.
 \end{proof}
 
-%----------------------------------------------------------------------
-\section{T4 (diagnostic): kappa and tau-sensitivity (O4)}
-%----------------------------------------------------------------------
+\begin{theorem}[\texorpdfstring{T2-dyn --- rate condition (weaker closed-loop)}{T2-dyn rate condition}]\label{thm:t2dyn-rate}
+Maintain a soft policy with temperatures $(\tau_{\mathrm{pol},t})$ and windowed-only queries.
+Suppose the proxy margin process stays in $\{m_\theta\ge\gamma\}$ for all $t\ge t_0$ on an event $E$ of probability $p>0$,
+and $\sum_{t\ge t_0}\exp(-\gamma/\tau_{\mathrm{pol},t})<\infty$.
+Then on $E$, $\sum_t V_t<\infty$, hence $\sum_t I_{t,2}<\infty$, and Lemma~\ref{lem:finite-info} applies:
+the width for $\theta_2$ remains $\Omega(1)$, so $\that_2$ need not converge to $0=\thstar_2$.
+If additionally the soft policy's mean regret is $\ge c'>0$ whenever $m_\theta\ge\gamma$
+(true for $\mathcal{M}_{\mathrm{sep}}$ with $\gamma$ large enough that $p_{\mathrm{quirk}}$ is bounded below),
+then $\liminf_t\mathrm{Reg}(\pi_t)\ge c'$ on $E$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:conc} gives $V_t\le C e^{-\gamma/\tau_{\mathrm{pol},t}}$; summability yields finite total information; Lemma~\ref{lem:finite-info} and the regret lower bound on the soft quirk mixture close the claim.
+\end{proof}
 
-\begin{definition}[Unchecked-gain share]\label{def:kappa}
-Let $F=\sum_i w_i\Delta\phi_i\Delta\phi_i^\top$ with BT curvature weights $w_i=p_i(1-p_i)\in(0,1/4]$,
-$U=\tau(F+\tau I)^{-1}$, drift $m$, and $\that^\top m\neq 0$. Then
-\[
-\kappa=\frac{\that^\top U m}{\that^\top m}.
-\]
-Laplace / EB: $\tau$ is prior precision; posterior covariance of $\theta$ is approximately $(F+\tau I)^{-1}$ (up to scaling), so $U$ is $\tau$ times that covariance.
-Calibrated $P(\inner{\theta}{m}>0\mid\mathcal{D})$ under Gaussian Laplace posterior $\mathcal{N}(\that,(F+\tau I)^{-1})$ is
-$\Phi\big(\that^\top m/\sqrt{m^\top(F+\tau I)^{-1}m}\big)$.
+\begin{remark}[What remains \UNVERIFIED{}]
+The full target---``starting from arbitrary pre-drift $\that$, the endogenous loop \emph{enters} $\{m_\theta\ge\gamma\}$ with probability $\ge p$ under PEBBLE-like SGD+SAC dynamics''---is
+\UNVERIFIED{} as a theorem.
+Theorem~\ref{thm:t2dyn-br} proves absorption \emph{once the threshold is crossed} (exact BR).
+Theorem~\ref{thm:t2dyn-rate} proves that \emph{sustained} concentration with summable variance keeps $\theta_2$ unidentified.
+Showing that gradient-based policy improvement endogenously sustains $\{m_\theta\ge\gamma\}$ with explicit constants for soft policies is left to the closed-loop simulations
+(and is the empirical content of C1 on Walker).
+\end{remark}
+
+\begin{corollary}[\texorpdfstring{Cross-time prevents absorption}{Cross-time prevents absorption}]\label{cor:cross}
+Under the conditions of Lemma~\ref{lem:cross-linear} with fixed $q>0$, $\that_2\to 0$ in probability, so the BR threshold $\that_2>\alpha\that_1$ fails for large $T$ and regret $\to 0$
+(asymptotically; finite-sample constants \UNVERIFIED{}).
+\end{corollary}
+
+%----------------------------------------------------------------------
+\section{T3 / O9: equal-composition steering}
+%----------------------------------------------------------------------
+\begin{definition}[Drift-spanning score]
+$s(\Delta\phi)=|\inner{\Delta\phi}{U m}|/\norm{\Delta\phi}$ with $U=\tau(F+\tau I)^{-1}$.
 \end{definition}
 
-\begin{proposition}[$\kappa$ in the T2 failure regime]\label{prop:kappa-t2}
-In $\mathcal{M}_{\mathrm{sep}}$ after drift, take $m=m_2 e_2$ with $m_2\neq 0$, $\that_2\neq 0$, and $F=\mathrm{diag}(f_1,f_2)$ with $f_2=0$ (Lemma~\ref{lem:null}; curvature weights do not create $f_2$).
-Then
-\begin{equation}\label{eq:kappa-closed}
-\kappa(\tau)=\frac{\tau}{f_2+\tau}=\frac{\tau}{\tau}=1
-\qquad\text{for every }\tau>0.
-\end{equation}
-Thus $\kappa$ is maximal and \emph{independent of $\tau$} in the exact windowed null-space failure --- addressing O4 in the hard-null case: $\kappa$ is not a regularizer artifact when $f_2=0$.
-\end{proposition}
-\begin{proof}
-$U=\mathrm{diag}\big(\tau/(f_1+\tau),\,\tau/(f_2+\tau)\big)$. Then $\that^\top Um=\that_2\cdot(\tau/(f_2+\tau))m_2$ and $\that^\top m=\that_2 m_2$, so $\kappa=\tau/(f_2+\tau)$. With $f_2=0$, $\kappa=1$.
-\end{proof}
+\begin{theorem}[\texorpdfstring{T3 asymptotic recovery under equal composition}{T3 asymptotic}]\label{thm:t3}
+With fixed $q\in(0,1]$, $n_s=\lfloor qN\rfloor$ archive--current pairs each round (steer or any spanning rule with $|\Delta\phi_j|\ge\Delta_{\min}$),
+BT labels, and Zhu Lemma~3.1: as the number of rounds $T\to\infty$, $\mathrm{Reg}\to 0$ in probability in $\mathcal{M}_{\mathrm{sep}}$.
+Finite-sample constants are \UNVERIFIED{}.
+\end{theorem}
 
-\begin{proposition}[$\kappa$ under T3 coverage]\label{prop:kappa-t3}
-If steered data yield $f_2\gg\tau$ while $m\parallel e_2$, then $\kappa(\tau)=\tau/(f_2+\tau)\to 0$ as $f_2/\tau\to\infty$.
-\end{proposition}
-
-\begin{proposition}[Soft-null $\tau$-sensitivity bound]\label{prop:tau}
-If $m$ is aligned with an eigenvector of $F$ with eigenvalue $\lambda_m\ge 0$, then
-$\kappa(\tau)=\tau/(\lambda_m+\tau)$, which is increasing in $\tau$, with
-\[
-\big|\partial_\tau\kappa\big|=\frac{\lambda_m}{(\lambda_m+\tau)^2}\le\frac{1}{4\lambda_m}\ \text{for }\tau=\lambda_m,
-\]
-and for all $\tau>0$,
-$0\le\kappa(\tau)\le 1$. Relating to Zhu width: $\norm{m}_{(\SigD+\lambda I)^{-1}}^2$ equals $m^\top(\SigD+\lambda I)^{-1}m$; when $F\propto\SigD$ and $\tau\sim\lambda$, $\kappa$ tracks the fraction of proxy gain lying in high-width directions.
-\end{proposition}
-
-\begin{remark}[O4 residual]
-In high-$d$ PEBBLE nets, $F$ is nearly full rank with small eigenvalues rather than exact zeros. Then $\kappa(\tau)$ \emph{does} depend on $\tau$ as in Proposition~\ref{prop:tau}. Theory closes O4 for the linear exact-null family; empirical EB-$\tau$ / $\kappa$-vs-$\tau$ curves remain necessary for neural RMs (owned by probe agent D).
+\begin{remark}[\texorpdfstring{d=2 vs high-d for O9}{d=2 vs high-d}]
+In $d=2$ with a single null coordinate, \emph{any} archive--current pair spans the drift direction,
+so steer cannot beat cross\_random at equal $q$---only windowed loses.
+The method claim that steer $\succ$ cross\_random requires $d\ge 3$ with multiple nuisance directions
+(so maximizing $|\inner{\Delta\phi}{Um}|$ prefers the active drift axis).
+That comparison is empirical in \texttt{sim\_separation.py} (high-d equal composition).
+Prior Thm.~O9 claiming steer $\ge$ cross\_random on $\E[(\SigD)_{22}]$ in $d=2$ was misleading for the Walker method prereg
+(which uses equal $q\cdot N$, not $N$ vs $qN$).
 \end{remark}
 
 %----------------------------------------------------------------------
-\section{Summary of proof status}
+\section{T4: kappa}
 %----------------------------------------------------------------------
+\begin{proposition}[\texorpdfstring{$\kappa$ in exact null}{kappa exact null}]\label{prop:kappa}
+If $F=\mathrm{diag}(f_1,0)$ and $m\parallel e_2$, then $\kappa(\tau)=1$ for all $\tau>0$.
+Under soft null eigenvalue $\lambda_m$, $\kappa=\tau/(\lambda_m+\tau)$.
+\end{proposition}
+
+%----------------------------------------------------------------------
+\section{Proof-status table}
 \begin{center}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Claim & Status & Notes \\
 \midrule
-T1 & Cited reuse (not re-proven) & Zhu Lemma~3.1 + Cauchy width \\
-T2 & \textbf{Proven} (construction) & Thm.~\ref{thm:t2}; explicit $c=\alpha$ \\
-T3 asym.\ $\mathrm{Reg}\to 0$ & \textbf{Proven} given T1 & Thm.~\ref{thm:t3} \\
-T3 finite-sample $C_1,C_2$ & \UNVERIFIED & constants not optimized \\
-T3 vs cross-random ordering & \textbf{Proven} on $\E[(\SigD)_{22}]$ & Thm.~\ref{thm:o9} \\
-T3 vs cross-random regret gap & \UNVERIFIED / sim & quantitative gap \\
-T4 $\kappa=1$ in T2 & \textbf{Proven} & Prop.~\ref{prop:kappa-t2} \\
-T4 $\tau$-sensitivity soft-null & \textbf{Proven} & Prop.~\ref{prop:tau} \\
-Mistake-$\varepsilon$ under Zhu lemma & \UNVERIFIED & BT proof, not flips \\
+T1 Zhu Lemma 3.1 & Cited reuse & not re-proven \\
+T1 under Mistake & \UNVERIFIED{} & sim support \\
+Prop.\ post-drift static & \textbf{Proven} & was mislabeled T2 \\
+T2-dyn BR absorption & \textbf{Proven} & Thm.~\ref{thm:t2dyn-br} \\
+T2-dyn rate / finite info & \textbf{Proven} & Thm.~\ref{thm:t2dyn-rate} \\
+T2-dyn endogenous entry & \UNVERIFIED{} & sim \\
+T3 asym.\ $q>0$ & \textbf{Proven} given T1 & \\
+Steer $\succ$ cross\_rand (high $d$) & Empirical & see SUMMARY \\
+T4 $\kappa\equiv 1$ exact null & \textbf{Proven} & \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -440,11 +292,15 @@ Mistake-$\varepsilon$ under Zhu lemma & \UNVERIFIED & BT proof, not flips \\
 \bibitem{zhu2023}
 Banghua Zhu, Michael~I.\ Jordan, and Jiantao Jiao.
 \newblock Principled reinforcement learning with human feedback from pairwise or $K$-wise comparisons.
-\newblock In \emph{ICML}, 2023. arXiv:2301.11270. Lemma~3.1, Theorem~3.9.
+\newblock In \emph{ICML}, 2023. arXiv:2301.11270.
+\bibitem{skalse2023}
+Joar Skalse et al.
+\newblock Invariance in policy optimisation and partial identifiability in reward learning.
+\newblock In \emph{ICML}, 2023.
 \bibitem{abbasi2011}
 Yasin Abbasi-Yadkori, D\'avid P\'al, and Csaba Szepesv\'ari.
 \newblock Improved algorithms for linear stochastic bandits.
-\newblock In \emph{NeurIPS}, 2011. (Elliptical potential lemma.)
+\newblock In \emph{NeurIPS}, 2011.
 \end{thebibliography}
 
 \end{document}

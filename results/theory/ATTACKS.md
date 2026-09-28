@@ -1,27 +1,27 @@
-# ATTACKS — theory package (T1–T4)
+# ATTACKS — theory package (revised)
 
-Hostile-reviewer attacks on every load-bearing assumption. Answers or honest limitations only.
+Hostile-reviewer attacks. Answers or honest limitations only.
 
 | # | Attack | Answer / limitation |
 |---|--------|---------------------|
-| A1 | T1 is not new; soft \(U\) is Zhu posterior variance. | **Agree.** T1 is cited reuse of Zhu–Jordan–Jiao 2023 Lemma 3.1 + Cauchy width. Novelty starts at T2. Aligns with `NOVELTY_VERDICT.md`. |
-| A2 | T2 is a contrived 2-D toy, not PEBBLE. | **Limitation, stated.** T2 is an *existence / mechanism* construction under numbered assumptions (linear features, exact BR, exact within-window null on feature 2). It does **not** prove Walker collapse. Neural PEBBLE needs Phase 1 κ kill-test. |
-| A3 | Exact \(\mathrm{Var}(\Phi_2)=0\) in the window is unrealistic. | **Limitation.** Soft-null (\(f_2\) small, not zero) is the PEBBLE regime. Prop. τ-sensitivity covers soft null; exact null is the clean separation. Soft-null finite-sample separation constants are **UNVERIFIED**. |
-| A4 | Exact best response ≠ SAC / softmax NPG. | **Limitation.** Policy oracle is exact BR (or temp→0 softmax). SAC entropy and function approx can mask or amplify unchecked gain (O27). Theory does not claim SAC dynamics. |
-| A5 | Mistake-ε teacher ≠ BT likelihood in Zhu’s proof. | **UNVERIFIED** as verbatim Zhu lemma. Sim uses BT labels. Mistake flips marked UNVERIFIED for T1 inheritance. |
-| A6 | Warm-start \(\hat\theta_2=\beta\) with no ridge pull is protocol-dependent. | **Honest.** Lemma on \(\hat\theta_2\) persistence uses PEBBLE-relevant warm-start + zero Fisher on \(e_2\). Strong ridge-to-zero can shrink \(\hat\theta_2\) without data; then T2 needs early noise to re-seed \(\hat\theta_2\neq 0\). |
-| A7 | Held-out pairs from the same window make “Bayes accuracy” a weak bar (~0.54 with σ=0.25). | **Not a bug.** Claim is accuracy *gap to Bayes* ≈0, not absolute accuracy ≈1. Absolute accuracy is low because BT noise on small margins — same for \(\theta^\star\). |
-| A8 | At large \(N\), cross-random also drives regret→0 — so steering is pointless. | **Expected.** Thm O9 proves steer dominates on \(\mathbb{E}[(\Sigma_D)_{22}]\) whenever \(p_{\mathrm{span}}<1\); asymptotic vanishing for any positive spanning rate is consistent. Sim: at \(N=200\) both near 0; at \(N=24\) steer regret 0.083 < cross_rand 0.128 (n=40). Method claim still needs PEBBLE equal-budget pilot (O9 empirics). |
-| A9 | Finite-sample \(C_1,C_2\) in T3 are UNVERIFIED. | **Agree.** Asymptotic \(\mathrm{Reg}\to 0\) given Zhu lemma is the proven statement; constants not optimized. |
-| A10 | κ depends on τ (O4) — artifact. | **Closed in exact-null T2:** \(\kappa(\tau)\equiv 1\) for all \(\tau>0\) when \(f_2=0\) and \(m\parallel e_2\). Soft-null: \(\kappa=\tau/(\lambda_m+\tau)\) monotone in τ; EB-τ still needed for neural RMs (agent D). |
-| A11 | Features φ fixed; neural last-layer φ drifts (O5). | **Out of scope for this package.** Linear known-φ model only. O5 owned by probe agent. |
-| A12 | Zhu Thm 3.9 already shows MLE→bad policy. | **Different mechanism.** Zhu: fixed bad offline coverage. T2: coverage *collapses endogenously* because windowed queries track BR into the null. Cite both; do not equate. |
-| A13 | Admissible set \(\psi_1\le 1-\alpha\psi_2\) smuggles the cost of the quirk. | **Intentional.** Without a tradeoff, maximizing \(\hat\theta_2\) need not hurt true return. The construction encodes “quirk costs progress,” matching the plan’s 2-D story. |
-| A14 | Simulation freezes null coordinate in windowed MLE — circular. | **Implements the theory protocol** (zero Fisher ⇒ no data gradient on \(\theta_2\)). Without freeze, float error can leak tiny \(F_{22}\) and slowly shrink \(\theta_2\); we document the freeze flag. |
+| A1 | T1 is not new; soft \(U\) is Zhu posterior variance. | **Agree.** Cited reuse of Zhu–Jordan–Jiao 2023 Lemma 3.1. |
+| A2 | Old T2 assumed the drift (Ass:window) / single-shot from drifted policy — that is static ID, not C1. | **Agree — fixed.** Renamed to **Proposition (post-drift static separation)**. O6 reopened to **partial**. Real C1 = T2-dyn (absorption + rate); endogenous entry **UNVERIFIED**. |
+| A3 | Exact \(\mathrm{Var}(\Phi_2)=0\) is unrealistic. | **Limitation** of the static Prop. Soft policies in closed-loop sim have small but nonzero variance. |
+| A4 | Exact BR ≠ SAC. | **Limitation.** T2-dyn BR absorption uses exact BR; soft-policy sim uses temperature softmax. SAC entropy (O27) out of scope. |
+| A5 | Mistake-ε ≠ BT likelihood in Zhu. | **UNVERIFIED** as Zhu lemma. Walker uses `teacher_beta=-1` + Mistake. Closed-loop Mistake sim: **no** high windowed drift rate in this toy — do not claim transfer. |
+| A6 | In \(d=2\), any cross-time pair spans the null — steer cannot beat random. | **Agree.** Equal-composition high-\(d\) test required for O9. |
+| A7 | Prior sim gave steer all \(N\) spanning pairs vs cross mixing — unfair vs Walker prereg. | **Fixed.** All arms use equal \(q\cdot N\) cross-time + \((1-q)N\) windowed. |
+| A8 | Steer ≻ cross_random is the method claim. | **Not supported** in linear high-\(d\) toy (\(d\in\{8,32,128\}\), \(n=40\)): verdict **NO_SEPARATION**; CIs include 0; point estimates favor cross. **C3 reframes to cross-time queries** unless Walker pilot separates them. |
+| A9 | Finite-sample T3 constants UNVERIFIED. | **Agree.** Asymptotic \(q>0\Rightarrow\mathrm{Reg}\to0\) only. |
+| A10 | κ depends on τ (O4). | Exact-null: \(\kappa\equiv1\) ∀τ (**proven**). Soft-null: monotone in τ. Neural EB-τ = probe D. |
+| A11 | Features φ fixed; neural φ drifts (O5). | **Out of scope** (linear known-φ). |
+| A12 | Zhu Thm 3.9 already shows MLE→bad policy. | Different mechanism: Zhu = fixed bad coverage; T2-dyn = endogenous concentration under windowed queries. |
+| A13 | Closed-loop Mistake failed to drift — so C1 is wrong. | **Limitation of the toy / soft dynamics**, not a Walker falsification. Report plainly; do not overclaim Mistake reproduction. |
+| A14 | “κ before regret” could be definitional. | In BT \(\beta=0.8\) windowed, frac κ-before-regret = 1.00 among seeds where both fire; still a timing check, not causal proof. |
 
 ## What a hostile reviewer should still reject
 
-- Claiming T2 proves Walker seed-12348 collapse.
-- Claiming T1 is a new lemma.
-- Claiming finite-sample steering sample complexity with explicit universal constants (UNVERIFIED).
-- Claiming neural κ is τ-invariant (only exact-null linear case is).
+- Claiming the static Prop. is the novel closed-loop theorem.
+- Claiming T1 is new or that Mistake is covered by Zhu Lemma 3.1 without a proof.
+- Claiming steer ≻ cross_random from this theory package.
+- Claiming Walker-12348 is proven by T2-dyn.
