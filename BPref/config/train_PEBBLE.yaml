@@ -33,6 +33,7 @@ fixed_ref_size: 256
 onpolicy_acc_pairs: 64
 onpolicy_acc_episodes: 3
 save_rm_every_update: true
+dump_nullspace: false
 
 # scheduling
 reward_schedule: 0

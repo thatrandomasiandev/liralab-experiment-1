@@ -299,6 +299,22 @@ class Workspace(object):
             os.makedirs(ckpt_dir, exist_ok=True)
             self.reward_model.save(ckpt_dir, self.step)
             self.agent.save(ckpt_dir, self.step)
+
+        if getattr(self.cfg, 'dump_nullspace', False):
+            ckpt_dir = os.path.join(self.work_dir, 'checkpoints')
+            os.makedirs(ckpt_dir, exist_ok=True)
+            pref_path = os.path.join(ckpt_dir, f'prefbuf_{self.step}.npz')
+            self.reward_model.dump_preference_buffer_npz(pref_path, self.step)
+    
+    def _maybe_dump_episode_archive(self):
+        if not getattr(self.cfg, 'dump_nullspace', False):
+            return
+        if self.step <= self.cfg.num_seed_steps + self.cfg.num_unsup_steps:
+            return
+        ckpt_dir = os.path.join(self.work_dir, 'checkpoints')
+        os.makedirs(ckpt_dir, exist_ok=True)
+        arch_path = os.path.join(ckpt_dir, f'archive_{self.step}.npz')
+        self.reward_model.dump_episode_archive_npz(arch_path, self.step)
     
     def learn_reward(self, first_flag=0):
                 
@@ -503,6 +519,12 @@ class Workspace(object):
             episode_step += 1
             self.step += 1
             interact_count += 1
+
+            if (
+                self.step > self.cfg.num_seed_steps + self.cfg.num_unsup_steps
+                and interact_count % int(self.cfg.num_interact) == 0
+            ):
+                self._maybe_dump_episode_archive()
             
         self.agent.save(self.work_dir, self.step)
         self.reward_model.save(self.work_dir, self.step)

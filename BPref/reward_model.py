@@ -300,6 +300,77 @@ class RewardModel:
             self.ensemble[member].load_state_dict(
                 torch.load('%s/reward_model_%s_%s.pt' % (model_dir, step, member))
             )
+
+    def dump_preference_buffer_npz(self, path, step):
+        """Save filled train/val preference segments for offline null-space probes."""
+        max_len = self.capacity if self.buffer_full else self.buffer_index
+        val_len = self.val_capacity if self.val_full else self.val_index
+        np.savez_compressed(
+            path,
+            step=np.int64(step),
+            buffer_seg1=self.buffer_seg1[:max_len].copy(),
+            buffer_seg2=self.buffer_seg2[:max_len].copy(),
+            buffer_label=self.buffer_label[:max_len].copy(),
+            buffer_index=np.int64(max_len),
+            buffer_full=np.bool_(self.buffer_full),
+            val_seg1=self.val_seg1[:val_len].copy(),
+            val_seg2=self.val_seg2[:val_len].copy(),
+            val_label=self.val_label[:val_len].copy(),
+            val_index=np.int64(val_len),
+            val_full=np.bool_(self.val_full),
+        )
+
+    def complete_episode_trajectories(self, max_episodes=20):
+        """Last ``max_episodes`` finished episodes (skip in-progress tail)."""
+        episodes_sa = []
+        episodes_r = []
+        for sa, r in zip(self.inputs, self.targets):
+            if isinstance(sa, list):
+                if len(sa) == 0:
+                    continue
+                sa = np.asarray(sa)
+            if not isinstance(sa, np.ndarray) or sa.size == 0:
+                continue
+            episodes_sa.append(np.asarray(sa, dtype=np.float32))
+            episodes_r.append(np.asarray(r, dtype=np.float32))
+        if self.inputs:
+            last = self.inputs[-1]
+            if isinstance(last, np.ndarray) and last.size > 0 and episodes_sa:
+                episodes_sa = episodes_sa[:-1]
+                episodes_r = episodes_r[:-1]
+        if len(episodes_sa) > max_episodes:
+            episodes_sa = episodes_sa[-max_episodes:]
+            episodes_r = episodes_r[-max_episodes:]
+        return episodes_sa, episodes_r
+
+    def dump_episode_archive_npz(self, path, step, max_episodes=20):
+        episodes_sa, episodes_r = self.complete_episode_trajectories(max_episodes)
+        if not episodes_sa:
+            np.savez_compressed(
+                path,
+                step=np.int64(step),
+                n_episodes=np.int64(0),
+                episode_lengths=np.zeros((0,), dtype=np.int32),
+                sa_flat=np.zeros((0, self.ds + self.da), dtype=np.float32),
+                r_flat=np.zeros((0, 1), dtype=np.float32),
+                episode_starts=np.zeros((0,), dtype=np.int64),
+            )
+            return
+        lengths = np.array([e.shape[0] for e in episodes_sa], dtype=np.int32)
+        sa_flat = np.concatenate(episodes_sa, axis=0)
+        r_flat = np.concatenate(episodes_r, axis=0)
+        starts = np.zeros(len(lengths), dtype=np.int64)
+        if len(lengths) > 1:
+            starts[1:] = np.cumsum(lengths[:-1])
+        np.savez_compressed(
+            path,
+            step=np.int64(step),
+            n_episodes=np.int64(len(episodes_sa)),
+            episode_lengths=lengths,
+            sa_flat=sa_flat,
+            r_flat=r_flat,
+            episode_starts=starts,
+        )
     
     def get_train_acc(self):
         max_len = self.capacity if self.buffer_full else self.buffer_index
