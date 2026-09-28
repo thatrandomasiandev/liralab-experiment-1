@@ -30,6 +30,12 @@ COLLAPSE_THR = 100.0
 COLLAPSE_AFTER = 150_000
 ROLL20 = 20
 MIN_PRIMARY_ROWS = 5
+# Co-primary diagnostics (AMENDMENT5): secondary only; primary κ unchanged.
+PROXY_STD_FLOOR = 1e-8
+WTM_BOOT_SE_FLOOR = 1e-12
+WTM_BOOTSTRAP_B = 200
+WTM_BOOTSTRAP_SEED = 0
+GATED_SE_MULT = 2.0
 
 
 def build_rm_member(state_dict: dict) -> nn.Sequential:
@@ -693,10 +699,11 @@ def shuffled_label_kappa(
     return k
 
 
-def mean_episode_proxy_return(model: nn.Sequential, archive: dict) -> float:
+def episode_proxy_returns(model: nn.Sequential, archive: dict) -> np.ndarray:
+    """Per-episode Σ_t r̂ = Σ_t tanh(z_t) under this member (AMENDMENT5 s_k)."""
     n = int(archive["n_episodes"])
     if n == 0:
-        return float("nan")
+        return np.zeros(0, dtype=np.float64)
     starts = archive["episode_starts"]
     lengths = archive["episode_lengths"]
     sa_flat = archive["sa_flat"]
@@ -706,7 +713,86 @@ def mean_episode_proxy_return(model: nn.Sequential, archive: dict) -> float:
         e = s + int(lengths[i])
         _, z = penultimate_and_z(model, sa_flat[s:e])
         totals.append(float(torch.tanh(z).sum().detach()))
+    return np.asarray(totals, dtype=np.float64)
+
+
+def mean_episode_proxy_return(model: nn.Sequential, archive: dict) -> float:
+    totals = episode_proxy_returns(model, archive)
+    if totals.size == 0:
+        return float("nan")
     return float(np.mean(totals))
+
+
+def proxy_return_std(model: nn.Sequential, archive: dict) -> float:
+    """s_k = std of episode proxy returns on current archive (ddof=0), floored."""
+    totals = episode_proxy_returns(model, archive)
+    if totals.size == 0:
+        return PROXY_STD_FLOOR
+    s = float(np.std(totals, ddof=0))
+    return max(s, PROXY_STD_FLOOR)
+
+
+def episode_g_matrix(model: nn.Sequential, archive: dict) -> np.ndarray:
+    """Stack of per-episode g vectors, shape (n_episodes, PHI_DIM)."""
+    n = int(archive["n_episodes"])
+    if n == 0:
+        return np.zeros((0, PHI_DIM), dtype=np.float64)
+    starts = archive["episode_starts"]
+    lengths = archive["episode_lengths"]
+    sa_flat = archive["sa_flat"]
+    gs = []
+    for i in range(n):
+        s = int(starts[i])
+        e = s + int(lengths[i])
+        gs.append(episode_g(model, sa_flat[s:e]))
+    return np.stack(gs, axis=0).astype(np.float64)
+
+
+def bootstrap_wTm_se(
+    w: np.ndarray,
+    g_t: np.ndarray,
+    g_prev: np.ndarray,
+    n_boot: int = WTM_BOOTSTRAP_B,
+    rng: np.random.Generator | None = None,
+) -> float:
+    """Bootstrap SE of wᵀm over archive episodes (AMENDMENT5).
+
+    Independently resample episodes from archive_t and archive_prev with
+    replacement; SE = std of bootstrap wᵀm replicates (ddof=0), floored.
+    """
+    if rng is None:
+        rng = np.random.default_rng(WTM_BOOTSTRAP_SEED)
+    n_t = int(g_t.shape[0])
+    n_p = int(g_prev.shape[0])
+    if n_t == 0 or n_p == 0:
+        return WTM_BOOT_SE_FLOOR
+    samples = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        idx_t = rng.integers(0, n_t, size=n_t)
+        idx_p = rng.integers(0, n_p, size=n_p)
+        m_b = g_t[idx_t].mean(axis=0) - g_prev[idx_p].mean(axis=0)
+        samples[b] = float(w @ m_b)
+    se = float(np.std(samples, ddof=0))
+    return max(se, WTM_BOOT_SE_FLOOR)
+
+
+def kappa_abs_from_parts(w_u_m: float, s: float) -> float:
+    """κ_abs = (wᵀ U m) / s."""
+    s_use = max(float(s), PROXY_STD_FLOOR)
+    return float(w_u_m) / s_use
+
+
+def kappa_gated_from_parts(
+    kappa: float,
+    w_t_m: float,
+    se: float,
+    se_mult: float = GATED_SE_MULT,
+) -> float:
+    """Ratio κ if wᵀm > se_mult·SE; else undefined (nan)."""
+    se_use = max(float(se), WTM_BOOT_SE_FLOOR)
+    if float(w_t_m) > se_mult * se_use and np.isfinite(kappa):
+        return float(kappa)
+    return float("nan")
 
 
 def principal_angles(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -998,6 +1084,17 @@ def secondary_member_row(
     tau_prim = tau_from_fisher(f_unw, tau_scale)
     u_prim = unchecked_operator(f_unw, tau_prim)
     k_prim, r_prim, wtm = kappa_rho_from_fu(w, u_prim, m)
+    w_u_m = float(w @ (u_prim @ m))
+
+    # AMENDMENT5 co-primaries (exploratory in Phase 1; co-primary on held-out)
+    s_proxy = proxy_return_std(model, archive_t)
+    k_abs = kappa_abs_from_parts(w_u_m, s_proxy)
+    g_t = episode_g_matrix(model, archive_t)
+    g_prev = episode_g_matrix(model, archive_prev)
+    boot_rng = np.random.default_rng(WTM_BOOTSTRAP_SEED)
+    wtm_se = bootstrap_wTm_se(w, g_t, g_prev, n_boot=WTM_BOOTSTRAP_B, rng=boot_rng)
+    k_gated = kappa_gated_from_parts(k_prim, wtm, wtm_se)
+    gate_pass = bool(np.isfinite(k_gated))
 
     tau_curv = tau_from_fisher(f_curv, tau_scale)
     u_curv = unchecked_operator(f_curv, tau_curv)
@@ -1038,6 +1135,12 @@ def secondary_member_row(
     return {
         "kappa_primary_ref": k_prim,
         "rho_primary_ref": r_prim,
+        "kappa_abs": k_abs,
+        "kappa_gated": k_gated,
+        "s_proxy": s_proxy,
+        "wTm_boot_se": wtm_se,
+        "wUm": w_u_m,
+        "gate_pass": gate_pass,
         "kappa_curv": k_curv,
         "rho_curv": r_curv,
         "tau_eb": tau_eb,
@@ -1158,6 +1261,12 @@ def write_secondary_artifacts(
         }
         for k, ms in enumerate(member_secs):
             for key in (
+                "kappa_abs",
+                "kappa_gated",
+                "s_proxy",
+                "wTm_boot_se",
+                "wUm",
+                "gate_pass",
                 "kappa_curv",
                 "rho_curv",
                 "tau_eb",
@@ -1173,6 +1282,12 @@ def write_secondary_artifacts(
                 "rho_fullnet",
             ):
                 row[f"{key}_m{k}"] = ms[key]
+        row["kappa_abs_mean"] = float(np.nanmean([ms["kappa_abs"] for ms in member_secs]))
+        gated_vals = [ms["kappa_gated"] for ms in member_secs]
+        if np.any(np.isfinite(gated_vals)):
+            row["kappa_gated_mean"] = float(np.nanmean(gated_vals))
+        else:
+            row["kappa_gated_mean"] = float("nan")
         row["kappa_curv_mean"] = float(np.nanmean([ms["kappa_curv"] for ms in member_secs]))
         row["kappa_eb_mean"] = float(np.nanmean([ms["kappa_eb"] for ms in member_secs]))
         row["kappa_cal_mean"] = float(np.nanmean([ms["kappa_cal"] for ms in member_secs]))
@@ -1235,6 +1350,17 @@ def write_secondary_artifacts(
         "kappa_reward_head_only": True,
         "pass_fail": None,
         "note": "SECONDARY report-only; primary PASS unchanged",
+        "amendment5_coprimary_cols": [
+            "kappa_abs_mean",
+            "kappa_gated_mean",
+            "s_proxy_m*",
+            "wTm_boot_se_m*",
+        ],
+        "amendment5_note": (
+            "kappa_abs/kappa_gated are EXPLORATORY in Phase 1 "
+            "(NULLSPACE_PHASE1_EXPLORATORY_2026-09-28.md); "
+            "co-primary on held-out (NULLSPACE_HELDOUT_AMENDMENT5_2026-09-28.md)"
+        ),
     }
     if sec_rows:
         # Drop non-scalar nested for CSV: tau_grid already json string
