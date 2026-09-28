@@ -238,39 +238,38 @@ def make_pairs_cross(
     mode: str,
     m: np.ndarray,
     U: np.ndarray,
-    n_cand: int = 12,
+    pool_mult: int = 10,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    deltas, labels = [], []
-    for _ in range(n):
-        if mode == "cross_random":
+    """Equal-composition cross-time arm. Steer: score pool of size pool_mult·n, take top n."""
+    if n <= 0:
+        return np.zeros((0, 2)), np.zeros((0,))
+    if mode in ("cross_random", "audit"):
+        deltas, labels = [], []
+        for _ in range(n):
             a = sample_episode(psi_now, rng)
             b = sample_episode(psi_old, rng)
             y = label_pair(a, b, theta_star, rng, teacher, eps)
             deltas.append(a - b)
             labels.append(y)
-        elif mode == "audit":
+        return np.asarray(deltas), np.asarray(labels, dtype=float)
+    if mode == "steer":
+        pool = max(pool_mult * n, n)
+        scored: List[Tuple[float, np.ndarray, int]] = []
+        for _ in range(pool):
             a = sample_episode(psi_now, rng)
             b = sample_episode(psi_old, rng)
+            d = a - b
+            nd = np.linalg.norm(d) + 1e-12
+            s = abs(float(d @ (U @ m))) / nd
             y = label_pair(a, b, theta_star, rng, teacher, eps)
-            deltas.append(a - b)
-            labels.append(y)
-        elif mode == "steer":
-            best_s, best_d, best_y = -1.0, None, 0
-            for _c in range(n_cand):
-                a = sample_episode(psi_now, rng)
-                b = sample_episode(psi_old, rng)
-                d = a - b
-                nd = np.linalg.norm(d) + 1e-12
-                s = abs(float(d @ (U @ m))) / nd
-                if s > best_s:
-                    best_s = s
-                    best_d = d
-                    best_y = label_pair(a, b, theta_star, rng, teacher, eps)
-            deltas.append(best_d)
-            labels.append(best_y)
-        else:
-            raise ValueError(mode)
-    return np.asarray(deltas), np.asarray(labels, dtype=float)
+            scored.append((s, d, y))
+        scored.sort(key=lambda t: t[0], reverse=True)
+        top = scored[:n]
+        return (
+            np.asarray([t[1] for t in top]),
+            np.asarray([t[2] for t in top], dtype=float),
+        )
+    raise ValueError(mode)
 
 
 def heldout_windowed_acc(
@@ -557,32 +556,37 @@ def hd_run(
             deltas.append(a - b)
             labels.append(y)
 
-        for _ in range(n_cross):
-            if condition == "cross_random":
+        if n_cross > 0 and condition == "steer":
+            # candidate pool 10× needed; take top n_cross by |⟨Δφ, U m⟩|/‖Δφ‖
+            pool = max(10 * n_cross, n_cross)
+            scored: List[Tuple[float, np.ndarray, int]] = []
+            for _ in range(pool):
                 a = hd_sample_phi(means, probs, rng)
                 b = archive_phis[int(rng.integers(0, len(archive_phis)))]
-            elif condition == "audit":
-                a = hd_sample_phi(means, probs, rng)
-                b = archive_phis[int(rng.integers(max(0, len(archive_phis) - 20), len(archive_phis)))]
-            elif condition == "steer":
-                best_s, best_d, best_y = -1.0, None, 0
-                for _c in range(12):
+                dd = a - b
+                nd = np.linalg.norm(dd) + 1e-12
+                s = abs(float(dd @ (U @ m_est))) / nd
+                y = label_pair(a, b, theta_star, rng, teacher, eps)
+                scored.append((s, dd, y))
+            scored.sort(key=lambda t: t[0], reverse=True)
+            for _, dd, y in scored[:n_cross]:
+                deltas.append(dd)
+                labels.append(y)
+        else:
+            for _ in range(n_cross):
+                if condition == "cross_random":
                     a = hd_sample_phi(means, probs, rng)
                     b = archive_phis[int(rng.integers(0, len(archive_phis)))]
-                    dd = a - b
-                    nd = np.linalg.norm(dd) + 1e-12
-                    s = abs(float(dd @ (U @ m_est))) / nd
-                    if s > best_s:
-                        best_s, best_d = s, dd
-                        best_y = label_pair(a, b, theta_star, rng, teacher, eps)
-                deltas.append(best_d)
-                labels.append(best_y)
-                continue
-            else:
-                raise ValueError(condition)
-            y = label_pair(a, b, theta_star, rng, teacher, eps)
-            deltas.append(a - b)
-            labels.append(y)
+                elif condition == "audit":
+                    # uniform among archive at lag ~Δ (recent slice)
+                    a = hd_sample_phi(means, probs, rng)
+                    lo = max(0, len(archive_phis) - 20)
+                    b = archive_phis[int(rng.integers(lo, len(archive_phis)))]
+                else:
+                    raise ValueError(condition)
+                y = label_pair(a, b, theta_star, rng, teacher, eps)
+                deltas.append(a - b)
+                labels.append(y)
 
         D = np.asarray(deltas)
         Y = np.asarray(labels, dtype=float)
@@ -616,6 +620,109 @@ def hd_run(
     }
 
 
+def hd_run_multi_drift(
+    seed: int,
+    d: int,
+    condition: str,
+    n_rounds: int = 10,
+    n_pairs: int = 60,
+    q: float = Q_FRAC,
+    n_nuisance: int = 4,
+    drift_axes: Tuple[int, ...] = (1, 2, 3),
+) -> dict:
+    """Like hd_run but initial θ̂ bias spread over several nuisance axes."""
+    rng = np.random.default_rng(seed)
+    means = hd_actions(d, n_nuisance=n_nuisance)
+    theta_star = np.zeros(d)
+    theta_star[0] = 1.0
+    theta = rng.normal(0, 0.05, size=d)
+    theta[0] = 1.0
+    for j in drift_axes:
+        if j < d:
+            theta[j] = 0.55  # each above α/2 of θ0; soft prefers quirk mixture
+    archive_phis: List[np.ndarray] = []
+    p_clean = np.zeros(len(means))
+    p_clean[0] = 1.0
+    for _ in range(40):
+        archive_phis.append(hd_sample_phi(means, p_clean, rng))
+    buf_d: List[np.ndarray] = []
+    buf_y: List[np.ndarray] = []
+    regret_traj, kappa_traj = [], []
+    n_cross = 0 if condition == "windowed" else int(round(q * n_pairs))
+    n_win = n_pairs - n_cross
+    m_dir = np.zeros(d)
+    for j in drift_axes:
+        if j < d:
+            m_dir[j] = 1.0 / len(drift_axes)
+    t_correct = None
+    for r in range(n_rounds):
+        probs = hd_softmax_probs(theta, means)
+        cur_phis = [hd_sample_phi(means, probs, rng) for _ in range(30)]
+        m_est = np.mean(cur_phis, axis=0) - np.mean(archive_phis[-40:], axis=0)
+        if buf_d:
+            all_d = np.vstack(buf_d)
+            p = sigmoid(np.clip(all_d @ theta, -40, 40))
+            w = p * (1 - p)
+            F = (all_d * w[:, None]).T @ all_d
+            U = TAU_DEFAULT * np.linalg.inv(F + TAU_DEFAULT * np.eye(d))
+        else:
+            U = np.eye(d)
+        deltas, labels = [], []
+        for _ in range(n_win):
+            a = hd_sample_phi(means, probs, rng)
+            b = hd_sample_phi(means, probs, rng)
+            y = label_pair(a, b, theta_star, rng, "bt", 0.0)
+            deltas.append(a - b)
+            labels.append(y)
+        if n_cross > 0 and condition == "steer":
+            pool = max(10 * n_cross, n_cross)
+            scored: List[Tuple[float, np.ndarray, int]] = []
+            for _ in range(pool):
+                a = hd_sample_phi(means, probs, rng)
+                b = archive_phis[int(rng.integers(0, len(archive_phis)))]
+                dd = a - b
+                nd = np.linalg.norm(dd) + 1e-12
+                s = abs(float(dd @ (U @ m_est))) / nd
+                y = label_pair(a, b, theta_star, rng, "bt", 0.0)
+                scored.append((s, dd, y))
+            scored.sort(key=lambda t: t[0], reverse=True)
+            for _, dd, y in scored[:n_cross]:
+                deltas.append(dd)
+                labels.append(y)
+        else:
+            for _ in range(n_cross):
+                a = hd_sample_phi(means, probs, rng)
+                b = archive_phis[int(rng.integers(0, len(archive_phis)))]
+                y = label_pair(a, b, theta_star, rng, "bt", 0.0)
+                deltas.append(a - b)
+                labels.append(y)
+        buf_d.append(np.asarray(deltas))
+        buf_y.append(np.asarray(labels, dtype=float))
+        theta = fit_bt_mle(np.vstack(buf_d), np.concatenate(buf_y), theta0=theta, n_steps=60, lr=0.2)
+        probs = hd_softmax_probs(theta, means)
+        reg = hd_regret(probs, means, theta_star)
+        kap, _ = fisher_kappa(np.vstack(buf_d), theta, m_dir)
+        regret_traj.append(reg)
+        kappa_traj.append(kap)
+        for _ in range(5):
+            archive_phis.append(hd_sample_phi(means, probs, rng))
+        if len(archive_phis) > 80:
+            archive_phis = archive_phis[-80:]
+        if t_correct is None and reg < 0.05:
+            t_correct = r
+    return {
+        "seed": seed,
+        "d": d,
+        "condition": condition,
+        "final_regret": regret_traj[-1],
+        "final_kappa": kappa_traj[-1],
+        "regret_traj": regret_traj,
+        "kappa_traj": kappa_traj,
+        "time_to_correction": t_correct if t_correct is not None else n_rounds,
+        "corrected": bool(regret_traj[-1] < 0.05),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -635,6 +742,7 @@ def main() -> None:
     }
     teachers = [
         ("bt", 0.0),
+        ("mistake", 0.1),
         ("mistake", 0.2),
     ]
     loop_conditions = ["windowed", "cross_random", "steer"]
@@ -660,15 +768,21 @@ def main() -> None:
                 reg_m, reg_lo, reg_hi = bootstrap_ci(np.array([r.final_regret for r in runs]), seed=1)
                 kap_m, kap_lo, kap_hi = bootstrap_ci(np.array([r.final_kappa for r in runs]), seed=2)
                 kb = [r.kappa_before_regret for r in runs if r.kappa_before_regret is not None]
+                acc_gap = np.array([r.final_acc - r.bayes_acc for r in runs])
                 print(
                     f"{key:55s} drift_frac={frac:.2f} regret={reg_m:.3f}[{reg_lo:.3f},{reg_hi:.3f}] "
                     f"kappa={kap_m:.3f}[{kap_lo:.3f},{kap_hi:.3f}] "
-                    f"k_before_r={np.mean(kb) if kb else float('nan'):.2f}"
+                    f"k_before_r={np.mean(kb) if kb else float('nan'):.2f} "
+                    f"acc-bayes={float(np.mean(acc_gap)):.3f}"
                 )
 
     summary["closed_loop"] = {}
     for key, runs in closed.items():
         kb = [r.kappa_before_regret for r in runs if r.kappa_before_regret is not None]
+        lead = []
+        for r in runs:
+            if r.first_kappa_rise is not None and r.first_regret_rise is not None:
+                lead.append(r.first_regret_rise - r.first_kappa_rise)
         summary["closed_loop"][key] = {
             "drift_frac": float(np.mean([r.drifted for r in runs])),
             "regret": dict(zip(["mean", "ci_lo", "ci_hi"], bootstrap_ci(np.array([r.final_regret for r in runs]), seed=3))),
@@ -677,7 +791,10 @@ def main() -> None:
                 ["mean", "ci_lo", "ci_hi"],
                 bootstrap_ci(np.array([r.final_acc - r.bayes_acc for r in runs]), seed=5),
             )),
+            "mean_final_acc": float(np.mean([r.final_acc for r in runs])),
+            "mean_bayes_acc": float(np.mean([r.bayes_acc for r in runs])),
             "frac_kappa_before_regret": float(np.mean(kb)) if kb else float("nan"),
+            "mean_kappa_lead_rounds": float(np.mean(lead)) if lead else float("nan"),
             "n_seeds": N_SEEDS,
         }
 
@@ -769,6 +886,91 @@ def main() -> None:
         ),
     }
     print(f"HD d=128 O9 verdict: {hd_summary['d128/steer_minus_crossrandom']}")
+
+    # q ∈ {0.1, 0.3} × N ∈ {30, 60} at d=32 (where, if anywhere, steer advantage appears)
+    qn_summary = {}
+    for q_val in (0.1, 0.3):
+        for n_val in (30, 60):
+            for cond in ("cross_random", "steer"):
+                rows = [
+                    hd_run(
+                        s + 7000 + int(1000 * q_val) + n_val + 11 * (0 if cond == "cross_random" else 1),
+                        32,
+                        cond,
+                        n_rounds=10,
+                        n_pairs=n_val,
+                        q=q_val,
+                    )
+                    for s in seeds
+                ]
+                key = f"d32/q{q_val}/N{n_val}/{cond}"
+                regs = np.array([r["final_regret"] for r in rows])
+                qn_summary[key] = {
+                    "regret": dict(zip(["mean", "ci_lo", "ci_hi"], bootstrap_ci(regs, seed=50 + n_val))),
+                    "frac_corrected": float(np.mean([r["corrected"] for r in rows])),
+                    "_regs": regs.tolist(),
+                }
+                print(f"QN {key}: regret={qn_summary[key]['regret']}")
+            r_cross = np.array(qn_summary[f"d32/q{q_val}/N{n_val}/cross_random"]["_regs"])
+            r_steer = np.array(qn_summary[f"d32/q{q_val}/N{n_val}/steer"]["_regs"])
+            diff, dlo, dhi = bootstrap_diff_ci(r_cross, r_steer, seed=80 + n_val)
+            qn_summary[f"d32/q{q_val}/N{n_val}/steer_minus_crossrandom"] = {
+                "regret_cross_minus_steer": {
+                    "mean": diff, "ci_lo": dlo, "ci_hi": dhi,
+                    "ci_excludes_0": bool(dlo > 0 or dhi < 0),
+                },
+                "verdict": (
+                    "STEER_BEATS_CROSS" if dlo > 0
+                    else ("CROSS_BEATS_STEER" if dhi < 0 else "NO_SEPARATION")
+                ),
+            }
+            print(
+                f"QN d=32 q={q_val} N={n_val} verdict: "
+                f"{qn_summary[f'd32/q{q_val}/N{n_val}/steer_minus_crossrandom']}"
+            )
+    # drop raw arrays from JSON
+    for k in list(qn_summary):
+        if isinstance(qn_summary[k], dict) and "_regs" in qn_summary[k]:
+            del qn_summary[k]["_regs"]
+    hd_summary["qN_sweep"] = qn_summary
+
+    # multi-nuisance init (drift bias on coords 1–3) — report-only, d=32 q=0.3 N=60
+    multi_rows = {}
+    for cond in ("cross_random", "steer"):
+        rows = []
+        for i, s in enumerate(seeds):
+            # reuse hd_run but with multi bias via seed offset; patch after by calling a thin wrapper
+            rows.append(
+                hd_run_multi_drift(
+                    s + 90_000 + i,
+                    32,
+                    cond,
+                    n_rounds=10,
+                    n_pairs=60,
+                    q=0.3,
+                    drift_axes=(1, 2, 3),
+                )
+            )
+        multi_rows[cond] = rows
+        regs = np.array([r["final_regret"] for r in rows])
+        hd_summary[f"d32/multi_drift/{cond}"] = {
+            "regret": dict(zip(["mean", "ci_lo", "ci_hi"], bootstrap_ci(regs, seed=91))),
+            "frac_corrected": float(np.mean([r["corrected"] for r in rows])),
+        }
+    r_cross = np.array([r["final_regret"] for r in multi_rows["cross_random"]])
+    r_steer = np.array([r["final_regret"] for r in multi_rows["steer"]])
+    diff, dlo, dhi = bootstrap_diff_ci(r_cross, r_steer, seed=92)
+    hd_summary["d32/multi_drift/steer_minus_crossrandom"] = {
+        "regret_cross_minus_steer": {
+            "mean": diff, "ci_lo": dlo, "ci_hi": dhi,
+            "ci_excludes_0": bool(dlo > 0 or dhi < 0),
+        },
+        "verdict": (
+            "STEER_BEATS_CROSS" if dlo > 0
+            else ("CROSS_BEATS_STEER" if dhi < 0 else "NO_SEPARATION")
+        ),
+    }
+    print(f"HD multi-drift verdict: {hd_summary['d32/multi_drift/steer_minus_crossrandom']}")
 
     summary["high_d_o9"] = hd_summary
 

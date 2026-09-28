@@ -119,10 +119,12 @@ hence for any $v$, $|\inner{\that-\thstar}{v}|\le R_n\,\norm{v}_{(\SigD+\lambda 
 \begin{remark}[Mistake teacher]
 Lemma~3.1 assumes a correctly specified BT likelihood.
 Our Walker runs use a deterministic teacher with Mistake flips.
-\textbf{Direction recovery under Mistake:} if flips are symmetric and the clean margin distribution is nondegenerate on the identified subspace, misspecified logistic MLE is consistent for a positive multiple of $\thstar$ on that subspace under standard robust-logistic conditions
-(cf.\ classical results on logistic regression under label noise; e.g.\ Ghosh--Lan--Kass / related label-noise logistic literature).
-We do \textbf{not} re-check a full proof here: T1-under-Mistake is \UNVERIFIED{} as a Zhu lemma instance,
-and is supported empirically by the closed-loop Mistake simulations in \texttt{sim\_separation.py}.
+\textbf{Direction recovery under Mistake:} \UNVERIFIED{} as a Zhu lemma instance.
+Symmetric label noise can preserve direction for misspecified logistic MLE under robust-logistic
+conditions in the literature, but we do not re-prove that here.
+Empirically, closed-loop Mistake simulations in \texttt{sim\_separation.py}
+keep held-out windowed accuracy at Bayes (acc$-$Bayes $=0$) for $\varepsilon\in\{0.1,0.2\}$,
+while \emph{not} reproducing windowed drift absorption in this soft-policy toy.
 \end{remark}
 
 %----------------------------------------------------------------------

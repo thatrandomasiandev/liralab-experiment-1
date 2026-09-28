@@ -10,11 +10,11 @@
   },
   "closed_loop": {
     "loop/bt_eps0.0/beta_high/windowed": {
-      "drift_frac": 0.7,
+      "drift_frac": 0.75,
       "regret": {
-        "mean": 0.21914861233965613,
-        "ci_lo": 0.19029986450244746,
-        "ci_hi": 0.24669867599763315
+        "mean": 0.22458326382349866,
+        "ci_lo": 0.19779333122577822,
+        "ci_hi": 0.25157036366472396
       },
       "kappa": {
         "mean": 1.0,
@@ -26,55 +26,64 @@
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.547625,
+      "mean_bayes_acc": 0.547625,
       "frac_kappa_before_regret": 1.0,
+      "mean_kappa_lead_rounds": 0.0,
       "n_seeds": 40
     },
     "loop/bt_eps0.0/beta_high/cross_random": {
-      "drift_frac": 0.025,
+      "drift_frac": 0.1,
       "regret": {
-        "mean": 0.02182183769351023,
-        "ci_lo": 0.011340890411294019,
-        "ci_hi": 0.03405591720497612
+        "mean": 0.04291915097350203,
+        "ci_lo": 0.026894008050720015,
+        "ci_hi": 0.062145546893514036
       },
       "kappa": {
-        "mean": -0.0028979794043873094,
-        "ci_lo": -0.026506550476402505,
-        "ci_hi": 0.012810451699703969
+        "mean": -0.019598025473311787,
+        "ci_lo": -0.09436722636332821,
+        "ci_hi": 0.023761652021209945
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
-      "frac_kappa_before_regret": NaN,
+      "mean_final_acc": 0.547,
+      "mean_bayes_acc": 0.547,
+      "frac_kappa_before_regret": 0.0,
+      "mean_kappa_lead_rounds": -1.0,
       "n_seeds": 40
     },
     "loop/bt_eps0.0/beta_high/steer": {
-      "drift_frac": 0.075,
+      "drift_frac": 0.125,
       "regret": {
-        "mean": 0.0418942052348598,
-        "ci_lo": 0.02434083322322225,
-        "ci_hi": 0.06346533129943754
+        "mean": 0.03673618086000698,
+        "ci_lo": 0.018606414648067744,
+        "ci_hi": 0.05739892214170685
       },
       "kappa": {
-        "mean": 0.07346853803308964,
-        "ci_lo": 0.0026579085071403437,
-        "ci_hi": 0.1660448553356219
+        "mean": 0.00681822183168587,
+        "ci_lo": 0.0040251121249902065,
+        "ci_hi": 0.010423463012616863
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.5438750000000001,
+      "mean_bayes_acc": 0.5438750000000001,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
       "n_seeds": 40
     },
     "loop/bt_eps0.0/beta_low/windowed": {
-      "drift_frac": 0.275,
+      "drift_frac": 0.175,
       "regret": {
-        "mean": 0.11223970089098834,
-        "ci_lo": 0.08455335598367451,
-        "ci_hi": 0.14163065044393272
+        "mean": 0.10193896095167494,
+        "ci_lo": 0.07603234040744909,
+        "ci_hi": 0.13311915097126478
       },
       "kappa": {
         "mean": 1.0,
@@ -86,55 +95,202 @@
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.5465,
+      "mean_bayes_acc": 0.5465,
       "frac_kappa_before_regret": 1.0,
+      "mean_kappa_lead_rounds": 3.4285714285714284,
       "n_seeds": 40
     },
     "loop/bt_eps0.0/beta_low/cross_random": {
-      "drift_frac": 0.075,
+      "drift_frac": 0.0,
       "regret": {
-        "mean": 0.044059749806275805,
-        "ci_lo": 0.025726911856795782,
-        "ci_hi": 0.065709214718796
+        "mean": 0.023646359380964054,
+        "ci_lo": 0.014711858157845299,
+        "ci_hi": 0.03404727880775027
       },
       "kappa": {
-        "mean": 0.07297228203703214,
-        "ci_lo": 0.05242259627659153,
-        "ci_hi": 0.09638621956701532
+        "mean": 0.07864451228065707,
+        "ci_lo": 0.06272592493144631,
+        "ci_hi": 0.09500763286063893
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
-      "frac_kappa_before_regret": NaN,
+      "mean_final_acc": 0.540125,
+      "mean_bayes_acc": 0.540125,
+      "frac_kappa_before_regret": 1.0,
+      "mean_kappa_lead_rounds": 0.0,
       "n_seeds": 40
     },
     "loop/bt_eps0.0/beta_low/steer": {
       "drift_frac": 0.125,
       "regret": {
-        "mean": 0.05476357266731726,
-        "ci_lo": 0.031185414828340603,
-        "ci_hi": 0.08456197471333049
+        "mean": 0.05192017536921746,
+        "ci_lo": 0.029271906874943205,
+        "ci_hi": 0.07835746714355432
       },
       "kappa": {
-        "mean": 0.0806050817897896,
-        "ci_lo": 0.06485961213415115,
-        "ci_hi": 0.09534325461233309
+        "mean": 0.06128994161606495,
+        "ci_lo": 0.043910635453055555,
+        "ci_hi": 0.07824832456752788
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.544875,
+      "mean_bayes_acc": 0.544875,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
+      "n_seeds": 40
+    },
+    "loop/mistake_eps0.1/beta_high/windowed": {
+      "drift_frac": 0.0,
+      "regret": {
+        "mean": 0.03595567621658106,
+        "ci_lo": 0.035910865931152704,
+        "ci_hi": 0.036011965049969126
+      },
+      "kappa": {
+        "mean": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "mean_final_acc": 0.8957499999999999,
+      "mean_bayes_acc": 0.8957499999999999,
+      "frac_kappa_before_regret": 1.0,
+      "mean_kappa_lead_rounds": 0.0,
+      "n_seeds": 40
+    },
+    "loop/mistake_eps0.1/beta_high/cross_random": {
+      "drift_frac": 0.0,
+      "regret": {
+        "mean": 0.01918288252507841,
+        "ci_lo": 0.016921095297675787,
+        "ci_hi": 0.021548053746655332
+      },
+      "kappa": {
+        "mean": -0.028626486506645822,
+        "ci_lo": -0.06473052452333634,
+        "ci_hi": -0.005298221731176201
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "mean_final_acc": 0.897375,
+      "mean_bayes_acc": 0.897375,
+      "frac_kappa_before_regret": 0.0,
+      "mean_kappa_lead_rounds": -3.0,
+      "n_seeds": 40
+    },
+    "loop/mistake_eps0.1/beta_high/steer": {
+      "drift_frac": 0.0,
+      "regret": {
+        "mean": 0.029296351802141747,
+        "ci_lo": 0.026109136466283933,
+        "ci_hi": 0.03287875202432217
+      },
+      "kappa": {
+        "mean": 0.004609228761347657,
+        "ci_lo": 0.003576772531737768,
+        "ci_hi": 0.005402171151539053
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "mean_final_acc": 0.9005000000000001,
+      "mean_bayes_acc": 0.9005000000000001,
+      "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
+      "n_seeds": 40
+    },
+    "loop/mistake_eps0.1/beta_low/windowed": {
+      "drift_frac": 0.0,
+      "regret": {
+        "mean": 0.035783227068019285,
+        "ci_lo": 0.035779890978099534,
+        "ci_hi": 0.03578687895834657
+      },
+      "kappa": {
+        "mean": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "mean_final_acc": 0.89225,
+      "mean_bayes_acc": 0.89225,
+      "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
+      "n_seeds": 40
+    },
+    "loop/mistake_eps0.1/beta_low/cross_random": {
+      "drift_frac": 0.0,
+      "regret": {
+        "mean": 0.03279479853861959,
+        "ci_lo": 0.03174894018094804,
+        "ci_hi": 0.033823019737394926
+      },
+      "kappa": {
+        "mean": -0.017820460114049128,
+        "ci_lo": -0.12070243114385283,
+        "ci_hi": 0.04515343410498477
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "mean_final_acc": 0.9029999999999999,
+      "mean_bayes_acc": 0.9029999999999999,
+      "frac_kappa_before_regret": 0.0,
+      "mean_kappa_lead_rounds": -1.0,
+      "n_seeds": 40
+    },
+    "loop/mistake_eps0.1/beta_low/steer": {
+      "drift_frac": 0.0,
+      "regret": {
+        "mean": 0.03407629165247519,
+        "ci_lo": 0.03293602266032064,
+        "ci_hi": 0.035132736875788384
+      },
+      "kappa": {
+        "mean": 0.09497224268137568,
+        "ci_lo": 0.08318579368293917,
+        "ci_hi": 0.10598321239333518
+      },
+      "acc_minus_bayes": {
+        "mean": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "mean_final_acc": 0.8946250000000001,
+      "mean_bayes_acc": 0.8946250000000001,
+      "frac_kappa_before_regret": 0.0,
+      "mean_kappa_lead_rounds": -1.0,
       "n_seeds": 40
     },
     "loop/mistake_eps0.2/beta_high/windowed": {
       "drift_frac": 0.0,
       "regret": {
-        "mean": 0.03687877154642335,
-        "ci_lo": 0.03655722759674875,
-        "ci_hi": 0.03728073050677924
+        "mean": 0.03692007973057801,
+        "ci_lo": 0.03664055914998811,
+        "ci_hi": 0.037231175967797014
       },
       "kappa": {
         "mean": 1.0,
@@ -146,55 +302,64 @@
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.7987500000000001,
+      "mean_bayes_acc": 0.7987500000000001,
       "frac_kappa_before_regret": 1.0,
+      "mean_kappa_lead_rounds": 0.0,
       "n_seeds": 40
     },
     "loop/mistake_eps0.2/beta_high/cross_random": {
       "drift_frac": 0.0,
       "regret": {
-        "mean": 0.019831984634789877,
-        "ci_lo": 0.0163379924109272,
-        "ci_hi": 0.02369334999274567
+        "mean": 0.023355851010067867,
+        "ci_lo": 0.019427904191239777,
+        "ci_hi": 0.027500310917980917
       },
       "kappa": {
-        "mean": -0.4464919966092046,
-        "ci_lo": -1.3774742191267093,
-        "ci_hi": 0.027228157551533096
+        "mean": 0.00763366269817701,
+        "ci_lo": -0.0057356875986627216,
+        "ci_hi": 0.02117399035785689
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.7936249999999999,
+      "mean_bayes_acc": 0.7936249999999999,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
       "n_seeds": 40
     },
     "loop/mistake_eps0.2/beta_high/steer": {
-      "drift_frac": 0.025,
+      "drift_frac": 0.0,
       "regret": {
-        "mean": 0.03656782069213027,
-        "ci_lo": 0.02633954878964429,
-        "ci_hi": 0.04820411651055749
+        "mean": 0.03370269679921478,
+        "ci_lo": 0.027893907634170923,
+        "ci_hi": 0.03989646937856855
       },
       "kappa": {
-        "mean": 0.004815241665401398,
-        "ci_lo": 0.004150728041009614,
-        "ci_hi": 0.005534184665096539
+        "mean": 0.004706434095428617,
+        "ci_lo": 0.0041879105191712125,
+        "ci_hi": 0.005159908576603339
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.7989999999999999,
+      "mean_bayes_acc": 0.7989999999999999,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
       "n_seeds": 40
     },
     "loop/mistake_eps0.2/beta_low/windowed": {
       "drift_frac": 0.0,
       "regret": {
-        "mean": 0.03590576223352089,
-        "ci_lo": 0.035866475440313614,
-        "ci_hi": 0.03595462416388118
+        "mean": 0.035880113346983114,
+        "ci_lo": 0.03584407877062314,
+        "ci_hi": 0.035933428541066466
       },
       "kappa": {
         "mean": 1.0,
@@ -206,47 +371,56 @@
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.7977500000000001,
+      "mean_bayes_acc": 0.7977500000000001,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
       "n_seeds": 40
     },
     "loop/mistake_eps0.2/beta_low/cross_random": {
       "drift_frac": 0.0,
       "regret": {
-        "mean": 0.03320268187951768,
-        "ci_lo": 0.030769560385396355,
-        "ci_hi": 0.03549747928306372
+        "mean": 0.03223536161390961,
+        "ci_lo": 0.03011338991033564,
+        "ci_hi": 0.03435407785101994
       },
       "kappa": {
-        "mean": 0.08163310454976826,
-        "ci_lo": 0.05699145241963777,
-        "ci_hi": 0.10777149046574137
+        "mean": 6.673491113458054,
+        "ci_lo": -0.18050996245484416,
+        "ci_hi": 20.19274996322722
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.79925,
+      "mean_bayes_acc": 0.79925,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
       "n_seeds": 40
     },
     "loop/mistake_eps0.2/beta_low/steer": {
       "drift_frac": 0.0,
       "regret": {
-        "mean": 0.03383241239543304,
-        "ci_lo": 0.03202126681568893,
-        "ci_hi": 0.0356472695017653
+        "mean": 0.035596870857642036,
+        "ci_lo": 0.03256988756380699,
+        "ci_hi": 0.039142156243955006
       },
       "kappa": {
-        "mean": 0.10449560938110147,
-        "ci_lo": 0.09396761078137651,
-        "ci_hi": 0.11307381197742031
+        "mean": 0.08355566824183644,
+        "ci_lo": 0.06831855317967046,
+        "ci_hi": 0.09733501418574593
       },
       "acc_minus_bayes": {
         "mean": 0.0,
         "ci_lo": 0.0,
         "ci_hi": 0.0
       },
+      "mean_final_acc": 0.7885,
+      "mean_bayes_acc": 0.7885,
       "frac_kappa_before_regret": NaN,
+      "mean_kappa_lead_rounds": NaN,
       "n_seeds": 40
     }
   },
@@ -304,14 +478,14 @@
     },
     "steer": {
       "regret": {
-        "mean": 0.12000000000000002,
-        "ci_lo": 0.07500000000000001,
-        "ci_hi": 0.16500000000000004
+        "mean": 0.10500000000000001,
+        "ci_lo": 0.06000000000000001,
+        "ci_hi": 0.15000000000000002
       },
       "kappa": {
-        "mean": 0.001446634022119066,
-        "ci_lo": 0.0009658656556548373,
-        "ci_hi": 0.0019519718034903485
+        "mean": 0.0010120617473802916,
+        "ci_lo": 0.0006559424987200369,
+        "ci_hi": 0.001416900465055452
       },
       "acc_minus_bayes": {
         "mean": 0.0,
@@ -377,33 +551,33 @@
     },
     "d8/steer": {
       "regret": {
-        "mean": 0.13895331101939373,
-        "ci_lo": 0.12557192838856518,
-        "ci_hi": 0.15198922204656873
+        "mean": 0.14524069423377903,
+        "ci_lo": 0.1314137382140476,
+        "ci_hi": 0.1587410132883888
       },
       "kappa": {
-        "mean": -0.0010931087226908234,
-        "ci_lo": -0.004044809397230351,
-        "ci_hi": 0.0010282975693022653
+        "mean": 0.129679643405717,
+        "ci_lo": -0.0018540624442856838,
+        "ci_hi": 0.38848688762277467
       },
       "time_to_correction": {
-        "mean": 9.775,
-        "ci_lo": 9.4,
+        "mean": 9.85,
+        "ci_lo": 9.55,
         "ci_hi": 10.0
       },
       "frac_corrected": 0.025
     },
     "d8/steer_minus_crossrandom": {
       "regret_cross_minus_steer": {
-        "mean": -0.008491819908786336,
-        "ci_lo": -0.0305545530962707,
-        "ci_hi": 0.012744699428069176,
+        "mean": -0.01477920312317163,
+        "ci_lo": -0.035270461804631746,
+        "ci_hi": 0.0048416589583635235,
         "ci_excludes_0": false
       },
       "ttc_cross_minus_steer": {
-        "mean": -0.34999999999999964,
-        "ci_lo": -1.125,
-        "ci_hi": 0.3006249999999973,
+        "mean": -0.42499999999999893,
+        "ci_lo": -1.1750000000000007,
+        "ci_hi": 0.25,
         "ci_excludes_0": false
       },
       "verdict": "NO_SEPARATION"
@@ -464,33 +638,33 @@
     },
     "d32/steer": {
       "regret": {
-        "mean": 0.13902303416723305,
-        "ci_lo": 0.12400597412835772,
-        "ci_hi": 0.15326425478461153
+        "mean": 0.14483242158241735,
+        "ci_lo": 0.13107418102722523,
+        "ci_hi": 0.15851387905978348
       },
       "kappa": {
-        "mean": -0.0011593342278037881,
-        "ci_lo": -0.021266743565557293,
-        "ci_hi": 0.014540265976928769
+        "mean": -0.00080510783949665,
+        "ci_lo": -0.005950125133312388,
+        "ci_hi": 0.0032793962100565034
       },
       "time_to_correction": {
-        "mean": 9.525,
-        "ci_lo": 8.925,
+        "mean": 9.8,
+        "ci_lo": 9.4,
         "ci_hi": 10.0
       },
-      "frac_corrected": 0.025
+      "frac_corrected": 0.0
     },
     "d32/steer_minus_crossrandom": {
       "regret_cross_minus_steer": {
-        "mean": -0.008210044124940946,
-        "ci_lo": -0.02728075122710365,
-        "ci_hi": 0.011581926571417905,
+        "mean": -0.014019431540125249,
+        "ci_lo": -0.03507957730018197,
+        "ci_hi": 0.005711393710308992,
         "ci_excludes_0": false
       },
       "ttc_cross_minus_steer": {
-        "mean": 0.049999999999998934,
-        "ci_lo": -0.8249999999999993,
-        "ci_hi": 0.8499999999999996,
+        "mean": -0.22500000000000142,
+        "ci_lo": -1.0250000000000004,
+        "ci_hi": 0.40000000000000036,
         "ci_excludes_0": false
       },
       "verdict": "NO_SEPARATION"
@@ -521,17 +695,144 @@
     },
     "d128/steer": {
       "regret": {
-        "mean": 0.20566539720722887,
-        "ci_lo": 0.1858091111695239,
-        "ci_hi": 0.2233666774317417
+        "mean": 0.20375011034025112,
+        "ci_lo": 0.18667787036043196,
+        "ci_hi": 0.22060642719566323
       },
       "frac_corrected": 0.0
     },
     "d128/steer_minus_crossrandom": {
       "regret_cross_minus_steer": {
-        "mean": -0.004770754642589858,
-        "ci_lo": -0.031020540917179644,
-        "ci_hi": 0.023495557906987152,
+        "mean": -0.0028554677756121027,
+        "ci_lo": -0.021776481764439085,
+        "ci_hi": 0.016898121991217208,
+        "ci_excludes_0": false
+      },
+      "verdict": "NO_SEPARATION"
+    },
+    "qN_sweep": {
+      "d32/q0.1/N30/cross_random": {
+        "regret": {
+          "mean": 0.12241868034835209,
+          "ci_lo": 0.1036561039715619,
+          "ci_hi": 0.14103773084465873
+        },
+        "frac_corrected": 0.175
+      },
+      "d32/q0.1/N30/steer": {
+        "regret": {
+          "mean": 0.14065221600297156,
+          "ci_lo": 0.12224342323873605,
+          "ci_hi": 0.1583064068399825
+        },
+        "frac_corrected": 0.025
+      },
+      "d32/q0.1/N30/steer_minus_crossrandom": {
+        "regret_cross_minus_steer": {
+          "mean": -0.01823353565461948,
+          "ci_lo": -0.04360262977796238,
+          "ci_hi": 0.006929949411596093,
+          "ci_excludes_0": false
+        },
+        "verdict": "NO_SEPARATION"
+      },
+      "d32/q0.1/N60/cross_random": {
+        "regret": {
+          "mean": 0.12821025736813832,
+          "ci_lo": 0.11284030841165789,
+          "ci_hi": 0.1429712135658998
+        },
+        "frac_corrected": 0.05
+      },
+      "d32/q0.1/N60/steer": {
+        "regret": {
+          "mean": 0.1370676784434912,
+          "ci_lo": 0.12467171540748362,
+          "ci_hi": 0.15037967277058018
+        },
+        "frac_corrected": 0.0
+      },
+      "d32/q0.1/N60/steer_minus_crossrandom": {
+        "regret_cross_minus_steer": {
+          "mean": -0.008857421075352867,
+          "ci_lo": -0.028752559812835397,
+          "ci_hi": 0.009891740932992516,
+          "ci_excludes_0": false
+        },
+        "verdict": "NO_SEPARATION"
+      },
+      "d32/q0.3/N30/cross_random": {
+        "regret": {
+          "mean": 0.14612439893335255,
+          "ci_lo": 0.1270460386645085,
+          "ci_hi": 0.16540282682187657
+        },
+        "frac_corrected": 0.075
+      },
+      "d32/q0.3/N30/steer": {
+        "regret": {
+          "mean": 0.14611113292693262,
+          "ci_lo": 0.12279182869053472,
+          "ci_hi": 0.16737187124551045
+        },
+        "frac_corrected": 0.125
+      },
+      "d32/q0.3/N30/steer_minus_crossrandom": {
+        "regret_cross_minus_steer": {
+          "mean": 1.326600641993192e-05,
+          "ci_lo": -0.028691295057730676,
+          "ci_hi": 0.027753229372764,
+          "ci_excludes_0": false
+        },
+        "verdict": "NO_SEPARATION"
+      },
+      "d32/q0.3/N60/cross_random": {
+        "regret": {
+          "mean": 0.12386132418351137,
+          "ci_lo": 0.11136787187799098,
+          "ci_hi": 0.1362456089039098
+        },
+        "frac_corrected": 0.0
+      },
+      "d32/q0.3/N60/steer": {
+        "regret": {
+          "mean": 0.13588104918171856,
+          "ci_lo": 0.12351745041353161,
+          "ci_hi": 0.1477084325488639
+        },
+        "frac_corrected": 0.0
+      },
+      "d32/q0.3/N60/steer_minus_crossrandom": {
+        "regret_cross_minus_steer": {
+          "mean": -0.012019724998207193,
+          "ci_lo": -0.028195903751853366,
+          "ci_hi": 0.0043260233295754295,
+          "ci_excludes_0": false
+        },
+        "verdict": "NO_SEPARATION"
+      }
+    },
+    "d32/multi_drift/cross_random": {
+      "regret": {
+        "mean": 0.13796933764815603,
+        "ci_lo": 0.12726230290530002,
+        "ci_hi": 0.1495759068358648
+      },
+      "frac_corrected": 0.0
+    },
+    "d32/multi_drift/steer": {
+      "regret": {
+        "mean": 0.1375316320490201,
+        "ci_lo": 0.12721001116387856,
+        "ci_hi": 0.1485507596941742
+      },
+      "frac_corrected": 0.0
+    },
+    "d32/multi_drift/steer_minus_crossrandom": {
+      "regret_cross_minus_steer": {
+        "mean": 0.000437705599135918,
+        "ci_lo": -0.01386363734295732,
+        "ci_hi": 0.015333895760587997,
         "ci_excludes_0": false
       },
       "verdict": "NO_SEPARATION"
