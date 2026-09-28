@@ -13,4 +13,8 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 
 ## Iteration log
 
-(Append after each C4 iteration.)
+### Iter 1 (Q5/Q6) — 2026-09-28
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| F4/Q5 | no (β,d) eligible; cut_ratio≈0.93–0.99 | High-d archive polluted with on-policy drifted φ; cross pairs lose clean–current span; fixed_cross barely helps | Freeze archive to initial clean-only samples; raise N_pairs_HD=100, N_ROUNDS_HD=12 (criteria unchanged) | pending re-run | in progress |
+| F2/Q6 | κ*=1.0 from β=∞; lead_κ nan; lead_κpred=−1 | Exact-null κ≡1 on m∥e₂ under no-drift → 95th pct=1; trigger never informative; κ_pred fires after regret | Calibrate κ on ‖m‖>ε gated κ_along(m_cur); treat non-finite/‖m‖ small as 0 in no-drift pool | pending re-run | in progress |
