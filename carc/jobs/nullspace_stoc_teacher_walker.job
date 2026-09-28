@@ -1,12 +1,12 @@
 #!/bin/bash
-# Stoc vs Mistake at matched label accuracy (H1 Walker transfer).
-# Prereg: results/STOC_TEACHER_PREREG.md (committed 835d62f before this job).
-# Calibration: results/calib/stoc_beta_calibration.json (β_match=0.25, β_high=0.5).
-# Array 0-9   → Mistake ε=0.2          seeds 21051–21060
-# Array 10-19 → Stoc β_match=0.25       seeds 21061–21070
-# Array 20-29 → Stoc β_high=0.50        seeds 21071–21080
+# Stoc / bt_matched vs Mistake at matched label accuracy (H1 Walker transfer).
+# Parent prereg: results/STOC_TEACHER_PREREG.md (835d62f)
+# Amendment: results/STOC_TEACHER_AMENDMENT_2026-09-28.md (must be committed before submit).
+# Array 0-9   → M  Mistake ε=0.2                         seeds 21051–21060
+# Array 10-19 → A80 bt_matched target_acc=0.80            seeds 21061–21070
+# Array 20-29 → S_match fixed Stoc β=0.25 (secondary)     seeds 21071–21080
 # Submit: sbatch carc/jobs/nullspace_stoc_teacher_walker.job
-# (Do not submit until prereg is committed; do not peek Phase 1 / base-rate / held-out.)
+# (Do not submit until amendment is committed; do not peek Phase 1 / base-rate / held-out.)
 
 #SBATCH --job-name=pebble_nullspace_stoc
 #SBATCH --account=biyik_1165
@@ -47,30 +47,39 @@ export PYOPENGL_PLATFORM=egl
 # O35: CUDA BLAS workspace for deterministic algorithms
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
+TEACHER_MODE=default
+TARGET_ACC=0.8
+BETA=-1
+EPS=0.0
+
 if [[ "${SLURM_ARRAY_TASK_ID}" -lt 10 ]]; then
   TEACHER=mistake
+  TEACHER_MODE=default
   BETA=-1
   EPS=0.2
   SEED=$((21051 + SLURM_ARRAY_TASK_ID))
   EXP_TAG="PEBBLE_nullspace_stoc_mistake_m0.2_fb1000"
 elif [[ "${SLURM_ARRAY_TASK_ID}" -lt 20 ]]; then
+  TEACHER=a80_bt_matched
+  TEACHER_MODE=bt_matched
+  BETA=-1
+  EPS=0.0
+  TARGET_ACC=0.8
+  SEED=$((21061 + SLURM_ARRAY_TASK_ID - 10))
+  EXP_TAG="PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000"
+else
   TEACHER=stoc_match
+  TEACHER_MODE=default
   BETA=0.25
   EPS=0.0
-  SEED=$((21061 + SLURM_ARRAY_TASK_ID - 10))
-  EXP_TAG="PEBBLE_nullspace_stoc_beta0.25_fb1000"
-else
-  TEACHER=stoc_high
-  BETA=0.5
-  EPS=0.0
   SEED=$((21071 + SLURM_ARRAY_TASK_ID - 20))
-  EXP_TAG="PEBBLE_nullspace_stoc_beta0.5_fb1000"
+  EXP_TAG="PEBBLE_nullspace_stoc_beta0.25_fb1000"
 fi
 
 cd "${ROOT}/BPref"
 nvidia-smi || true
 
-echo "Null-space Stoc-teacher task ${SLURM_ARRAY_TASK_ID}: teacher=${TEACHER} beta=${BETA} eps=${EPS} seed=${SEED}"
+echo "Null-space Stoc-teacher task ${SLURM_ARRAY_TASK_ID}: teacher=${TEACHER} mode=${TEACHER_MODE} beta=${BETA} eps=${EPS} target_acc=${TARGET_ACC} seed=${SEED}"
 
 python -u train_PEBBLE.py \
   env=walker_walk \
@@ -92,6 +101,9 @@ python -u train_PEBBLE.py \
   teacher_eps_mistake="${EPS}" \
   teacher_eps_skip=0 \
   teacher_eps_equal=0 \
+  teacher_mode="${TEACHER_MODE}" \
+  target_acc="${TARGET_ACC}" \
+  log_teacher_acc=true \
   enable_causal_metrics=true \
   val_fraction=0.2 \
   fixed_ref_size=256 \
