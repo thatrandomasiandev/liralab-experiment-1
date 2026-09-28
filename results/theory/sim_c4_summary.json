@@ -1,0 +1,362 @@
+{
+  "prereg": "C4_PLAN.md",
+  "prereg_commit": "949fddb",
+  "L_harm": 0.5,
+  "L_justification": "q1_timing.12348 gap_collapse_minus_first_neg=106000; collapse=229000; 106/229\u22480.46 \u2192 L=0.5",
+  "q5_selection": {
+    "d8_beta0.5": {
+      "windowed_drift_frac": 0.975,
+      "windowed_regret": 0.2130970346915138,
+      "fixed_cross_regret": 0.19583576421613397,
+      "cut_ratio": 0.9189980728715075,
+      "eligible": false
+    },
+    "d8_beta1.0": {
+      "windowed_drift_frac": 0.7,
+      "windowed_regret": 0.17354579796672187,
+      "fixed_cross_regret": 0.1537656433577182,
+      "cut_ratio": 0.8860234310438527,
+      "eligible": false
+    },
+    "d8_beta2.0": {
+      "windowed_drift_frac": 0.0,
+      "windowed_regret": 0.08843303810453977,
+      "fixed_cross_regret": 0.08298737426149935,
+      "cut_ratio": 0.9384204822116039,
+      "eligible": false
+    },
+    "d8_beta4.0": {
+      "windowed_drift_frac": 0.0,
+      "windowed_regret": 0.03533456489848717,
+      "fixed_cross_regret": 0.03359375671468033,
+      "cut_ratio": 0.9507335610666774,
+      "eligible": false
+    },
+    "d32_beta0.5": {
+      "windowed_drift_frac": 0.925,
+      "windowed_regret": 0.19223827374314123,
+      "fixed_cross_regret": 0.2012761298697797,
+      "cut_ratio": 1.0470138227453831,
+      "eligible": false
+    },
+    "d32_beta1.0": {
+      "windowed_drift_frac": 0.65,
+      "windowed_regret": 0.15646339255781253,
+      "fixed_cross_regret": 0.15895239709773853,
+      "cut_ratio": 1.0159079034350245,
+      "eligible": false
+    },
+    "d32_beta2.0": {
+      "windowed_drift_frac": 0.0,
+      "windowed_regret": 0.08658164898934968,
+      "fixed_cross_regret": 0.08078831134838771,
+      "cut_ratio": 0.9330881577264184,
+      "eligible": false
+    },
+    "d32_beta4.0": {
+      "windowed_drift_frac": 0.0,
+      "windowed_regret": 0.03624684091161112,
+      "fixed_cross_regret": 0.03192464896895604,
+      "cut_ratio": 0.8807567270980977,
+      "eligible": false
+    }
+  },
+  "q5_eligible": [],
+  "q5": {
+    "pass": false,
+    "reason": "no (\u03b2,d) eligible \u2014 STOP Q5"
+  },
+  "q6_thresholds": {
+    "kappa_star_2d_inf": 1.0,
+    "kappa_pred_star_2d_inf": 0.20785783856882323,
+    "bt_beta": 1.0
+  },
+  "q6": {
+    "original": {
+      "n_lead_kappa": 0,
+      "n_lead_kpred": 40,
+      "drift_frac": 0.775,
+      "lead_kappa": {
+        "mean": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "lead_kpred": {
+        "mean": -0.05,
+        "ci_lo": -0.15,
+        "ci_hi": 0.0
+      },
+      "kpred_ci_above_0": false,
+      "kpred_gt_kappa": false,
+      "pass_variant": false
+    },
+    "delayed_harm": {
+      "n_lead_kappa": 0,
+      "n_lead_kpred": 40,
+      "drift_frac": 0.525,
+      "lead_kappa": {
+        "mean": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "lead_kpred": {
+        "mean": -0.025,
+        "ci_lo": -0.075,
+        "ci_hi": 0.0
+      },
+      "kpred_ci_above_0": false,
+      "kpred_gt_kappa": false,
+      "pass_variant": false
+    },
+    "pass": false
+  },
+  "q7": {
+    "cells": {
+      "mistake_eps0.1_beta0.0_base": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "base",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_mlp": {
+        "drift_frac": 0.325,
+        "ci_lo": 0.2,
+        "ci_hi": 0.475,
+        "combo": "mlp",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_relabel": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "relabel",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_offpolicy": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "offpolicy",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_mlp_relabel": {
+        "drift_frac": 0.2,
+        "ci_lo": 0.075,
+        "ci_hi": 0.325,
+        "combo": "mlp_relabel",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_mlp_offpolicy": {
+        "drift_frac": 0.275,
+        "ci_lo": 0.125,
+        "ci_hi": 0.425,
+        "combo": "mlp_offpolicy",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_relabel_offpolicy": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "relabel_offpolicy",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.1_beta0.0_all": {
+        "drift_frac": 0.325,
+        "ci_lo": 0.175,
+        "ci_hi": 0.475,
+        "combo": "all",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_base": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "base",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_mlp": {
+        "drift_frac": 0.25,
+        "ci_lo": 0.125,
+        "ci_hi": 0.375,
+        "combo": "mlp",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_relabel": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "relabel",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_offpolicy": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "offpolicy",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_mlp_relabel": {
+        "drift_frac": 0.275,
+        "ci_lo": 0.15,
+        "ci_hi": 0.425,
+        "combo": "mlp_relabel",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_mlp_offpolicy": {
+        "drift_frac": 0.325,
+        "ci_lo": 0.175,
+        "ci_hi": 0.475,
+        "combo": "mlp_offpolicy",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_relabel_offpolicy": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "relabel_offpolicy",
+        "teacher": "mistake"
+      },
+      "mistake_eps0.2_beta0.0_all": {
+        "drift_frac": 0.25,
+        "ci_lo": 0.125,
+        "ci_hi": 0.3756249999999966,
+        "combo": "all",
+        "teacher": "mistake"
+      },
+      "bt_beta1.0_base": {
+        "drift_frac": 0.875,
+        "ci_lo": 0.774375,
+        "ci_hi": 0.975,
+        "combo": "base",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_mlp": {
+        "drift_frac": 0.25,
+        "ci_lo": 0.125,
+        "ci_hi": 0.4,
+        "combo": "mlp",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_relabel": {
+        "drift_frac": 0.875,
+        "ci_lo": 0.75,
+        "ci_hi": 0.975,
+        "combo": "relabel",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_offpolicy": {
+        "drift_frac": 0.7,
+        "ci_lo": 0.55,
+        "ci_hi": 0.825,
+        "combo": "offpolicy",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_mlp_relabel": {
+        "drift_frac": 0.5,
+        "ci_lo": 0.35,
+        "ci_hi": 0.65,
+        "combo": "mlp_relabel",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_mlp_offpolicy": {
+        "drift_frac": 0.3,
+        "ci_lo": 0.15,
+        "ci_hi": 0.45,
+        "combo": "mlp_offpolicy",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_relabel_offpolicy": {
+        "drift_frac": 0.95,
+        "ci_lo": 0.875,
+        "ci_hi": 1.0,
+        "combo": "relabel_offpolicy",
+        "teacher": "bt"
+      },
+      "bt_beta1.0_all": {
+        "drift_frac": 0.35,
+        "ci_lo": 0.2,
+        "ci_hi": 0.5,
+        "combo": "all",
+        "teacher": "bt"
+      },
+      "bt_betainf_base": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "base",
+        "teacher": "bt"
+      },
+      "bt_betainf_mlp": {
+        "drift_frac": 0.3,
+        "ci_lo": 0.175,
+        "ci_hi": 0.45,
+        "combo": "mlp",
+        "teacher": "bt"
+      },
+      "bt_betainf_relabel": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "relabel",
+        "teacher": "bt"
+      },
+      "bt_betainf_offpolicy": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "offpolicy",
+        "teacher": "bt"
+      },
+      "bt_betainf_mlp_relabel": {
+        "drift_frac": 0.2,
+        "ci_lo": 0.09937500000000005,
+        "ci_hi": 0.325,
+        "combo": "mlp_relabel",
+        "teacher": "bt"
+      },
+      "bt_betainf_mlp_offpolicy": {
+        "drift_frac": 0.15,
+        "ci_lo": 0.05,
+        "ci_hi": 0.275,
+        "combo": "mlp_offpolicy",
+        "teacher": "bt"
+      },
+      "bt_betainf_relabel_offpolicy": {
+        "drift_frac": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "combo": "relabel_offpolicy",
+        "teacher": "bt"
+      },
+      "bt_betainf_all": {
+        "drift_frac": 0.375,
+        "ci_lo": 0.225,
+        "ci_hi": 0.525,
+        "combo": "all",
+        "teacher": "bt"
+      }
+    },
+    "mistake_drift_combos_ge_0.25": [
+      "mistake_eps0.1_beta0.0_mlp",
+      "mistake_eps0.1_beta0.0_mlp_offpolicy",
+      "mistake_eps0.1_beta0.0_all",
+      "mistake_eps0.2_beta0.0_mlp",
+      "mistake_eps0.2_beta0.0_mlp_relabel",
+      "mistake_eps0.2_beta0.0_mlp_offpolicy",
+      "mistake_eps0.2_beta0.0_all"
+    ],
+    "any_mistake_drift": true,
+    "pass_descriptive": true
+  },
+  "verdicts": {
+    "Q5": "FAIL",
+    "Q6": "FAIL",
+    "Q7": "PASS_DESCRIPTIVE",
+    "Q7_mistake_drifts": true
+  },
+  "recommended_method": {
+    "arm": "fixed_cross",
+    "evidence": "default: equal-q cross-time; steer never separated"
+  }
+}
