@@ -1,8 +1,10 @@
 #!/bin/bash
 # Held-out H1 (Fork A) with null-space dumps: M := freeze member-mean κ.
 # Plan: results/HELD_OUT_FREEZE_RM_GRID_PLAN.md (protocol unchanged).
-# Amendment: results/NULLSPACE_HELDOUT_AMENDMENT_2026-09-28.md (M definition + dump flags).
-# Seeds: 21021, 21022, 21023. Do not analyze until Phase 1 has a committed verdict.
+# Amendment: results/NULLSPACE_HELDOUT_AMENDMENT_2026-09-28.md (M definition).
+# Amendment2: results/NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md (seeds 21081–21083;
+#   experiment tag PEBBLE_nullspace_heldout_h1_* — avoids collision with job 12258788).
+# Do not analyze until Phase 1 has a committed verdict.
 # Submit: sbatch carc/jobs/nullspace_heldout_h1_walker.job
 
 #SBATCH --job-name=pebble_nullspace_h1
@@ -44,9 +46,9 @@ export PYOPENGL_PLATFORM=egl
 # O35: CUDA BLAS workspace for deterministic algorithms
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
-# H1 diagnostic (array 0-2). Grid plan H2 seeds are not in this job.
+# H1 diagnostic (array 0-2). H2 seeds (21084–21088) are not in this job — check CARC first.
 EPS=0.2
-SEED_LIST=(21021 21022 21023)
+SEED_LIST=(21081 21082 21083)
 SEED="${SEED_LIST[$SLURM_ARRAY_TASK_ID]}"
 
 cd "${ROOT}/BPref"
@@ -83,4 +85,4 @@ python -u train_PEBBLE.py \
   dump_nullspace=true \
   deterministic=true \
   eval_frequency=20000 \
-  experiment="PEBBLE_causal_heldout_m${EPS}"
+  experiment="PEBBLE_nullspace_heldout_h1_m${EPS}"
