@@ -1,0 +1,86 @@
+# Objection register — null-space drift paper
+
+**Role:** three hostile but fair reviewers (NeurIPS/ICLR learning-track empiricist; RLHF theorist; CoRL robotics).  
+**Created:** 2026-09-28 (Prompt A), before Phase 1 GPU analysis.  
+**Rule:** an objection is **closed** only with a linked artifact (commit hash, file path, figure, or quote with page/section). Otherwise it stays **open**.
+
+Status legend: `open` | `partial` | `closed` | `wontfix` (limitation, stated as such).
+
+---
+
+## Table
+
+| ID | Objection (as the reviewer would write it) | Severity | Closing evidence required | Owner | Gate/phase | Status | Link |
+|----|--------------------------------------------|----------|---------------------------|-------|------------|--------|------|
+| O1 | n=3 seeds, 1 failure, 1 task (Walker), 1 teacher (Mistake): this is an anecdote, not a phenomenon. | fatal | Held-out H2 (n≥8) ε=0.2; ≥1 second task; failure rate with CI; prereg PASS/FAIL on held-out. | E | Phase 3 / E4 | open | `results/HELD_OUT_FREEZE_RM_GRID_PLAN.md`; `results/multiseed_summary.json` (dev n=3 only) |
+| O2 | Seed 12348 collapse may not reproduce under `dump_nullspace` / 260k re-run; Phase 1 sanity can VOID. | high | Phase 1 train.csv roll20 collapse on 12348; non-collapse on 20011/20012; commit of RESULTS. | E/F | Phase 1 | open | Amendment collapse def: `results/NULLSPACE_PHASE1_PREREG_AMENDMENT_2026-09-28.md` |
+| O3 | Alternatives explain fail/ok without null-space: SAC instability; label corruption (would RIME fix it?); d^π shift after freeze. | high | Ablations: ε=0 oracle κ baseline; planted-drift; RIME/steer bake-off; visitation / on-policy vs fixed-ref. | E/M | Phase 1–4 | open | `results/CHECKPOINT_TIMING_READOUT.md` (log vs offline gap); lit: RIME deferred to B |
+| O4 | κ depends on arbitrary τ; with ~1000 pairs in 256-d, F is near full rank so “soft null space” is a regularizer artifact. | high | EB-τ; κ-vs-τ curve; curvature-weighted F; null directions / label-shuffle percentiles (Prompt D). Theory: κ as confidence-width ratio (T4). | D/C | Phase 0 fix + D | open | Plan §3.4; probe primary τ=0.05×mean eig |
+| O5 | Last-layer linearization is wrong: features φ drift; first-order Δr̂≈wᵀm may not match actual Δ mean episode r̂. | high | Full-network grad features (torch.func); predicted vs actual Δr̂; subspace angles of F over RM steps. | D | Prompt D | open | Plan §3.4 caveats |
+| O6 | T2 (dynamic separation: high pairwise acc, high policy regret under windowed queries) is unproven; “partial identifiability + active learning” is a slogan. | fatal (theory claim) | Proof package T1–T4 + sim with ≥20 seeds/arm, CIs; or retract T2 to conjecture. | C | Prompt C | open | Plan §3.3; no proof file yet |
+| O7 | Static math is known: BT MLE error along v bounded by ‖v‖_{Σ_D⁻¹} (Zhu–Jordan–Jiao 2023); soft U is posterior variance, not a new lemma. | high | Novelty rewrite: cite Zhu et al. for T1; claim only T2/T3/diagnostic/method. Lit full-read + NOVELTY_VERDICT. | B/C/G | Prompt B/C | open | Plan §3.1 admits Skalse-like static fact |
+| O8 | Novelty vs Skalse 2023, Wolf/Kirk/Musolesi 2025, Fluri 2024, Karwowski 2023, QPA, DAPPER, RIME, PBRR, EvalStop, PreferenceEKF, ReCouPLe. | fatal (if pre-empted) | Full-read notes + explicit delta table; if any paper fully owns C1–C3, kill or reframe. | B | Prompt B | open | `results/LIT_NOTES_RM_FOR_RL.md` (partial); plan §8 abstract-only |
+| O9 | Any method gain is “more / better-placed feedback,” not the mechanism; cross_random / audit confounds vs steer. | high | Pilot PASS: steer LQ > cross_random at equal budget; log steered-pair share; κ trajectories. | M/F | Method pilot | open | Planned Prompt M |
+| O10 | Failures rare (1/3 at ε=0.2) → stress setting is artificial; paper overfits a fluke seed. | high | Base-rate ≥10 seeds; choose pilot setting with ≥30% fail rate per METHOD_PILOT_PREREG; report CVaR. | E/M | Pilot | open | `multiseed_summary.json` fail@0.2: 1/3 |
+| O11 | Baseline tuning unfair; your hyperparameter budget exceeds QPA/RIME/PrefPPO paper defaults. | med | FULL_EVAL_PREREG: paper-recommended HPs; equal tune budget documented. | M/E | E4 | open | not written yet |
+| O12 | Statistics: seeds/arm, CIs, multiple comparisons, CVaR estimation underspecified. | high | Prereg: bootstrap CIs; Holm; stated CVaR-10% estimator; n per arm. | F/G | Pilot / E4 | open | Phase 1 PASS has no CI (dev only) |
+| O13 | Scripted teachers only; no human feedback — robotics/LLM reviewers will reject transfer claims. | med | Honest Limitations; optional small human study or “scripted-only” scope lock in SCOPE. | G | Writing | open | B-Pref teachers in plan |
+| O14 | Generality: one task, one teacher type, one algo (PEBBLE/SAC). PrefPPO / Stoc/Skip/Myopic / Meta-World missing. | high | E4 second task + teacher panel + PrefPPO arm; or Scope: Walker Mistake only. | E | E4 | open | `RESEARCH_NEXT.md` fork C |
+| O15 | Offline vs online κ / alignment disagree (checkpoint-timing readout): training-stream κ may not match eval-mean-action reality. | high | Prompt D policy-mean check; report both; do not claim offline = online. | D/F | Phase 1 secondary | open | `results/CHECKPOINT_TIMING_READOUT.md` |
+| O16 | Archive + steering: compute / memory / wall-clock overhead not measured; may be impractical. | med | Log selection time + RSS; GPU-hour estimate in RUNLOG; overhead table in paper. | M/E | Method | open | hooks exist; no timing yet |
+| O17 | Reproducibility / prereg integrity: hooks and prereg landed in **one** commit `4c851ca` after hooks were written; risk of peeking; smoke κ existed before lock. | high | Amendment dated before Phase 1 data; declare smoke≠evidence; never edit committed prereg; commit timeline in paper appendix. | 0/G | Phase 0 | partial | `4c851ca`; amendment `NULLSPACE_PHASE1_PREREG_AMENDMENT_2026-09-28.md`; CARC empty 2026-09-28 |
+| O18 | κ high under benign exploration (false positives) → detector useless / harmful if used to steer. | high | ε=0 oracle κ distribution; planted-drift bias=0 vs >0; null-direction percentiles. | D/E | Phase 1 controls | open | oracle seeds 12345/20001/20002 in grid plan |
+| O19 | Probe uses training-stream episodes with exploration noise, not policy mean actions — κ may be noise-dominated. | med | Policy-mean rollouts at agent checkpoints (Prompt D §8); compare to train-stream κ. | D | Prompt D | open | same as O15 mechanism |
+| O20 | PASS rule has no effect-size / CI: “κ_fail > κ_ok” can be ε-noise on 3 points. | high | Treat Phase 1 as kill-test only; prediction claim only on held-out Spearman with bootstrap. | F | F1/F2 | open | parent prereg PASS rule |
+| O21 | Archive dump cadence may desync from RM updates / freeze (interact_count reset), so m is garbage. | high | Code audit + smoke step lists proving archives every `num_interact` before and after freeze. | 0 | Phase 0 | partial | `BPref/train_PEBBLE.py` L463–527; smoke archives 4000,6000 @ interact=2000 |
+| O22 | Preference buffer after freeze is stale; κ post-190k mixes frozen RM with new m — interpretation unclear. | med | Prereg: primary windows [100k,190k] and freeze≤190k; post-freeze κ secondary only. | F | Phase 1 | open | parent prereg PASS intervals |
+| O23 | Ensemble spread of wᵀm already tried and failed as separator; κ may fail the same way. | med | Phase 1 FAIL → redesign (plan §9); do not retrofit. | F | Phase 1 | open | plan §3.4 ensemble note |
+| O24 | Planted nuisance obs changes MDP / action dim — not the same Walker claim. | med | Label planted as mechanism test, not main result; keep Phase 1 on stock Walker. | E/G | D/E1 | open | Prompt D planted design |
+| O25 | Query steering uses U m which needs the online archive; eval on other codebases (PrefPPO) needs a port. | med | Shared module + PrefPPO port tests; or limit method claim to PEBBLE. | M | E4 | open | not started |
+| O26 | “Null-space drift” name overclaims linear-algebraic nullity; soft U confuses readers / reviewers. | low | Rename in paper to “unchecked-gain share” / “preference-coverage gap”; keep κ definition. | G | Writing | open | plan branding |
+| O27 | SAC temperature / entropy bonus could look like unchecked reward gain. | med | Report α trajectory; κ on reward head only; ablate entropy in secondary. | D/F | Secondary | open | not in prereg |
+| O28 | Multiseed finals already conditioned on selecting the interesting fail seed — selection bias for the paper story. | high | Held-out seeds chosen before κ; development autopsy quarantined (grid plan §0). | E/F | H1/H2 | open | `HELD_OUT_FREEZE_RM_GRID_PLAN.md` §0 |
+| O29 | True return / collapse uses env GT reward — narrative must not imply learner trained on it. | med | Methods wording audit; GT eval-only. | G | Writing | open | Exp1 vocabulary rules |
+| O30 | Concurrent PreferenceEKF / subspace inference (Zhou & Bıyık 2026) may own soft uncheckedness framing inside the same lab. | high | Full-read; cite; carve delta (closed-loop PbRL diagnostic + steer) or collaborate/merge claims. | B/G | Prompt B | open | plan §3.4 name-drop |
+| O31 | Active preference learning already maximizes information along uncertain directions — steer may be a rebrand. | high | Lit: contrast info-gain / disagreement sampling vs drift-spanning |⟨Δg, U m⟩|; equal-budget bake-off vs feed_type=1. | B/M | B + pilot | open | PEBBLE feed_type disagreement exists |
+| O32 | Phase 0 probe bugs (cross-member F; archive collapse window) show analysis fragility; other silent bugs likely. | high | Fixes + unit tests + amendment before Phase 1; A-loop after each milestone. | 0/D | Phase 0 | partial | this Prompt 0; tests `results/tests/test_nullspace_*.py` |
+| O33 | No human baseline for “how often do roboticists already notice collapse from return plots?” — κ must beat trivial monitors. | med | Compare κ lead-time vs roll20-true and EvalStop-style k-drop on same runs. | F/E | E4 | open | EvalStop planned in E4 |
+| O34 | Walker-walk dense GT makes collapse obvious; claim may vanish on sparse / visual rewards. | med | Second task or Limitations: dense locomotion only. | E/G | E4 / writing | open | — |
+| O35 | Determinism: MuJoCo / CUDA non-determinism → seed ≠ reproducible trajectory. | low | Report torch/cudnn deterministic flags; accept seed as trial id. | E | Ops | open | — |
+
+---
+
+## Five most dangerous objections (and cheapest evidence)
+
+1. **O8 (pre-emption)** — cheapest: Prompt B full reads + one-page NOVELTY_VERDICT; if pre-empted, stop method work.  
+2. **O6 (T2 unproven)** — cheapest: linear MDP separation sim (Prompt C `sim_separation.py`) before a full proof.  
+3. **O1 (n=3 anecdote)** — cheapest: H1 three held-out seeds with prereg M=κ; directional only.  
+4. **O4/O5 (κ arbitrary / linearization)** — cheapest: Prompt D EB-τ + predicted-vs-actual Δr̂ on smoke/Phase 1.  
+5. **O2 (12348 non-reproduce)** — cheapest: Phase 1 sanity on train.csv roll20 before any κ storytelling.
+
+## Objections with **no** planned work currently
+
+| ID | Gap |
+|----|-----|
+| O27 | SAC entropy / α vs κ — not in Phase 1 secondary list or method prereg. |
+| O33 | Beat trivial return-based monitors on *lead time* — E4 mentions EvalStop as detection baseline but not a timed κ-vs-roll20 horse race on Phase 1. |
+| O35 | Determinism flags — not in job files. |
+| O26 | Naming — writing only; easy but not scheduled until G. |
+
+(O13 human feedback is scoped as Limitations rather than a planned study — treat as accepted `wontfix` unless a human pilot is added.)
+
+---
+
+## Reviewer one-liners (current)
+
+- **PbRL empiricist:** Kill-test on 3 seeds is fine as Phase 1; do not write an abstract until H2 and a second task exist (O1, O10, O14).  
+- **RLHF theorist:** Static U is Zhu-style confidence width (O7); without T2 you have a diagnostic paper at best (O6). Watch same-lab PreferenceEKF (O30).  
+- **CoRL robotics:** Scripted Mistake on Walker is not a robot preference system (O13, O34); show overhead and a non-locomotion task or own the limitation (O16, O14).
+
+---
+
+## Changelog
+
+| Date | Event |
+|------|-------|
+| 2026-09-28 | Initial register (Prompt A). O17/O21/O32 marked partial after Phase 0 audit (no Phase 1 data). |
