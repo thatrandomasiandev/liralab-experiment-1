@@ -47,10 +47,12 @@ Status legend: `open` | `partial` | `closed` | `wontfix` (limitation, stated as 
 | O33 | No human baseline for “how often do roboticists already notice collapse from return plots?” — κ must beat trivial monitors. | med | Compare κ lead-time vs roll20-true and EvalStop-style k-drop on same runs. | F/E | E4 | partial | Secondary S10 lead-time monitors coded (report-only); Phase 1 / 12348 **not run** |
 | O34 | Walker-walk dense GT makes collapse obvious; claim may vanish on sparse / visual rewards. | med | Second task or Limitations: dense locomotion only. | E/G | E4 / writing | open | — |
 | O35 | Determinism: MuJoCo / CUDA non-determinism → seed ≠ reproducible trajectory. | low | Report torch/cudnn deterministic flags; accept seed as trial id. | E | Ops | partial | All `nullspace_*.job` set CUBLAS + `deterministic=true`; `versions.json` at run start; Exp1 was **not** deterministic |
-| O36 | The mechanism doesn’t occur under the scripted Mistake teacher in the toy. | high (scope) | H1 teacher sweep + Q7 Walker-like ingredients. | C | C3/C4 | partial | Linear known-φ: Mistake drift≈0. **Q7:** MLP features → Mistake ε=0.2 drift_frac 0.25–0.33 (base/relabel/offpol alone stay 0). `sim_c4_summary.json` Q7. |
-| O37 | κ gives no lead time under abrupt (or gradual) policy updates. | high (diagnostic) | Q6 κ_pred + delayed-harm L=0.5 (106k gap). | C | C4 | open | **Q6 FAIL:** lead_κpred CI not >0 (orig −0.05 [−0.15,0]; delayed −0.025 [−0.075,0]); κ*=1.0 from β=∞. `figures/c4_q6_lead.png` |
-| O38 | κ_pred / look-ahead uncheckedness may not beat realized κ as an early warning. | high | Q6: require lead(κ_pred)>lead(κ) with CI lead_κpred>0. | C | C4 | open | **Q6 FAIL** (same). Realized κ never exceeds κ*=1.0. |
-| O39 | The H3 test setting in C3 was invalid (β=0.25; fixed_cross also fails; κ* never crossed). | high (methods) | C4 Q5 selection: windowed drift≥0.5 AND fixed_cross cuts regret ≥50%. | C | C4 | closed (as objection) | **Confirmed.** C4 Q5: **no** eligible (β,d) at d∈{8,32}; best cut≈0.89. H3 invalid; κ-trigger bake-off blocked. `C4_PLAN.md`, `SUMMARY.md` Q5. |
+| O36 | The mechanism doesn’t occur under the scripted Mistake teacher in the toy. | high (scope) | H1 + Q7 + Q11. | C | C3–C5 | partial | Linear known-φ: Mistake≈0. MLP: Mistake drifts (Q7). Q11: learned span **keeps** raw drift dir (angle≈0). Not “features forget drift.” |
+| O37 | κ gives no lead time under abrupt (or gradual) policy updates. | high (diagnostic) | Q6 + Q10 lead if specificity PASSes. | C | C4/C5 | open | Q6 FAIL; Q10 specificity FAIL ⇒ no lead re-run. |
+| O38 | κ_pred / look-ahead uncheckedness may not beat realized κ as an early warning. | high | Q6. | C | C4 | open | Q6 FAIL. |
+| O39 | The H3 test setting in C3 was invalid (β=0.25; fixed_cross also fails; κ* never crossed). | high (methods) | C4 Q5 selection. | C | C4 | closed (as objection) | Confirmed. |
+| O40 | No fix works in the toy closed loop (cross-time / pessimism / κ-trigger). | fatal (method) | C5 Q8–Q10 PASS any fix. | C | C5 | open | **Q8 FAIL, Q9 FAIL, Q10 FAIL.** Mechanism-only claims remain. `SUMMARY.md` C5. |
+| O41 | κ ratio is non-specific (no-drift p95=1.0; cannot separate drift). | high (diagnostic) | Q10 AUROC ≥0.8 with CI excluding 0.5 for κ_abs or κ_gated. | C | C5 | open | **Q10 FAIL:** κ AUROC=0.26; κ_abs=0.75 [0.69,0.81]; κ_gated=0.73. |
 
 ---
 
@@ -95,4 +97,5 @@ O27 / O33 / O35 now have D secondary hooks / jobs (Phase 1 data still **not run*
 | 2026-09-28 | Theory gaps filled: Mistake ε=0.1; q×N sweep + multi-drift O9 still NO_SEPARATION; steer 10× pool; T1-Mistake UNVERIFIED wording tightened (no unread cite). |
 | 2026-09-28 | C3 prereg `f1bbfee` (`C3_PLAN.md`); runs: H1 **PASS** (BT mono), H2 **FAIL** (lead=0), H3 **FAIL** (≠beat random), H4 deliverable PASS. Added O36/O37. |
 | 2026-09-28 | C4 prereg `949fddb`; Q5 **FAIL** (no eligible setting, 2 iters); Q6 **FAIL** (κ_pred lead≤0); Q7 **PASS** descriptive (MLP⇒Mistake drift). O38/O39 added; O36→partial. |
+| 2026-09-28 | C5 prereg `be78bfc`; Q8/Q9/Q10 **FAIL**; Q11 descriptive PASS; **no fix for Walker**; O40/O41 added. C4 fixed_cross recommendation withdrawn. |
 | 2026-09-28 | O17: prior held-out runs (job 12258788, seeds 21021–21023) discovered; disclosed in `NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md`; H1 moved to 21081–21083 (`SEED_REGISTRY.md`). |

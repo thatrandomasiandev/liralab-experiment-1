@@ -1,16 +1,14 @@
-# ATTACKS — theory package (C4)
+# ATTACKS — theory package (C5)
 
-| # | Attack | Answer / limitation |
-|---|--------|---------------------|
-| A1 | T1 not new | **Agree.** Zhu Lemma 3.1 cite. |
-| A2 | Old T2 assumed drift | **Agree.** Demoted to post-drift Prop. |
-| A5/O36 | No Mistake drift in linear toy | **Q7:** MLP features restore Mistake drift (ε=0.2 mlp≈0.25–0.33); linear base stays 0. Walker uses neural RM — closer to mlp than linear. |
-| A8 | Steer ≻ cross | **FAIL** (C3). Method = cross-time. |
-| A14/O37 | κ lead | **Q6 FAIL** even with κ_pred + delayed-harm L=0.5. |
-| A15 | κ-triggered saves budget | **Q5 FAIL:** no eligible high-d setting (fixed_cross never cuts ≥50%). |
-| O39 | C3 H3 invalid | **Agree.** β=0.25 broken; C4 selection confirms fixed_cross weak in high-d soft BT. |
+| # | Attack | Answer |
+|---|--------|--------|
+| A8 / F5 | Cross-time / contrast should fix drift | **Q8 FAIL.** Cuts ≤12% even at T=48. |
+| A15 / F5 | Pessimism (checked / LCB) should fix drift | **Q9 FAIL.** No ≥50% cut. |
+| F6 / O41 | κ is a useful detector | **Q10 FAIL.** Ratio AUROC 0.26; κ_abs 0.75 < 0.8 bar. |
+| O36 | Mistake never drifts | Softened: MLP restores Mistake drift (Q7); features keep drift direction (Q11). |
+| O40 | “We have a fix for Walker” | **Reject.** No fix PASSes in the toy closed loop. |
 
 ## Hostile reviewer should reject
 
-- κ-triggered / κ_pred-triggered / steer as theory-backed Walker methods from this package.
-- Claiming linear-toy Mistake non-drift transfers to Walker without Q7 MLP caveat.
+- Any method claim (cross-time, steer, κ-trigger, checked_reward) as theory-backed for Walker from C3–C5.
+- Treating C4’s “recommend fixed_cross” as adopted — **explicitly withdrawn**.

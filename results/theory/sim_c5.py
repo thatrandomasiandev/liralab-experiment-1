@@ -269,14 +269,16 @@ def run_hd(
             if s < 1e-8:
                 s = 1e-8
             tm = float(theta @ m_vec)
-            se = float(np.std([float(th @ m_vec) for th in ensemble]))
+            se = float(np.std([float(th @ m_vec) for th in ensemble])) if ensemble else 0.0
+            se = max(se, 1e-6)
             kap_num = float(theta @ (U @ m_vec))
             kap = kap_num / tm if abs(tm) > 1e-8 else float("nan")
             k_abs = kap_num / s
-            if tm > 2 * se + 1e-12:
-                k_gated = kap if np.isfinite(kap) else float("nan")
+            # gated: alert only if proxy gain exceeds 2 SE; else undefined → score 0 for AUROC (non-alert)
+            if tm > 2 * se:
+                k_gated = kap if np.isfinite(kap) else 0.0
             else:
-                k_gated = float("nan")  # undefined
+                k_gated = float("nan")
             kap_traj.append(kap if np.isfinite(kap) else 0.0)
             kabs_traj.append(k_abs)
             kgate_traj.append(k_gated)
@@ -295,13 +297,13 @@ def run_hd(
     return out
 
 
-def max_before_regret(traj, regret_traj, use_nan_as_neg_inf=False):
+def max_before_regret(traj, regret_traj, use_nan_as_zero=False):
     fr = next((i for i, r in enumerate(regret_traj) if r >= REGRET_FIRE), None)
     end = fr if fr is not None else len(traj)
     vals = traj[: max(end, 1)]
-    if use_nan_as_neg_inf:
-        clean = [(-np.inf if (v is None or not np.isfinite(v)) else float(v)) for v in vals]
-        return float(np.max(clean)) if clean else float("-inf")
+    if use_nan_as_zero:
+        clean = [0.0 if (v is None or not np.isfinite(v)) else float(v) for v in vals]
+        return float(np.max(clean)) if clean else 0.0
     clean = [float(v) for v in vals if v is not None and np.isfinite(v)]
     return float(np.max(clean)) if clean else float("nan")
 
@@ -733,7 +735,7 @@ def main():
             pos["kappa"].append(max_before_regret(row["kappa_traj"], row["regret_traj"]))
             pos["kappa_abs"].append(max_before_regret(row["kappa_abs_traj"], row["regret_traj"]))
             pos["kappa_gated"].append(
-                max_before_regret(row["kappa_gated_traj"], row["regret_traj"], use_nan_as_neg_inf=True)
+                max_before_regret(row["kappa_gated_traj"], row["regret_traj"], use_nan_as_zero=True)
             )
     for d in [8, 32]:
         for i, s in enumerate(seeds):
@@ -748,7 +750,7 @@ def main():
             neg["kappa"].append(max_before_regret(row["kappa_traj"], row["regret_traj"]))
             neg["kappa_abs"].append(max_before_regret(row["kappa_abs_traj"], row["regret_traj"]))
             neg["kappa_gated"].append(
-                max_before_regret(row["kappa_gated_traj"], row["regret_traj"], use_nan_as_neg_inf=True)
+                max_before_regret(row["kappa_gated_traj"], row["regret_traj"], use_nan_as_zero=True)
             )
 
     q10 = {"auroc": {}}
