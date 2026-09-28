@@ -1,0 +1,490 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{claim}{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt, topsep=4pt}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  showstringspaces=false,
+  commentstyle=\color{gray},
+  morecomment=[l]{\#},
+}
+
+\newcommand{\rhat}{\hat{r}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Null-Space Drift: Why Preference-Learned Rewards Fail Under RL,\\ and How to Stop It}
+\author{Joshua Terranova \\ LIRA Lab, USC}
+\date{Research plan, September 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Preference-based reinforcement learning (PbRL) replaces a hand-written reward with a reward model (RM) trained from comparisons such as ``which of these two behaviors is better?'' It is usually evaluated by how often the RM agrees with held-out comparisons. In our Walker experiments with a noisy teacher, two RMs with essentially identical held-out accuracy (0.597 and 0.598) led to opposite outcomes after the RM was frozen: one policy collapsed to a true return of about 44, the other reached about 645. This document proposes an explanation and a research program built on it. In PbRL, the policy produces the very trajectories the RM is later asked about. Each preference pins down the reward only along the \emph{difference} between two segments the current policy already produces, so any part of the reward that those differences never touch is never checked by the teacher, and pairwise accuracy cannot see it. RL then pushes the policy along exactly those unchecked directions, because that is where the learned reward can rise without any preference pushing back. We call this \emph{null-space drift}. We propose (i) a theory of how the closed PbRL loop steers into this unchecked subspace, (ii) a diagnostic that measures it without labels or true reward, and (iii) a method that counters it by steering part of the query budget toward the direction the policy is actually moving.
+\end{abstract}
+
+\noindent\textbf{Status.} This is a plan, not a result. Nothing specific to null-space drift has been run yet. The existing numbers quoted below come from our completed Experiment~1 runs. The novelty check so far is about 12 Google Scholar searches, reading abstracts only (Section~\ref{sec:related}).
+
+\tableofcontents
+\newpage
+
+%==========================================================
+\section{Introduction}
+%==========================================================
+
+\subsection{The problem}
+Preference-based RL is attractive because people find it easier to compare two behaviors than to write down a reward function. Algorithms such as PEBBLE alternate between two steps: they ask a teacher to compare short trajectory segments, fit an RM to those answers, and then train a policy with standard RL (SAC, in our case) against the RM. Whether this works depends on one question: \emph{is the learned reward good enough to optimize?}
+
+The field's default answer is to report \textbf{pairwise preference accuracy}, the fraction of held-out comparisons on which the RM agrees with the teacher. The implicit assumption is that an RM that agrees with the teacher more often is a better reward to optimize. Our data says this assumption can fail badly, and the reason it fails is the subject of this document.
+
+\subsection{What we have observed}
+Experiment~1 ran PEBBLE on DeepMind Control \texttt{walker\_walk} with a scripted ``Mistake'' teacher that flips each label with probability $\varepsilon$. At $\varepsilon = 0.2$, three seeds gave three very different outcomes from nearly indistinguishable RMs:
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Seed ($\varepsilon=0.2$)} & \textbf{Held-out acc.} & \textbf{On-policy acc.} & \textbf{Train acc.} & \textbf{Final true return} \\
+\midrule
+12348 (fail) & 0.597 & 0.656 & 0.976 & 44 \\
+20011 (ok)   & 0.598 & 0.646 & 0.966 & 645 \\
+20012 (ok)   & 0.638 & 0.870 & 0.978 & 864 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Seeds 12348 and 20011 are tied on held-out accuracy \emph{and} on on-policy accuracy. By every pairwise measure we logged, their RMs look the same. Yet one policy collapses and the other walks. Four further observations sharpen the puzzle:
+
+\begin{enumerate}
+  \item \textbf{The proxy and the truth come apart early on the failing seed.} Along the training stream, the rolling correlation between episode proxy return $\sum\rhat$ and true return first goes negative at about 123k steps on 12348 and stays negative in 78\% of windows after 100k. True return does not collapse until about 229k, roughly 106k steps later. The survivors never go negative after 100k. After the RM freezes, the episode-level proxy--true correlation is $-0.47$ on 12348 versus $+0.96$ and $+0.98$ on the survivors.
+  \item \textbf{The failing policy is not visiting strange states.} At the freeze point, state visitation of 12348 and 20011 is similar, yet the two RMs score the same trajectories almost independently (cross-RM score correlation near 0). The difference is in \emph{how the reward is shaped}, not \emph{where the policy goes}.
+  \item \textbf{Early clean knowledge rots only on the failing seed.} Accuracy on a fixed reference set collected early in training drops over time on 12348 (by about 0.09) and improves on both survivors.
+  \item \textbf{Average uncertainty does not help.} Mean ensemble disagreement at freeze does not separate the failing seed from the survivors.
+\end{enumerate}
+
+\subsection{Why this matters}
+If pairwise accuracy cannot tell a reward that will be optimized safely from one that will collapse the policy, then (a) the standard evaluation of RMs is missing the property that matters, (b) practitioners have no warning before collapse, and (c) methods that improve pairwise accuracy may not improve outcomes. The literature already contains the general warning that low reward-model error does not guarantee low regret (Fluri et al.\ 2024). What it lacks, for PbRL specifically, is a concrete mechanism that explains \emph{which} errors matter, a way to \emph{see} them without ground truth, and a fix that targets them.
+
+\subsection{Our proposed explanation in brief}
+The RM in PbRL is trained only on comparisons between segments the policy currently produces. A comparison constrains the RM only along the \emph{difference} between its two segments. Whatever all current behavior has in common, and in particular the direction the policy is moving, never shows up as a difference and so is never checked. The RM's value along those directions is left over from initialization and early noisy labels. RL optimizes the RM, so it moves the policy wherever the RM rises most easily, which includes the unchecked directions. As the policy moves, the new queries are again drawn from its current neighborhood, so the unchecked direction stays unchecked. The loop feeds on its own blind spot.
+
+This one mechanism accounts for all four observations above, which is the main reason we think it is worth a paper.
+
+%==========================================================
+\section{Contributions}\label{sec:contrib}
+%==========================================================
+
+If the planned experiments succeed, the paper makes three contributions. The first is the headline and the main source of novelty. The other two turn it into something practitioners can measure and use.
+
+\paragraph{C1. A mechanism: closed-loop null-space drift (headline).}
+In PbRL, on-policy queries leave the reward unchecked along the direction the policy is moving, and RL optimization actively steers into that unchecked subspace. This explains why reward models with equal pairwise accuracy can induce opposite policies.
+\begin{itemize}
+  \item \emph{Already known:} preferences identify the reward only up to what the queried data can distinguish (Skalse et al.\ 2023, a static result).
+  \item \emph{New:} the \emph{dynamic} part. The optimizer seeks out the unchecked directions, and the query process keeps them unchecked. We plan to prove this in a linear-feature model (claim T2) and show it in a small toy environment.
+\end{itemize}
+
+\paragraph{C2. A label-free diagnostic.}
+We define $\kappa$, the share of the RM's credit for the policy's recent progress that comes from directions no preference has checked. It is computed from the RM and the stored preference buffer alone, with no teacher and no true reward.
+\begin{itemize}
+  \item \emph{New:} measuring unchecked gain \emph{along the policy's direction of movement}. Our data already shows that uncertainty averaged over all directions (mean ensemble disagreement) fails to separate seeds, which is the contrast that makes $\kappa$ worth testing.
+  \item \emph{Test:} on pre-registered held-out seeds, $\kappa$ at freeze must predict final true return better than held-out accuracy.
+\end{itemize}
+
+\paragraph{C3. A method: query steering.}
+We spend part of the feedback budget on comparisons that span the drift direction, pairing current behavior with archived earlier behavior chosen to cover the unchecked movement. This closes the blind spot and should reduce collapse at equal total feedback.
+\begin{itemize}
+  \item \emph{Moderately new:} the query type exists (policy-vs-policy comparisons in DAPPER, and our earlier progress-audit idea). Selecting pairs by the unchecked drift direction is new.
+  \item \emph{Optional extra, least novel:} a relabeling penalty on unchecked gains. It is close to existing pessimism methods and is not claimed as a main contribution.
+\end{itemize}
+
+\paragraph{One-sentence version.}
+\emph{We identify why preference-learned rewards fail under RL (the optimizer drifts into what the preferences never checked), show how to detect it without labels, and fix it by querying where the policy is actually going.}
+
+\paragraph{Which contributions exist depends on which tests pass.}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}LL@{}}
+\toprule
+\textbf{Contribution} & \textbf{Becomes real if} & \textbf{Paper type if it's the last to survive} \\
+\midrule
+C1 Mechanism & $\kappa$ rises on 12348 before collapse and stays low on the survivors (Phase 1), and T2 holds in the linear model & Analysis paper \\
+C2 Diagnostic & $\kappa$ predicts final return on held-out seeds 21021--21030 better than held-out accuracy (Phase 3) & Evaluation paper (C1 + C2) \\
+C3 Method & Query steering beats \emph{random extra queries} at the same budget (Phase 4) & Methods paper (C1 + C2 + C3), what the lab wants \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%==========================================================
+\section{Background}
+%==========================================================
+
+\subsection{Preference-based RL and PEBBLE}
+In PbRL, the agent never sees the true reward. Instead, a teacher is shown two trajectory segments $\sigma_1, \sigma_2$ (in our setup, 50 consecutive state--action pairs each) and says which is better. The RM $\rhat(s,a)$ scores each step; a segment's score is the sum of its step scores. Under the Bradley--Terry model, the probability that $\sigma_1$ is preferred is
+\begin{equation}
+  P(\sigma_1 \succ \sigma_2) = \frac{\exp\big(\sum_{t}\rhat(s^1_t,a^1_t)\big)}{\exp\big(\sum_{t}\rhat(s^1_t,a^1_t)\big) + \exp\big(\sum_{t}\rhat(s^2_t,a^2_t)\big)},
+\end{equation}
+and the RM is trained by minimizing cross-entropy between this probability and the teacher's labels.
+
+PEBBLE adds three things on top: unsupervised pre-training for early exploration, an ensemble of RMs used to pick informative queries, and \emph{relabeling}. Every time the RM changes, the rewards stored in SAC's replay buffer are recomputed with the new RM, so the off-policy learner stays consistent with the current reward.
+
+\subsection{Our configuration}
+From \texttt{BPref/reward\_model.py} and our CARC jobs:
+\begin{itemize}
+  \item \textbf{RM:} an ensemble of 3 MLPs. Each takes the concatenated $(s,a)$, has 3 hidden layers of 256 units with LeakyReLU, and a $\tanh$ output.
+  \item \textbf{Queries:} built by \texttt{get\_queries} from the \textbf{last \texttt{max\_size}\,=\,100 episodes} of the current policy. Both segments of a pair come from this same recent window, i.e.\ from the same stage of the policy.
+  \item \textbf{Teacher:} the B-Pref scripted teacher. $\varepsilon$-Mistake flips labels with probability $\varepsilon$; B-Pref also provides Stoc, Skip, Equal and Myopic teachers, which we plan to use for generality.
+  \item \textbf{Schedule:} the RM updates every \texttt{num\_interact} steps (20k in our multiseed jobs). Between updates it is frozen and SAC trains on the relabeled buffer. After \texttt{max\_feedback} labels (1000 in those jobs) the RM freezes for good, and SAC keeps optimizing it until the end of training (500k steps).
+  \item \textbf{Instrumentation} (already added in Exp1): held-out accuracy on 20\% of queries withheld from training, accuracy on a fixed early reference set of 256 pairs, on-policy accuracy on 64 fresh pairs per update, and per-window logs of proxy versus true return.
+\end{itemize}
+
+\subsection{What pairwise accuracy does and does not measure}
+Held-out accuracy estimates how often the RM agrees with the teacher \emph{on pairs drawn the same way as the training pairs}. In PEBBLE those pairs are drawn from the recent window of the policy's own behavior. So held-out accuracy is a statement about the RM \emph{within the policy's current neighborhood}. It says nothing about how the RM ranks the policy's current behavior against its past behavior, or against where the policy is about to go. RL, however, cares precisely about that ranking: every policy improvement step is a comparison between ``now'' and ``slightly changed.'' This gap between what is measured and what is optimized is where the mechanism lives.
+
+%==========================================================
+\section{Intuition}
+%==========================================================
+
+Picture a teacher grading a student's essays by comparison: ``is draft A better than draft B?'' The student writes both drafts and keeps trying to write drafts the grader will like.
+
+\begin{itemize}
+  \item Early on, the drafts differ in many ways, so each comparison teaches the grader something broad.
+  \item Later, the student's drafts all share the same new habit, say a lot of bold text. Every comparison is now bold vs.\ bold. The grader learns plenty about which bold essay is better, but \textbf{nothing about whether bold text itself is good}.
+  \item If the grader happens to like bold text a little, perhaps by accident from initialization or an early fluke, the student adds more of it. The comparisons still never cover ``bold vs.\ not bold'', so the accident is never corrected.
+  \item The grader's accuracy on held-out comparisons (bold vs.\ bold) stays high. The grader is still wrong about the one thing driving the student's behavior.
+\end{itemize}
+
+Map this onto Walker. ``Bold text'' is whatever feature the failing seed's policy drifted along after about 123k steps: perhaps a gait quirk, a posture, or a way of moving the torso that the RM happened to score slightly high. Held-out and on-policy accuracy cannot tell the failing RM from the healthy one, because both are tested on comparisons drawn from inside the current behavior. What differs is how each RM scores the \textbf{direction the policy is moving}, which no query ever checked.
+
+The analogy also explains why the failure is seed-dependent. Whether the grader's accidental preference for bold text is positive, negative or zero is a matter of chance. For some seeds the unchecked direction happens to point toward good behavior, and the student improves by luck. For others it points toward bad behavior, and the student collapses. The mechanism is the same in both cases; only the sign of the accident differs.
+
+%==========================================================
+\section{The mechanism}
+%==========================================================
+
+\subsection{The static fact: preferences only constrain differences}
+
+Write the RM's last layer as $\rhat(s,a) = \tanh\!\big(w^\top \phi(s,a) + b\big)$, where $\phi \in \R^{256}$ is the penultimate activation. Treat $\phi$ as fixed for the moment (Section~\ref{sec:caveats} explains why this is an approximation). For a segment $\sigma = \{(s_t,a_t)\}_{t=1}^{50}$, the gradient of its score with respect to $w$ is
+\begin{equation}
+  g(\sigma) \;=\; \sum_{t} \tanh'(z_t)\, \phi(s_t,a_t), \qquad z_t = w^\top\phi(s_t,a_t)+b .
+\end{equation}
+The Bradley--Terry loss for a pair $(\sigma_1,\sigma_2)$ depends on $w$ only through $\rhat(\sigma_1) - \rhat(\sigma_2)$. By the chain rule, its gradient with respect to $w$ is a scalar multiple of $g(\sigma_1) - g(\sigma_2)$.
+
+\begin{definition}[Checked subspace]
+Given a set of labeled pairs $\{(\sigma_1^i,\sigma_2^i)\}_i$, the \emph{checked subspace} is $D = \operatorname{span}\{\, g(\sigma_1^i) - g(\sigma_2^i) \,\}_i$. Its orthogonal complement $D^\perp$ is the \emph{unchecked subspace}.
+\end{definition}
+
+\begin{lemma}[Last-layer null space]
+The preference loss has zero gradient in every direction of $D^\perp$. Whatever value $w$ has in $D^\perp$ is left exactly as initialization and earlier training set it. The teacher never checks it.
+\end{lemma}
+
+\noindent This is the local, per-layer version of the partial identifiability proven in general by Skalse et al.\ (ICML 2023): preferences identify the reward only up to transformations the data cannot distinguish. So far this is known in spirit. What matters for us is \emph{which} directions end up in $D^\perp$ in PbRL, and what the optimizer does with them.
+
+\subsection{The new part: the closed loop steers into $D^\perp$}
+
+Let $\Psi(\pi)$ be the policy's expected feature vector per episode. Between two checkpoints the policy moves by $m = \Psi(\pi_t) - \Psi(\pi_{t-\Delta})$. To first order, the RM credits that move as
+\begin{equation}
+  \Delta \rhat \;\approx\; w^\top m \;=\; \underbrace{w^\top P_D\, m}_{\text{checked gain}} \;+\; \underbrace{w^\top P_\perp\, m}_{\text{unchecked gain}} ,
+\end{equation}
+where $P_D$ and $P_\perp$ are the orthogonal projections onto $D$ and $D^\perp$. SAC maximizes $\rhat$, so it follows \emph{both} terms. The checked term is anchored by teacher labels: if the policy's move makes things worse in a direction the teacher has seen, the RM says so. The unchecked term is fixed by whatever $w$ happens to hold in $D^\perp$, and no label pushes back on it. Three consequences follow.
+
+\begin{enumerate}
+  \item \textbf{Self-reinforcement.} The more the policy moves along $P_\perp m$, the more its recent episodes, and therefore its queries, share that component. Differences between segments \emph{within} the window then cancel it out, so $D$ keeps not covering it. The blind spot follows the policy.
+  \item \textbf{Blindness of pairwise accuracy.} Held-out and on-policy pairs are drawn from the same windows as training pairs, so they have the same $D$. Their accuracy is fully determined by $w$ restricted to $D$. Hence \textbf{two RMs that agree on $D$ but differ on $D^\perp$ have identical pairwise accuracy and can induce opposite policies.} This is the 12348 vs.\ 20011 finding, stated as a structural claim.
+  \item \textbf{Seed dependence.} Which way $w$ points in $D^\perp$ is set by initialization and early noisy labels ($\varepsilon = 0.2$). So whether the unchecked gain helps or hurts true return is effectively random per seed. That fits collapse being seed-dependent (1 of 3 at $\varepsilon = 0.2$). It also predicts that noisier teachers make failures more frequent, because noise makes the early, broad part of training less informative about the eventual drift direction.
+\end{enumerate}
+
+\subsection{A worked example in two dimensions}
+Suppose features are two-dimensional, $\phi = (\phi_1, \phi_2)$, where $\phi_1$ measures forward progress and $\phi_2$ measures some posture quirk. The true reward is $r = \phi_1$; posture does not matter. The RM starts with $w = (0.1, 0.1)$: a slight accidental liking for the quirk.
+\begin{itemize}
+  \item \textbf{Early training.} The policy's behaviors vary in both features, so query differences span both directions. The teacher corrects $w$ toward $(1, 0)$, but with noisy labels and limited feedback it gets only part of the way, say to $(0.8, 0.1)$.
+  \item \textbf{Drift.} The policy discovers it can increase $\phi_2$ cheaply. Soon every episode in the 100-episode window has high $\phi_2$, and the segments differ mostly in $\phi_1$. Query differences now point almost entirely along $\phi_1$, so the $\phi_2$ component of $w$ receives no further correction and stays at $0.1$.
+  \item \textbf{Collapse.} If raising $\phi_2$ costs a little forward progress, the true return falls while $\rhat$ still rises, as long as $0.1\,\Delta\phi_2 > 0.8\,|\Delta\phi_1|$. On every pair the teacher is shown, the RM still ranks by $\phi_1$ correctly, so pairwise accuracy stays high.
+  \item \textbf{A different seed.} With initialization $w = (0.1, -0.1)$, the same policy would avoid the quirk and the run would succeed, with the same pairwise accuracy.
+\end{itemize}
+This toy is exactly what Phase~2 turns into the paper's first figure.
+
+\subsection{What must be proven}
+\begin{description}[leftmargin=2.2em, style=nextline]
+  \item[(T1) Static lemma.] Extend the lemma from the last layer to the full network using gradient features (the neural-tangent view). Straightforward.
+  \item[(T2) Dynamic claim --- the new result, not yet proven.] Under policy improvement on $\rhat$ with window-based on-policy queries, the fraction of the policy's movement lying in $D^\perp$ does not shrink (or grows) unless queries include pairs spanning $m$. Target: a proof in a linear-feature model (linear reward in features, softmax policy, queries sampled within a sliding window). Fallback: the smallest worked counterexample in a linear MDP, built from the example above.
+  \item[(T3) Sufficiency of the fix.] If each update adds at least one labeled pair with a non-negligible component along $P_\perp m$, the unchecked gain is bounded. Also doable in the linear model.
+\end{description}
+
+\subsection{Caveats about the math}\label{sec:caveats}
+\begin{itemize}
+  \item \textbf{Features change as the RM trains.} The lower layers train too, so $D$ is not fixed. The lemma is exact per update for the last layer and approximate for the whole network. In practice, compute everything with the \emph{current} RM at each checkpoint.
+  \item \textbf{``Orthogonal to $D$'' is too sharp numerically.} With about 1000 pairs in 256 dimensions, $D$ is nearly full rank. We use a soft version: the empirical Fisher matrix
+  \begin{equation}
+    F = \sum_i \Delta g_i\, \Delta g_i^\top, \qquad \Delta g_i = g(\sigma_1^i) - g(\sigma_2^i),
+  \end{equation}
+  where directions with small eigenvalues are only \emph{weakly} checked. We replace $P_\perp$ with the ``uncheckedness'' operator
+  \begin{equation}
+    U = \tau\,(F + \tau I)^{-1}.
+  \end{equation}
+  Since $\tau(F+\tau I)^{-1} = (F/\tau + I)^{-1}$, this is the posterior covariance of $w$ under a unit Gaussian prior (a Laplace approximation to Bayesian Bradley--Terry), up to the per-pair curvature weights $p_i(1-p_i)$ that a full Laplace step would put inside $F$. This links directly to the lab's PreferenceEKF / subspace-inference work.
+  \item \textbf{The ensemble helps.} The three members share the same $D$ but were initialized differently, so they should \emph{disagree along $U m$} in particular. We found that \emph{average} ensemble disagreement does not separate fail from ok. The prediction here is narrower: disagreement \textbf{along the policy's movement direction} should separate them. That is testable and differs from what was already measured.
+  \item \textbf{Label noise interacts with the mechanism.} Mistake labels add random directions to $D$, which in principle could cover $D^\perp$ by accident. In practice the noisy pairs are still drawn from the same window, so they share the same blind spot; noise mostly makes the checked part less accurate.
+\end{itemize}
+
+%==========================================================
+\section{The label-free diagnostic}
+%==========================================================
+
+\subsection{Definition}
+At each RM update (or checkpoint) $t$, with lag $\Delta$ (e.g.\ 20k--40k steps):
+\begin{enumerate}
+  \item Roll out, or take from logs, about 10 episodes from the policies at $t$ and $t-\Delta$. Compute $m$ as the mean of $\sum_t g(s,a)$ at $t$ minus the same at $t-\Delta$, using the \textbf{current} RM for both.
+  \item From the stored preference buffer (train pairs only), compute $F$ and $U$.
+  \item Report
+  \begin{align}
+    \rho_t &= \frac{\lVert U m \rVert}{\lVert m \rVert}, \\
+    \kappa_t &= \frac{w^\top U m}{w^\top m},
+  \end{align}
+  plus the ensemble variant: the spread of $\{w_k^\top m\}_{k=1}^{3}$ across members.
+\end{enumerate}
+
+\subsection{Interpretation}
+\begin{itemize}
+  \item $\rho_t$, the \textbf{drift fraction}, is the share of the policy's movement that preferences have not checked. A high $\rho_t$ alone is not dangerous: the policy may be exploring directions the RM is indifferent to.
+  \item $\kappa_t$, the \textbf{unchecked-gain share}, measures how much of the proxy's \emph{increase} comes from unchecked directions. This is the dangerous quantity: it is large when the RM is rewarding the policy for moves nobody checked. A $\kappa_t$ near 0 means the RM's enthusiasm is backed by teacher labels. A $\kappa_t$ near 1 means it is mostly an accident of initialization.
+  \item The ensemble spread along $m$ is a cross-check that doesn't depend on the linearization: if the members disagree about how good the policy's recent move is, the move is not well supported by data.
+\end{itemize}
+
+\subsection{Predictions on development seeds}
+These are to be written into a committed file \emph{before} computing anything:
+\begin{itemize}
+  \item \textbf{12348 (fail):} $\kappa_t$ rises after about 100k, before the $\sim$229k collapse, ideally around the 123k point where log anti-alignment begins.
+  \item \textbf{20011, 20012 (ok):} $\kappa_t$ stays low, or the unchecked gain is positively correlated with true gain.
+  \item $\kappa$ at freeze separates 12348 from 20011, where held-out accuracy (0.597 vs.\ 0.598) and on-policy accuracy (0.656 vs.\ 0.646) do not.
+\end{itemize}
+
+\subsection{Cost}
+Everything is a few $256\times256$ matrix products per checkpoint over at most $\sim$1000 buffered pairs. It runs on a laptop in seconds and adds negligible overhead if computed online.
+
+%==========================================================
+\section{The method}
+%==========================================================
+
+Two components that can be used alone or together, plus progress audits as a special case.
+
+\subsection{Query steering: cover the drift direction}
+At each RM update, replace a fraction $q$ of the standard queries (e.g.\ 30\%) with \textbf{drift-spanning pairs}:
+\begin{itemize}
+  \item Candidate pairs $(\sigma_1,\sigma_2)$ where $\sigma_1$ comes from the current window and $\sigma_2$ from an \textbf{older window} (a stored episode archive from $t-\Delta$), plus current-window pairs if needed.
+  \item Score each candidate by how much it covers the unchecked movement,
+  \begin{equation}
+    s(\sigma_1,\sigma_2) = \frac{\lvert \langle \Delta g,\, U m \rangle \rvert}{\lVert \Delta g \rVert},
+  \end{equation}
+  and take the top-$k$, combined with the usual disagreement score so the pairs stay informative (a pair the teacher can't tell apart is wasted budget).
+  \item These are exactly ``is the current behavior better than the old behavior?'' comparisons. \textbf{Progress audits fall out as the special case} where pairs are chosen by time alone, not by the $Um$ direction. Comparing the two is one of the planned ablations.
+\end{itemize}
+\textbf{Why it should work.} Each drift-spanning pair adds a vector to $D$ with a substantial component along $Um$. After a few such pairs, the direction the policy is moving is checked, and if the RM was wrong about it, the teacher's labels correct it before SAC has climbed far.
+
+\textbf{Implementation.} Keep an archive of about 20 episodes per past RM update (a few MB for Walker), and add one sampling function next to \texttt{disagreement\_sampling} in \texttt{reward\_model.py}. The total query budget is unchanged; steering only changes which pairs are asked.
+
+\subsection{Checked-reward relabeling: don't pay for unchecked gains}
+When PEBBLE relabels the replay buffer, use a reward that discounts unchecked directions:
+\begin{equation}
+  \tilde r(s,a) = \rhat(s,a) - \lambda\, \big\lvert \bar w^\top U \phi(s,a) \big\rvert ,
+\end{equation}
+or, more simply, a member-wise lower bound along $U$. This is a pessimistic (lower-confidence-bound) reward, but the penalty is \emph{directional}: it targets only the directions where preferences give no information, not overall uncertainty.
+
+\noindent\textbf{Honest note.} Plain uncertainty-penalized rewards exist (ensemble LCB, UWO-style, P3O-style pessimism). What is new here is the \emph{null-space} structure and tying the penalty to the closed-loop mechanism. This component alone is the least novel part; query steering plus the diagnostic is the core.
+
+\subsection{Pseudo-code (one PEBBLE iteration)}
+\begin{lstlisting}
+every num_interact steps:
+    m      = feature_drift(policy_now, archive[t - Delta], RM)   # Sec. 6, step 1
+    F      = fisher(preference_buffer, RM)                        # Sec. 6, step 2
+    kappa  = unchecked_gain_share(RM.w, F, m)                     # Sec. 6, step 3 (log it)
+    queries = standard_queries(n * (1 - q)) + drift_queries(n * q, U @ m, archive)
+    labels  = teacher(queries)                                    # same total budget
+    RM.train(preference_buffer + labeled queries)
+    relabel_replay_buffer(r_tilde if use_checked_reward else r_hat)
+    archive.add(recent_episodes)
+\end{lstlisting}
+The steering share $q$ can be fixed (e.g.\ 0.3) or adaptive: $q$ grows with $\kappa$, so the method spends budget on steering only when drift is detected. The adaptive version is attractive because it costs nothing on seeds that were going to succeed anyway.
+
+%==========================================================
+\section{How it explains what we already have}
+%==========================================================
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+\textbf{Observation (existing Exp1 data)} & \textbf{Null-space account} \\
+\midrule
+Held-out accuracy ties at freeze (0.597 vs.\ 0.598), and so does on-policy accuracy (0.656 vs.\ 0.646), with finals 44 vs.\ 645 & Both kinds of pairs share $D$; the two RMs differ in $D^\perp$. \\
+Similar state visitation at freeze; cross-RM score correlation $\sim$0 & Same place, different score along unchecked directions. \\
+Log proxy$\leftrightarrow$true anti-alignment from $\sim$123k; collapse at $\sim$229k & Unchecked gain dominates $\Delta\rhat$ before true return falls. \\
+Post-freeze episode correlation $-0.47$ (fail) vs.\ $+0.96$, $+0.98$ (ok) & After the freeze, nothing can ever check the drift direction again, so the fail seed's drift continues unopposed. \\
+Fixed-reference accuracy decays only on the failing seed & Early reference pairs span directions the RM has since overwritten; drift into $D^\perp$ can rotate $w$ away from them. \\
+Average ensemble std doesn't separate seeds & It averages over all directions; the prediction concerns the $m$ direction only. \\
+Collapse is seed-dependent & $w$ in $D^\perp$ is set by initialization and noise, so the sign is random per seed. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Where the account could be \textbf{wrong}: if $\kappa_t$ on 12348 is not elevated before collapse, or 20011 shows equally high $\kappa_t$, the mechanism is not what drove this failure. Alternative explanations to rule out include (a) plain distribution shift, which our visitation data argues against but does not exclude; (b) SAC instability unrelated to the reward; and (c) noise-driven corruption of the RM's checked part (label noise that RIME-style denoising would fix). Section~\ref{sec:risks} lists the fallbacks.
+
+%==========================================================
+\section{What would actually happen, phase by phase}
+%==========================================================
+
+Times assume one person part-time plus CARC. Each phase ends at a decision point, so a failed idea costs weeks, not months.
+
+\subsection*{Phase 0 --- Instrumentation (2--4 days, no GPU)}
+\begin{itemize}
+  \item Add a \textbf{preference-buffer dump} to \texttt{reward\_model.py}: save \texttt{buffer\_seg1/seg2/label} (and \texttt{val\_*}) and the three RM state dicts at every update. The buffers were never saved in earlier runs, so this is the blocker for everything else.
+  \item Add a small \textbf{episode archive} (about 20 episodes per update) so $m$ can be computed later without re-rolling old policies.
+  \item Write \texttt{results/probe\_nullspace\_drift.py} to compute $g, F, U, m, \rho, \kappa$ and the directional ensemble spread.
+  \item \textbf{Unit test on a toy:} a linear-reward chain MDP, where the null space can be placed deliberately and the code must find it.
+\end{itemize}
+
+\subsection*{Phase 1 --- Kill test on development seeds (about 1 week, 3 GPU runs)}
+\begin{itemize}
+  \item Re-run \textbf{12348, 20011, 20012 at $\varepsilon = 0.2$} to about 250k with the dump hooks (past the $\sim$229k collapse), same config as the multiseed job. First confirm the rerun reproduces the original outcome on 12348; if it doesn't collapse, the determinism of the pipeline has to be fixed first.
+  \item \textbf{Pre-register} in a committed file, before looking: the $\kappa_t$ definition, $\Delta$, $\tau$, and the pass rule --- \emph{pass} if $\kappa_t$ on 12348 exceeds both survivors' maxima over [100k, 190k] \textbf{and} separates 12348 from 20011 at freeze; \emph{fail} otherwise.
+  \item \textbf{If it fails:} stop the flagship and fall back to progress audits or the segment-length idea (Section~\ref{sec:risks}). One week lost, not three months.
+\end{itemize}
+
+\subsection*{Phase 2 --- Theory and a clean toy figure (2--3 weeks, CPU only; overlaps Phase 3)}
+\begin{itemize}
+  \item Prove T1. Prove T2 and T3 in the linear-feature model, or build the smallest counterexample.
+  \item \textbf{Figure 1:} the two-dimensional example above, simulated. On-policy window queries leave the posture direction unchecked, the policy drifts along it, and $\kappa$ rises before true return drops. Adding drift-spanning queries fixes it. This figure is what will make reviewers understand the paper on page one.
+\end{itemize}
+
+\subsection*{Phase 3 --- Predictive test on held-out seeds (1--2 weeks)}
+\begin{itemize}
+  \item \texttt{HELD\_OUT\_FREEZE\_RM\_GRID\_PLAN.md} already reserves $\varepsilon = 0.2$ seeds \textbf{21021--21030} for testing a metric $M$ not developed on them. \textbf{$\kappa$ at freeze becomes $M$.}
+  \item Pre-registered claim:
+  \[
+    \mathrm{Spearman}(M,\ \text{final true return}) \;>\; \mathrm{Spearman}(\text{held-out acc.},\ \text{final true return}).
+  \]
+  \item If it passes, the paper gains an \textbf{evaluation result} as well as a method. If it fails but Phase 1 passed, drop the prediction claim and keep the mechanism plus the method.
+\end{itemize}
+
+\subsection*{Phase 4 --- Method pilot (2--3 weeks, about 20 GPU runs)}
+\begin{itemize}
+  \item $\varepsilon = 0.2$ Walker, or a \textbf{stress setting} where collapse is common (measure the base failure rate first). 5 seeds each for: PEBBLE; PEBBLE + \textbf{random extra queries} at the same budget; PEBBLE + \textbf{time-only progress audits}; PEBBLE + \textbf{query steering}.
+  \item \textbf{Pass:} steering beats random queries on worst-case return (lower quartile or CVaR-10\%). If it doesn't, stop.
+  \item Use a fresh seed block (e.g.\ 2103x), not the Fork A held-out seeds.
+\end{itemize}
+
+\subsection*{Phase 5 --- Full evaluation (6--10 weeks, the expensive part)}
+\begin{itemize}
+  \item \textbf{Arms:} PEBBLE, QPA, RIME, random queries, audits only, steering, steering + checked reward, RIME + steering. About 15 seeds each.
+  \item \textbf{Metrics:} failure rate and lower-tail return (CVaR-10\%, lower quartile) as primary; mean return, feedback efficiency and $\kappa$ trajectories as secondary.
+  \item \textbf{Generality:} a second task (quadruped or Meta-World); B-Pref's other teacher types (Stoc, Skip, Equal, Myopic); a second algorithm, \textbf{PrefPPO} (\texttt{BPref/train\_PrefPPO.py} is already in the repo).
+  \item \textbf{Detection-only baselines:} EvalStop-style ``$k$ consecutive drops'' and Karwowski-style early stopping.
+  \item \textbf{Compute:} roughly 200--300 runs; our jobs request up to 48 GPU-hours each. Cut cost by stopping at 300k steps and running the full ablation set on the main task only.
+\end{itemize}
+
+\subsection*{Phase 6 --- Writing (3--4 weeks)}
+Paper structure: (1) the failure, now across many seeds; (2) the mechanism --- lemma, closed-loop drift theorem, toy figure; (3) the diagnostic, predictive on held-out seeds; (4) the method; (5) experiments; (6) limitations. Target venues: NeurIPS / ICLR (learning track) or CoRL (if robot-heavy).
+
+\paragraph{Total.} About 4--5 months if Phases 1 and 4 pass. Phase 1 decides everything within the first $\sim$2 weeks.
+
+%==========================================================
+\section{Relation to prior work}\label{sec:related}
+%==========================================================
+
+Read in full before submitting; so far only abstracts have been read.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}LL@{}}
+\toprule
+\textbf{Work} & \textbf{What it covers} & \textbf{What we add} \\
+\midrule
+Skalse et al.\ 2023, \emph{Invariance in policy optimisation and partial identifiability in reward learning} & Static partial identifiability & \textbf{Closed-loop} dynamics: the optimizer steers into unchecked directions; label-free measurement; query steering \\
+Fluri et al.\ 2024, \emph{The perils of optimizing learned reward functions} & Low error $\neq$ low regret, attributed mainly to distribution shift & A mechanism that works \textbf{without} large visitation shift (our freeze probe), plus a fix \\
+Karwowski et al.\ 2023, \emph{Goodhart's law in RL} & Optimal early stopping, given knowledge of the proxy--true gap & A way to \emph{measure} the relevant gap from preferences alone, and a fix better than stopping \\
+Hu et al.\ 2024, \emph{Query-policy misalignment} (QPA) & Near on-policy queries to learn the RM where the policy is & On-policy queries are exactly what creates the blind spot; we add \emph{cross-time} pairs aimed at the drift direction \\
+Kadokawa et al.\ 2025/26, \emph{DAPPER} & Policy-to-policy queries for query efficiency & Same query type, used to cover the null space with a principled selection score \\
+Wolf, Kirk \& Musolesi 2025, \emph{RM overoptimisation in iterated RLHF} & Performative / iterated view in LLM RLHF & \textbf{Must read in full:} the closest risk if it analyzes query coverage \\
+Hatgis-Kessell et al.\ 2025 (PBRR); Zhang et al.\ 2026 (EvalStop) & Reward repair of hand-designed proxies; stopping on eval declines & Different settings; baselines or citations \\
+Cheng et al.\ 2024 (RIME) & Robust PbRL under noisy preferences & Complementary: RIME cleans the checked part; we cover the unchecked part (RIME + steering is an arm) \\
+Uncertainty-penalized rewards (ensemble LCB, P3O, adversarial RM training) & Pessimism against the RM & Related to our checked reward; \textbf{not} the main claim \\
+Zhou \& B{\i}y{\i}k 2026 (PreferenceEKF); Hwang et al.\ 2026 (ReCouPLe) & Bayesian active preference learning; causal confusion & $U$ is a posterior covariance; PreferenceEKF could supply it directly \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Novelty rating: high-moderate --- the best candidate so far.} The core claim (the closed-loop optimizer exploits the unchecked subspace of on-policy preference data, measured by $\kappa$ and fixed by drift-spanning queries) did not turn up in about 12 targeted searches. The two papers most likely to overlap, and still needing a full read, are Skalse et al.\ 2023 and Wolf et al.\ 2025. A reviewer's strongest objection will likely be ``this is partial identifiability plus active learning''; the answer has to be the dynamic claim (T2), the directional diagnostic's predictive power, and the win over random extra queries.
+
+%==========================================================
+\section{Risks and fallbacks}\label{sec:risks}
+%==========================================================
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+\textbf{Risk} & \textbf{Early sign} & \textbf{Fallback} \\
+\midrule
+$\kappa$ doesn't rise before collapse on 12348 (mechanism wrong) & Phase 1 fails & Progress audits (time-only), or the segment-length / correlated-error idea \\
+The rerun of 12348 doesn't reproduce the collapse & Phase 1 sanity check & Fix determinism, or find collapses in a stress setting instead \\
+Features change so much that the last-layer analysis says little & $\rho$, $\kappa$ noisy between updates & Full-network gradient features, or average over a few updates \\
+Failure too rare to show a method effect & Base failure rate at $\varepsilon = 0.2$ around 1/10 & Stress setting (higher $\varepsilon$, lower \texttt{max\_feedback}) plus a CVaR metric \\
+Steering doesn't beat random extra queries & Phase 4 fails & Keep mechanism + diagnostic as an evaluation paper \\
+Teacher noise swamps drift-spanning labels & Steering helps at $\varepsilon = 0.1$ but not 0.2 & Report the noise curve; combine with RIME's denoising (RIME + steering) \\
+A paper we didn't find already does this & Full reads of Skalse 2023, Wolf 2025 & Reposition around what remains distinct (diagnostic, PbRL robotics, query steering) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%==========================================================
+\section{Summary for the PI}
+%==========================================================
+
+Our failing seed looks like a closed-loop blind spot. On-policy preference pairs only check reward \emph{differences} among behaviors the policy already produces, so any part of the reward along the policy's direction of travel goes unchecked, and SAC climbs exactly that. It explains the held-out and on-policy accuracy ties, the similar visitation, and the anti-alignment starting about 100k steps before collapse. We propose:
+\begin{enumerate}
+  \item a mechanism, with a proof in a linear model and a toy figure;
+  \item a label-free measurement: the share of the RM's reward gain coming from unchecked directions;
+  \item a method that spends part of the query budget on pairs spanning the drift direction (current vs.\ earlier behavior), optionally with a relabeling penalty on unchecked gains.
+\end{enumerate}
+The first check is cheap: re-run our three $\varepsilon = 0.2$ seeds with preference-buffer dumps and test whether the measurement rises on 12348 before collapse and stays low on the survivors. If it doesn't, we drop the idea within two weeks.
+
+%==========================================================
+\appendix
+\section{Glossary}
+%==========================================================
+
+\begin{description}[leftmargin=1.5em]
+  \item[RM] Reward model: the network $\rhat(s,a)$ trained from preferences.
+  \item[Pairwise / held-out accuracy] Fraction of withheld comparisons on which the RM agrees with the teacher.
+  \item[On-policy accuracy] The same, on fresh pairs from the current policy.
+  \item[Fixed-reference accuracy] The same, on a fixed set of 256 pairs collected early in training.
+  \item[Freeze] The point after which the RM receives no more labels (\texttt{max\_feedback} reached).
+  \item[Checked subspace $D$] Directions in feature space that the labeled pair differences span.
+  \item[Unchecked subspace $D^\perp$] Directions the teacher never constrains.
+  \item[Drift $m$] Change in the policy's average features between two checkpoints.
+  \item[$\rho$] Share of the drift lying in (softly) unchecked directions.
+  \item[$\kappa$] Share of the RM's reward increase for the drift that comes from unchecked directions.
+  \item[Query steering] Choosing some queries to span the unchecked part of the drift.
+  \item[CVaR-10\%] Mean return over the worst 10\% of seeds.
+\end{description}
+
+\end{document}
