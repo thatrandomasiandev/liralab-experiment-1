@@ -3,20 +3,24 @@
 # Status: used-completed | queued | reserved | retired | unknown
 
 version: 1
-updated: "2026-09-28"
+updated: "2026-09-29"
 blocks:
   - block: "12345"
     purpose: "Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline"
     status: used-completed
-    job_ids: []
+    job_ids: ["12454998"]
+  - block: "20001-20002"
+    purpose: "Null-space oracle control seeds (with 12345)"
+    status: used-completed
+    job_ids: ["12454998"]
   - block: "12348"
     purpose: "Exp1 multiseed ε=0.2 fail; Phase 1 development fail"
-    status: used-completed
-    job_ids: []
+    status: queued
+    job_ids: ["12454997"]
   - block: "20011-20012"
     purpose: "Exp1 multiseed ε=0.2 ok; Phase 1 development ok"
-    status: used-completed
-    job_ids: []
+    status: queued
+    job_ids: ["12454997"]
   - block: "21021-21023"
     purpose: "Former held-out H1 — RETIRED (job 12258788)"
     status: retired
@@ -31,24 +35,24 @@ blocks:
     job_ids: []
   - block: "21051-21060"
     purpose: "Stoc teacher Arm M (Mistake)"
-    status: reserved
-    job_ids: []
+    status: used-completed
+    job_ids: ["12455001"]
   - block: "21061-21070"
     purpose: "Stoc PRIMARY A80 bt_matched"
-    status: reserved
-    job_ids: []
+    status: used-completed
+    job_ids: ["12455001"]
   - block: "21071-21080"
     purpose: "Stoc SECONDARY fixed β=0.25"
-    status: reserved
-    job_ids: []
+    status: used-completed
+    job_ids: ["12455001"]
   - block: "21081-21088"
     purpose: "Held-out H1+H2 fresh seeds"
-    status: reserved
-    job_ids: []
+    status: used-completed
+    job_ids: ["12455000"]
   - block: "30001-30003"
     purpose: "Planted-drift mechanism"
-    status: reserved
-    job_ids: []
+    status: used-completed
+    job_ids: ["12454999"]
   - block: "88881"
     purpose: "Null-space smoke (delta2k secondary path)"
     status: used-completed
@@ -58,7 +62,68 @@ blocks:
     status: used-completed
     job_ids: []
 
-# Submission placeholders (Josh fills job IDs / actual GPU / walltime)
+# GPU type and walltime of a run are whatever the submission actually used (CLI overrides allowed).
 submissions:
-  note: "GPU type and walltime of a run are whatever the submission actually used (CLI overrides allowed)."
+  note: >
+    Originally queued null-space jobs were cancelled and resubmitted on P100 with a
+    10h limit via CLI overrides. Phase 1 tasks 0–1 timed out on e21-16 (empty logs);
+    Josh resubmitted those tasks with --exclude=e21-16, 5h limit, P100.
+  wave_p100_10h_2026_09:
+    gpu: P100
+    time_limit: "10:00:00"
+    note: "CLI overrides on submit; job files may still list V100/24h until regenerated."
+    jobs:
+      - name: nullspace_phase1
+        job_id: "12454997"
+        array: "0-2"
+        seeds: [12348, 20011, 20012]
+        tasks:
+          - task: 0
+            seed: 12348
+            state: TIMEOUT
+            node: e21-16
+            note: "Empty stdout/stderr; hung before training printed anything; burned full 10h."
+          - task: 1
+            seed: 20011
+            state: TIMEOUT
+            node: e21-16
+            note: "Empty stdout/stderr; hung before training printed anything; burned full 10h."
+          - task: 2
+            seed: 20012
+            state: COMPLETED
+            node: other  # not e21-16
+            walltime: "1h37m"
+        final_state: "PARTIAL — task 2 COMPLETED; tasks 0–1 TIMEOUT"
+      - name: nullspace_oracle
+        job_id: "12454998"
+        array: "0-2"
+        seeds: [12345, 20001, 20002]
+        final_state: COMPLETED
+      - name: nullspace_planted
+        job_id: "12454999"
+        array: "0-5"
+        seeds: [30001, 30002, 30003]
+        final_state: COMPLETED
+      - name: nullspace_heldout_h1
+        job_id: "12455000"
+        array: "0-2"
+        seeds: [21081, 21082, 21083]
+        final_state: COMPLETED
+      - name: nullspace_stoc_teacher
+        job_id: "12455001"
+        array: "0-29"
+        n_tasks: 30
+        seeds: "21051-21080"
+        final_state: COMPLETED
+  phase1_retry_exclude_e21_16:
+    name: nullspace_phase1_tasks_0_1
+    job_id: "PENDING"
+    parent_job_id: "12454997"
+    tasks: [0, 1]
+    seeds: [12348, 20011]
+    gpu: P100
+    time_limit: "05:00:00"
+    exclude: e21-16
+    state: PENDING  # Josh pastes real job ID when known
+    note: "Resubmit of hung Phase 1 array tasks; fill job_id when available."
   pending: []

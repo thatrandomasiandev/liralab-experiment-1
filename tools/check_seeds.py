@@ -63,20 +63,57 @@ def main() -> int:
     args = ap.parse_args()
     reg = load_registry()
     if args.write_md:
+        data = yaml.safe_load(REG.read_text())
         lines = [
             "# Seed registry — LIRALab Experiment 1",
             "",
             "**Generated from** `results/seed_registry.yaml`. Do not edit by hand.",
+            f"**Updated:** {data.get('updated', '—')}",
             "",
             "| Block | Purpose | Status | Job IDs |",
             "|-------|---------|--------|---------|",
         ]
-        data = yaml.safe_load(REG.read_text())
         for b in data["blocks"]:
             lines.append(
                 f"| {b['block']} | {b['purpose']} | {b['status']} | "
-                f"{', '.join(b.get('job_ids') or []) or '—'} |"
+                f"{', '.join(str(x) for x in (b.get('job_ids') or [])) or '—'} |"
             )
+        subs = data.get("submissions") or {}
+        if subs:
+            lines.extend(["", "## Submissions", ""])
+            note = subs.get("note")
+            if note:
+                lines.append(str(note).strip())
+                lines.append("")
+            wave = subs.get("wave_p100_10h_2026_09")
+            if isinstance(wave, dict):
+                lines.append(
+                    f"### Wave P100 / {wave.get('time_limit', '10:00:00')} "
+                    f"({wave.get('gpu', 'P100')})"
+                )
+                lines.append("")
+                lines.append("| Arm | Job ID | Final state |")
+                lines.append("|-----|--------|-------------|")
+                for j in wave.get("jobs") or []:
+                    lines.append(
+                        f"| {j.get('name')} | {j.get('job_id')} | "
+                        f"{j.get('final_state', '—')} |"
+                    )
+                lines.append("")
+            retry = subs.get("phase1_retry_exclude_e21_16")
+            if isinstance(retry, dict):
+                lines.append("### Phase 1 retry (exclude e21-16)")
+                lines.append("")
+                lines.append(
+                    f"- Job ID: `{retry.get('job_id')}` "
+                    f"(parent `{retry.get('parent_job_id')}`)"
+                )
+                lines.append(
+                    f"- GPU / time: {retry.get('gpu')} / {retry.get('time_limit')}; "
+                    f"exclude `{retry.get('exclude')}`; state `{retry.get('state')}`"
+                )
+                lines.append("")
+            lines.append("Ops narrative: `results/runs/RUNLOG.md`.")
         (ROOT / "results" / "SEED_REGISTRY.md").write_text("\n".join(lines) + "\n")
         print("Wrote results/SEED_REGISTRY.md")
         return 0
