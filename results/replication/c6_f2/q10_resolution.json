@@ -1,0 +1,60 @@
+{
+  "wall_seconds": 16.100651741027832,
+  "n_jobs": 240,
+  "per_seed_records": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/replication/c6_f2/runs/c6_q10_per_seed.npz",
+  "library": {
+    "kappa": {
+      "auroc": 0.276953125,
+      "ci_lo": 0.209763671875,
+      "ci_hi": 0.3432910156249999,
+      "n_pos": 160,
+      "n_neg": 80,
+      "pass_ge_0.8": false
+    },
+    "kappa_abs": {
+      "auroc": 0.9534375,
+      "ci_lo": 0.924373046875,
+      "ci_hi": 0.978595703125,
+      "n_pos": 160,
+      "n_neg": 80,
+      "pass_ge_0.8": true
+    },
+    "kappa_gated": {
+      "auroc": 0.525,
+      "ci_lo": 0.50625,
+      "ci_hi": 0.546875,
+      "n_pos": 160,
+      "n_neg": 80,
+      "pass_ge_0.8": false
+    }
+  },
+  "fresh_from_records": {
+    "kappa": {
+      "auroc": 0.276953125,
+      "ci_lo": 0.209763671875,
+      "ci_hi": 0.3432910156249999
+    },
+    "kappa_abs": {
+      "auroc": 0.9534375,
+      "ci_lo": 0.924373046875,
+      "ci_hi": 0.978595703125
+    },
+    "kappa_gated": {
+      "auroc": 0.525,
+      "ci_lo": 0.50625,
+      "ci_hi": 0.546875
+    }
+  },
+  "c6_claimed": {
+    "kappa": 0.10375,
+    "kappa_abs": 0.99875,
+    "kappa_gated": 0.945
+  },
+  "gate_rule_checked_rounds": 2880,
+  "gate_rule_mismatches": 0,
+  "prior_replicator_gated_auroc": 0.528,
+  "resolution": "c6_claim_not_reproduced",
+  "notes": [
+    "Library \u03ba_gated AUROC=0.525 matches prior replicator (~0.528); C6 claimed 0.945 does not reproduce under grad_tol=1e-8 + written gating. C6 Q10 PASS remains not established."
+  ]
+}
