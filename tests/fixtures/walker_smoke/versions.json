@@ -1,0 +1,57 @@
+{
+  "name": "walker_smoke_seed99999_delta2k",
+  "produced_utc": "2026-09-28T19:42:00Z",
+  "source_run": "BPref/exp/walker_walk/.../PEBBLE_nullspace_smoke_..._seed99999",
+  "seed": 99999,
+  "probe_tag": "smoke_delta2k",
+  "delta": 2000,
+  "tau_scale": 0.05,
+  "steps_used": {
+    "rm_step": 4000,
+    "pref_step": 4000,
+    "archive_t": 6000,
+    "archive_prev": 4000
+  },
+  "smoke_config": {
+    "env": "walker_walk",
+    "num_train_steps": 6000,
+    "num_unsup_steps": 1000,
+    "num_interact": 2000,
+    "max_feedback": 40,
+    "segment": 50,
+    "ensemble": 3,
+    "seed": 99999
+  },
+  "files": {
+    "archive_4000.npz": {
+      "sha256": "18f4cd96b89bb8351e7a1d96d03dad7680ecdacb22bcafce1c0d75ddfbecc39a",
+      "bytes": 464041
+    },
+    "archive_6000.npz": {
+      "sha256": "29492c07759c4737f7de444e493fa64cd576c784d5208942f10cd4aaf44fba2e",
+      "bytes": 695397
+    },
+    "nullspace_drift_smoke_delta2k.csv": {
+      "sha256": "cf3115da0b4397237e95e23432c8c01ca8fa6ec4d44b1e03a1ae53a743896d06",
+      "bytes": 963
+    },
+    "prefbuf_4000.npz": {
+      "sha256": "c6313271091952709070da59fb23d779069f0e4c59aeff62038807a631d2c0bb",
+      "bytes": 200437
+    },
+    "reward_model_4000_0.pt": {
+      "sha256": "43615b53ec267b83d5256c658fe990288862302c16c3e5440eea89e71d9d8d2c",
+      "bytes": 562869
+    },
+    "reward_model_4000_1.pt": {
+      "sha256": "543d67068ba54b740635130d7a4732a915152a98c00427baa812df232a9e3474",
+      "bytes": 562869
+    },
+    "reward_model_4000_2.pt": {
+      "sha256": "f553ea168bf4978ddd3babc29b751de2507229e4bc041595e130e6ddb4ff7e17",
+      "bytes": 562869
+    }
+  },
+  "golden_csv_sha256": "cf3115da0b4397237e95e23432c8c01ca8fa6ec4d44b1e03a1ae53a743896d06",
+  "note": "Minimal subset sufficient to recompute the single primary probe row (rm@4000, pref@4000, archives 4000\u21926000). Actor/critic omitted. Not paper-scale."
+}

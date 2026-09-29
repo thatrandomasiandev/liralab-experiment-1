@@ -38,6 +38,15 @@ coverage/
 *.pkl
 MUJOCO_LOG.TXT
 
+# Allow committed Walker smoke fixture (probe golden + κ recompute inputs)
+!tests/fixtures/
+!tests/fixtures/**
+!tests/fixtures/**/*.pt
+!tests/fixtures/**/*.npz
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.json
+!tests/fixtures/**/*.md
+
 # Local secrets / machine-specific
 *.pem
 id_ed25519*
