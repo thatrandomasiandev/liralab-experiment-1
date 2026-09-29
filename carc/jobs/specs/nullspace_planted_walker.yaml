@@ -1,0 +1,62 @@
+outfile: nullspace_planted_walker.job
+job_name: pebble_nullspace_planted
+log_stem: nullspace-planted
+gpu: P100
+time_limit: "10:00:00"
+array: "0-5"
+header_comment: |
+  # Planted-drift mechanism test (O18/O24) — NOT the Phase 1 main claim.
+  # Array: 3 seeds × {bias=0, bias>0}, ε=0.2, nuisance_obs=true, 260k.
+  # DO NOT submit until Josh reviews.
+  # Submit: sbatch carc/jobs/nullspace_planted_walker.job
+body: |
+  EPS=0.2
+  SEED_LIST=(30001 30002 30003)
+  # task_id = seed_idx * 2 + bias_idx
+  SEED_IDX=$((SLURM_ARRAY_TASK_ID / 2))
+  BIAS_IDX=$((SLURM_ARRAY_TASK_ID % 2))
+  SEED="${SEED_LIST[$SEED_IDX]}"
+  if [[ "${BIAS_IDX}" -eq 0 ]]; then
+    BIAS=0.0
+    BIAS_TAG=bias0
+  else
+    BIAS=1.0
+    BIAS_TAG=bias1
+  fi
+
+  cd "${ROOT}/BPref"
+
+  echo "Null-space planted task ${SLURM_ARRAY_TASK_ID}: eps=${EPS} seed=${SEED} rm_init_bias=${BIAS}"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=260000 \
+    num_interact=20000 \
+    max_feedback=1000 \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=0 \
+    teacher_beta=-1 \
+    teacher_gamma=1 \
+    teacher_eps_mistake="${EPS}" \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    nuisance_obs=true \
+    rm_init_bias="${BIAS}" \
+    eval_frequency=20000 \
+    experiment="PEBBLE_nullspace_planted_m0.2_${BIAS_TAG}"

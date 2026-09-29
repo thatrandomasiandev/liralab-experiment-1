@@ -1,0 +1,60 @@
+outfile: nullspace_baserate_walker.job
+job_name: pebble_nullspace_br
+log_stem: nullspace-br
+gpu: P100
+time_limit: "10:00:00"
+array: "0-19"
+header_comment: |
+  # O10 base-rate: PEBBLE failure rate under S1 and S2 (report only).
+  # Prereg: results/BASE_RATE_PREREG.md (must be committed before this job is created).
+  # Array 0-9  → S1 ε=0.2 max_feedback=1000 seeds 21031–21040
+  # Array 10-19 → S2 ε=0.3 max_feedback=500  seeds 21041–21050
+  # Submit: sbatch carc/jobs/nullspace_baserate_walker.job
+  # (Do not submit until prereg is committed; do not use κ for Phase 1 / held-out claims.)
+body: |
+  if [[ "${SLURM_ARRAY_TASK_ID}" -lt 10 ]]; then
+    EPS=0.2
+    MAX_FEEDBACK=1000
+    SEED=$((21031 + SLURM_ARRAY_TASK_ID))
+    SETTING=S1
+  else
+    EPS=0.3
+    MAX_FEEDBACK=500
+    SEED=$((21041 + SLURM_ARRAY_TASK_ID - 10))
+    SETTING=S2
+  fi
+
+  cd "${ROOT}/BPref"
+
+  echo "Null-space base-rate task ${SLURM_ARRAY_TASK_ID}: setting=${SETTING} eps=${EPS} max_feedback=${MAX_FEEDBACK} seed=${SEED}"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=500000 \
+    num_interact=20000 \
+    max_feedback="${MAX_FEEDBACK}" \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=0 \
+    teacher_beta=-1 \
+    teacher_gamma=1 \
+    teacher_eps_mistake="${EPS}" \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    eval_frequency=20000 \
+    experiment="PEBBLE_nullspace_baserate_m${EPS}_fb${MAX_FEEDBACK}"

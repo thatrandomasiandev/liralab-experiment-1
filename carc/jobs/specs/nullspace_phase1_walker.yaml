@@ -1,0 +1,49 @@
+outfile: nullspace_phase1_walker.job
+job_name: pebble_nullspace_p1
+log_stem: nullspace-p1
+gpu: P100
+time_limit: "10:00:00"
+array: "0-2"
+header_comment: |
+  # Phase 1 null-space drift: re-run development seeds with prefbuf + archive dumps.
+  # Submit: sbatch carc/jobs/nullspace_phase1_walker.job
+  # (Do not submit until Phase 0 smoke + prereg are committed.)
+body: |
+  EPS=0.2
+  SEED_LIST=(12348 20011 20012)
+  SEED="${SEED_LIST[$SLURM_ARRAY_TASK_ID]}"
+
+  cd "${ROOT}/BPref"
+
+  echo "Null-space Phase 1 task ${SLURM_ARRAY_TASK_ID}: eps=${EPS} seed=${SEED}"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=260000 \
+    num_interact=20000 \
+    max_feedback=1000 \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=0 \
+    teacher_beta=-1 \
+    teacher_gamma=1 \
+    teacher_eps_mistake="${EPS}" \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    eval_frequency=20000 \
+    experiment="PEBBLE_nullspace_phase1_m0.2"

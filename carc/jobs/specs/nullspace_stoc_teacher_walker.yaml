@@ -1,0 +1,82 @@
+outfile: nullspace_stoc_teacher_walker.job
+job_name: pebble_nullspace_stoc
+log_stem: nullspace-stoc
+gpu: P100
+time_limit: "10:00:00"
+array: "0-29"
+header_comment: |
+  # Stoc / bt_matched vs Mistake at matched label accuracy (H1 Walker transfer).
+  # Parent prereg: results/STOC_TEACHER_PREREG.md (835d62f)
+  # Amendment: results/STOC_TEACHER_AMENDMENT_2026-09-28.md (must be committed before submit).
+  # Array 0-9   → M  Mistake ε=0.2                         seeds 21051–21060
+  # Array 10-19 → A80 bt_matched target_acc=0.80            seeds 21061–21070
+  # Array 20-29 → S_match fixed Stoc β=0.25 (secondary)     seeds 21071–21080
+  # Submit: sbatch carc/jobs/nullspace_stoc_teacher_walker.job
+  # (Do not submit until amendment is committed; do not peek Phase 1 / base-rate / held-out.)
+body: |
+  TEACHER_MODE=default
+  TARGET_ACC=0.8
+  BETA=-1
+  EPS=0.0
+
+  if [[ "${SLURM_ARRAY_TASK_ID}" -lt 10 ]]; then
+    TEACHER=mistake
+    TEACHER_MODE=default
+    BETA=-1
+    EPS=0.2
+    SEED=$((21051 + SLURM_ARRAY_TASK_ID))
+    EXP_TAG="PEBBLE_nullspace_stoc_mistake_m0.2_fb1000"
+  elif [[ "${SLURM_ARRAY_TASK_ID}" -lt 20 ]]; then
+    TEACHER=a80_bt_matched
+    TEACHER_MODE=bt_matched
+    BETA=-1
+    EPS=0.0
+    TARGET_ACC=0.8
+    SEED=$((21061 + SLURM_ARRAY_TASK_ID - 10))
+    EXP_TAG="PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000"
+  else
+    TEACHER=stoc_match
+    TEACHER_MODE=default
+    BETA=0.25
+    EPS=0.0
+    SEED=$((21071 + SLURM_ARRAY_TASK_ID - 20))
+    EXP_TAG="PEBBLE_nullspace_stoc_beta0.25_fb1000"
+  fi
+
+  cd "${ROOT}/BPref"
+
+  echo "Null-space Stoc-teacher task ${SLURM_ARRAY_TASK_ID}: teacher=${TEACHER} mode=${TEACHER_MODE} beta=${BETA} eps=${EPS} target_acc=${TARGET_ACC} seed=${SEED}"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=500000 \
+    num_interact=20000 \
+    max_feedback=1000 \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=0 \
+    teacher_beta="${BETA}" \
+    teacher_gamma=1 \
+    teacher_eps_mistake="${EPS}" \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    teacher_mode="${TEACHER_MODE}" \
+    target_acc="${TARGET_ACC}" \
+    log_teacher_acc=true \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    eval_frequency=20000 \
+    experiment="${EXP_TAG}"
