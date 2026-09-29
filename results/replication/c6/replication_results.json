@@ -1,0 +1,115 @@
+{
+  "reference_c6_r7": {
+    "kappa": {
+      "auroc": 0.157265625,
+      "ci_lo": 0.10442382812499999,
+      "ci_hi": 0.21644140624999997,
+      "pass_c5_bar": false
+    },
+    "kappa_abs": {
+      "auroc": 0.989609375,
+      "ci_lo": 0.97663671875,
+      "ci_hi": 0.9977363281249999,
+      "pass_c5_bar": true
+    },
+    "kappa_gated": {
+      "auroc": 0.528125,
+      "ci_lo": 0.5125,
+      "ci_hi": 0.546875,
+      "pass_c5_bar": false
+    }
+  },
+  "variants": {
+    "c6_cell_posneg_strict_before_true_regret": {
+      "kappa": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_abs": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_gated": {
+        "auroc": 0.5,
+        "ci_lo": 0.5,
+        "ci_hi": 0.5
+      }
+    },
+    "true_regret_per_seed_max_before": {
+      "kappa": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_abs": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_gated": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      }
+    },
+    "true_regret_per_seed_strict_before": {
+      "kappa": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_abs": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_gated": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      }
+    },
+    "estimate_drift_per_seed_max_before": {
+      "kappa": {
+        "auroc": 0.36182089786932936,
+        "ci_lo": 0.28248486516235555,
+        "ci_hi": 0.4453219592735278
+      },
+      "kappa_abs": {
+        "auroc": 0.8646119977985691,
+        "ci_lo": 0.8185726079094269,
+        "ci_hi": 0.9052736064155987
+      },
+      "kappa_gated": {
+        "auroc": 0.5506329113924051,
+        "ci_lo": 0.5126582278481012,
+        "ci_hi": 0.5886075949367089
+      }
+    },
+    "estimate_drift_per_seed_strict_before": {
+      "kappa": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_abs": {
+        "auroc": NaN,
+        "ci_lo": NaN,
+        "ci_hi": NaN
+      },
+      "kappa_gated": {
+        "auroc": 0.5,
+        "ci_lo": 0.5,
+        "ci_hi": 0.5
+      }
+    }
+  },
+  "walker_smoke": {},
+  "diagnostics": {
+    "n_rows": 240,
+    "n_true_regret_positive": 240,
+    "n_estimate_drift_positive": 79
+  }
+}
