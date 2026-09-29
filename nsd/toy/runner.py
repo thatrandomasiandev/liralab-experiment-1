@@ -123,6 +123,17 @@ def run_seed_job(job: dict) -> dict:
             entropy_frac=float(job.get("entropy_frac", 0.5)),
             init_mode=str(job.get("init_mode", "quirk")),
         )
+    if study == "mlp":
+        from nsd.toy.mlp_route import run_mlp_mistake
+
+        return run_mlp_mistake(
+            int(job["seed"]),
+            entropy_frac=float(job.get("entropy_frac", 0.3)),
+            eps=float(job.get("eps", 0.2)),
+            n_rounds=int(job.get("n_rounds", 15)),
+            n_pairs=int(job.get("n_pairs", 24)),
+            use_mlp=bool(job.get("use_mlp", True)),
+        )
     if study == "c7":
         from nsd.toy.closed_loop import run_hd_c7
 
