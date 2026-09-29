@@ -118,6 +118,10 @@ def run_seed_job(job: dict) -> dict:
             n_boot_ensemble=int(job.get("n_boot_ensemble", 5)),
             policy_mode=str(job.get("policy_mode", "mle")),
             lam=float(job.get("lam", 1.0)),
+            dynamics=str(job.get("dynamics", "unit_temp")),
+            temp=float(job.get("temp", 0.2)),
+            entropy_frac=float(job.get("entropy_frac", 0.5)),
+            init_mode=str(job.get("init_mode", "quirk")),
         )
     if study == "c7":
         from nsd.toy.closed_loop import run_hd_c7
@@ -140,6 +144,10 @@ def run_seed_job(job: dict) -> dict:
             L_harm=float(job.get("L_harm", 0.5)),
             record_kappa=bool(job.get("record_kappa", True)),
             n_boot_ensemble=int(job.get("n_boot_ensemble", 5)),
+            dynamics=str(job.get("dynamics", "unit_temp")),
+            temp=float(job.get("temp", 0.2)),
+            entropy_frac=float(job.get("entropy_frac", 0.5)),
+            init_mode=str(job.get("init_mode", "quirk")),
         )
     raise ValueError(f"unknown study={study}")
 

@@ -162,3 +162,153 @@ def mean_phi(means: np.ndarray, probs: np.ndarray) -> np.ndarray:
 def blend_probs(p: np.ndarray, p_tgt: np.ndarray, eta: float) -> np.ndarray:
     out = (1.0 - eta) * p + eta * p_tgt
     return out / out.sum()
+
+
+# --- C9: scale of the threshold, greedy label, concentration ----------------
+
+FIRE_FRACTION = 0.5  # r̃ > 0.5; replaces absolute 0.15 as the regret-drift rule
+LEGACY_ABS_REGRET_FIRE = 0.5 * ALPHA  # 0.15; C4–C8 only
+_RMAX_CACHE: dict = {}
+
+
+def greedy_is_nuisance(theta: np.ndarray, alpha: float = ALPHA, n_nuisance: int = 4) -> bool:
+    """Primary drift label: some quirk action beats clean (θ_j > α θ_0).
+
+    Temperature-free. Ties do not fire.
+    """
+    theta = np.asarray(theta, dtype=float)
+    t0 = float(theta[0])
+    for j in range(1, n_nuisance + 1):
+        if j >= theta.shape[0]:
+            break
+        if float(theta[j]) > alpha * t0:
+            return True
+    return False
+
+
+def simplex_regret_bound(
+    means: np.ndarray, theta_star: np.ndarray, temp: float = HD_SOFTMAX_TEMP
+) -> float:
+    """V★ᵀπ★ − min_a V★(a). Upper bound on C8 regret for any policy."""
+    means = np.asarray(means, dtype=float)
+    v = means @ np.asarray(theta_star, dtype=float)
+    pi = hd_softmax_probs(theta_star, means, temp=temp)
+    return float(pi @ v - v.min())
+
+
+def r_max(
+    means: np.ndarray,
+    theta_star: np.ndarray,
+    temp: float = HD_SOFTMAX_TEMP,
+    n_nuisance: int = 4,
+) -> float:
+    """Max C8 regret over unit directions at this temperature.
+
+    Search is on the action subspace (coords 0..n_nuisance). Out-of-span mass
+    only shrinks logits, so it cannot exceed this value; a small out-of-span
+    sample is checked and must not beat the subspace max.
+    """
+    means = np.asarray(means, dtype=float)
+    theta_star = np.asarray(theta_star, dtype=float)
+    d = means.shape[1]
+    key = (d, int(n_nuisance), round(float(temp), 6))
+    if key in _RMAX_CACHE:
+        return _RMAX_CACHE[key]
+
+    def reg_of(u: np.ndarray) -> float:
+        return hd_regret(hd_softmax_probs(u, means, temp=temp), means, theta_star, temp=temp)
+
+    best = 0.0
+    angs = np.linspace(0.0, 2.0 * np.pi, 361, endpoint=False)
+    for j in range(n_nuisance + 1):
+        for sign in (1.0, -1.0):
+            u = np.zeros(d)
+            u[j] = sign
+            best = max(best, reg_of(u))
+    for j in range(1, n_nuisance + 1):
+        for a in angs:
+            u = np.zeros(d)
+            u[0] = np.cos(a)
+            u[j] = np.sin(a)
+            best = max(best, reg_of(u))
+    rng = np.random.default_rng(0)
+    sub = n_nuisance + 1
+    for _ in range(128):
+        u = np.zeros(d)
+        u[:sub] = rng.normal(size=sub)
+        best = max(best, reg_of(unit_direction(u)))
+    # out-of-span check
+    for _ in range(32):
+        u = unit_direction(rng.normal(size=d))
+        r = reg_of(u)
+        if r > best + 1e-6:
+            best = r
+    _RMAX_CACHE[key] = float(best)
+    return float(best)
+
+
+def normalized_regret(regret: float, rmax: float) -> float:
+    if rmax <= 1e-18:
+        return float("nan")
+    return float(regret) / float(rmax)
+
+
+def regret_label_fires(regret: float, rmax: float, fraction: float = FIRE_FRACTION) -> bool:
+    rtilde = normalized_regret(regret, rmax)
+    return bool(np.isfinite(rtilde) and rtilde > fraction)
+
+
+def policy_entropy(probs: np.ndarray) -> float:
+    p = np.clip(np.asarray(probs, dtype=float), 1e-300, 1.0)
+    return float(-(p * np.log(p)).sum())
+
+
+def temp_for_entropy_fraction(
+    theta: np.ndarray,
+    means: np.ndarray,
+    frac: float,
+    *,
+    lo: float = 1e-4,
+    hi: float = 50.0,
+    n_iter: int = 50,
+) -> float:
+    """Bisect temperature so H(softmax(means @ θ_dir / T)) = frac · log(n_actions)."""
+    h_tgt = float(frac) * float(np.log(len(means)))
+    a, b = float(lo), float(hi)
+    for _ in range(n_iter):
+        mid = 0.5 * (a + b)
+        h = policy_entropy(hd_softmax_probs(theta, means, temp=mid))
+        if h > h_tgt:
+            b = mid
+        else:
+            a = mid
+    return 0.5 * (a + b)
+
+
+def softmax_from_scores(scores: np.ndarray, temp: float) -> np.ndarray:
+    z = np.asarray(scores, dtype=float) / float(temp)
+    z = z - z.max()
+    p = np.exp(z)
+    return p / p.sum()
+
+
+def temp_for_score_entropy(
+    scores: np.ndarray,
+    frac: float,
+    *,
+    lo: float = 1e-4,
+    hi: float = 50.0,
+    n_iter: int = 50,
+) -> float:
+    """Bisect T so entropy of softmax(scores/T) equals frac·log(n)."""
+    scores = np.asarray(scores, dtype=float)
+    h_tgt = float(frac) * float(np.log(len(scores)))
+    a, b = float(lo), float(hi)
+    for _ in range(n_iter):
+        mid = 0.5 * (a + b)
+        h = policy_entropy(softmax_from_scores(scores, mid))
+        if h > h_tgt:
+            b = mid
+        else:
+            a = mid
+    return 0.5 * (a + b)

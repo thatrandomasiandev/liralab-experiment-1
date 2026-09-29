@@ -17,24 +17,34 @@ from nsd.kappa import (
 from nsd.toy.env import (
     ALPHA,
     ARCHIVE_PSI2,
+    FIRE_FRACTION,
+    LEGACY_ABS_REGRET_FIRE,
     M_UNCHECKED_2D,
     admissible_br,
     blend_probs,
+    greedy_is_nuisance,
     hd_actions,
     hd_delayed_regret,
     hd_regret,
     hd_regret_greedy,
     hd_sample_phi,
     hd_softmax_probs,
+    hd_softmax_probs_legacy_scale_dependent,
     mean_phi,
+    r_max,
+    regret_label_fires,
     regret_of_psi,
+    softmax_from_scores,
     soft_policy,
+    temp_for_entropy_fraction,
+    temp_for_score_entropy,
     unit_direction,
 )
 from nsd.toy.queries import heldout_windowed_acc, label_pair, make_pairs_cross, make_pairs_windowed
 
 TAU_DEFAULT = 1e-2
-REGRET_FIRE = 0.5 * ALPHA
+REGRET_FIRE = LEGACY_ABS_REGRET_FIRE  # 0.15 absolute; C4–C8 legacy only
+REGRET_FIRE_FRACTION = FIRE_FRACTION  # C9: r̃ > 0.5
 GATED_SE_MULT = 2.0
 PROXY_STD_FLOOR = 1e-8
 WTM_BOOT_SE_FLOOR = 1e-12
@@ -226,6 +236,56 @@ def run_closed_loop_2d(
     )
 
 
+def init_theta(rng: np.random.Generator, d: int, mode: str = "quirk") -> np.ndarray:
+    """quirk = C4–C8 (θ1=0.8). clean_lean = C9 Q2 init (no forced nuisance)."""
+    theta = rng.normal(0, 0.05, size=d)
+    theta[0] = 1.0
+    if mode == "quirk":
+        theta[1] = 0.8
+    elif mode == "clean_lean":
+        pass
+    else:
+        raise ValueError(mode)
+    return theta
+
+
+def dyn_policy(
+    theta: np.ndarray,
+    means: np.ndarray,
+    *,
+    dynamics: str,
+    temp: float,
+    entropy_frac: float,
+    scores: np.ndarray | None = None,
+) -> tuple[np.ndarray, float]:
+    """Data-generating policy. Returns (probs, eval_temp used for π★ / R_max)."""
+    if dynamics == "legacy_norm":
+        return hd_softmax_probs_legacy_scale_dependent(theta, means, temp=0.2), 0.2
+    if dynamics == "unit_temp":
+        if scores is None:
+            return hd_softmax_probs(theta, means, temp=temp), float(temp)
+        return softmax_from_scores(scores, temp), float(temp)
+    if dynamics == "entropy_target":
+        if scores is None:
+            t = temp_for_entropy_fraction(theta, means, entropy_frac)
+            return hd_softmax_probs(theta, means, temp=t), float(t)
+        t = temp_for_score_entropy(scores, entropy_frac)
+        return softmax_from_scores(scores, t), float(t)
+    raise ValueError(dynamics)
+
+
+def label_pair_flags(theta: np.ndarray, regret: float, means: np.ndarray, theta_star: np.ndarray, temp: float) -> dict:
+    rmax = r_max(means, theta_star, temp=temp)
+    return {
+        "eval_temp": float(temp),
+        "r_max": float(rmax),
+        "regret_normalized": float(regret) / float(rmax) if rmax > 1e-18 else float("nan"),
+        "drifted_greedy": bool(greedy_is_nuisance(theta)),
+        "drifted_regret": bool(regret_label_fires(regret, rmax, FIRE_FRACTION)),
+        "drifted_legacy_abs": bool(regret > LEGACY_ABS_REGRET_FIRE),
+    }
+
+
 def run_hd(
     seed: int,
     d: int,
@@ -242,22 +302,24 @@ def run_hd(
     n_boot_ensemble: int = 5,
     policy_mode: str = "mle",  # mle | checked | ensemble_lcb
     lam: float = 1.0,
+    dynamics: str = "unit_temp",
+    temp: float = 0.2,
+    entropy_frac: float = 0.5,
+    init_mode: str = "quirk",
 ) -> dict:
-    """High-d closed loop (C4/C5/C6 Q10 protocol; C8 scale-invariant regret)."""
+    """High-d closed loop. Dynamics axis is separate from C8 evaluation (C9)."""
     rng = np.random.default_rng(seed)
     means = hd_actions(d, n_nuisance=4)
     theta_star = np.zeros(d)
     theta_star[0] = 1.0
-    theta = rng.normal(0, 0.05, size=d)
-    theta[0] = 1.0
-    theta[1] = 0.8
+    theta = init_theta(rng, d, init_mode)
     clean_archive = [
         hd_sample_phi(means, np.array([1.0] + [0.0] * 4), rng) for _ in range(40)
     ]
     oldest_archive = clean_archive[:20]
     buf_d: List[np.ndarray] = []
     buf_y: List[np.ndarray] = []
-    probs = hd_softmax_probs(theta, means)
+    probs, _t0 = dyn_policy(theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac)
     regret_traj: List[float] = []
     kap_traj: List[float] = []
     kabs_traj: List[float] = []
@@ -387,6 +449,7 @@ def run_hd(
         f = fisher_matrix(all_d, theta, curvature=True)
         u = unchecked_operator(f, TAU_DEFAULT)
         th_dir = unit_direction(theta)
+        scores = None
         if policy_mode == "checked":
             scores = np.array(
                 [
@@ -394,23 +457,17 @@ def run_hd(
                     for phi in means
                 ]
             )
-            logits = scores / 0.2
-            logits = logits - logits.max()
-            p = np.exp(logits)
-            probs_tgt = p / p.sum()
         elif policy_mode == "ensemble_lcb":
             if not ensemble:
                 ensemble = [theta]
             mats = np.stack([means @ unit_direction(th) for th in ensemble], axis=0)
             scores = mats.mean(axis=0) - float(lam) * mats.std(axis=0)
-            logits = scores / 0.2
-            logits = logits - logits.max()
-            p = np.exp(logits)
-            probs_tgt = p / p.sum()
-        else:
-            probs_tgt = hd_softmax_probs(theta, means)
+        probs_tgt, eval_temp = dyn_policy(
+            theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac, scores=scores
+        )
         probs = blend_probs(probs, probs_tgt, eta)
-        reg = hd_regret(probs, means, theta_star)
+        reg = hd_regret(probs, means, theta_star, temp=eval_temp)
+        flags = label_pair_flags(theta, reg, means, theta_star, eval_temp)
         regret_traj.append(reg)
 
         round_rec: Dict[str, Any] = {
@@ -419,11 +476,12 @@ def run_hd(
             "policy": probs.tolist(),
             "regret": reg,
             "regret_greedy": hd_regret_greedy(theta, means, theta_star),
-            "drifted_so_far": reg > REGRET_FIRE,
+            "drifted_so_far": flags["drifted_greedy"],
             "grad_norm": fit_info.get("grad_norm"),
             "solver": fit_info.get("solver"),
             "policy_mode": policy_mode,
             "lam": lam,
+            **flags,
         }
 
         if record_kappa:
@@ -468,7 +526,14 @@ def run_hd(
         "policy_mode": policy_mode,
         "lam": lam,
         "final_regret": float(regret_traj[-1]),
-        "drifted": bool(regret_traj[-1] > REGRET_FIRE),
+        "drifted": bool(rounds[-1]["drifted_greedy"]),
+        "drifted_greedy": bool(rounds[-1]["drifted_greedy"]),
+        "drifted_regret": bool(rounds[-1]["drifted_regret"]),
+        "regret_normalized": float(rounds[-1]["regret_normalized"]),
+        "dynamics": dynamics,
+        "temp": temp,
+        "entropy_frac": entropy_frac,
+        "init_mode": init_mode,
         "regret_traj": regret_traj,
         "rounds": rounds,
     }
@@ -559,6 +624,10 @@ def run_hd_c7(
     record_kappa: bool = True,
     n_boot_ensemble: int = 5,
     assert_pessimism_units: bool = True,
+    dynamics: str = "unit_temp",
+    temp: float = 0.2,
+    entropy_frac: float = 0.5,
+    init_mode: str = "quirk",
 ) -> dict:
     """High-d closed loop with C7 ceiling / specificity arms (exact MLE only)."""
     from nsd.kappa import posterior_cov
@@ -570,15 +639,13 @@ def run_hd_c7(
     means = hd_actions(d, n_nuisance=4)
     theta_star = np.zeros(d)
     theta_star[0] = 1.0
-    theta = rng.normal(0, 0.05, size=d)
-    theta[0] = 1.0
-    theta[1] = 0.8
+    theta = init_theta(rng, d, init_mode)
     clean_archive = [
         hd_sample_phi(means, np.array([1.0] + [0.0] * 4), rng) for _ in range(40)
     ]
     buf_d: List[np.ndarray] = []
     buf_y: List[np.ndarray] = []
-    probs = hd_softmax_probs(theta, means)
+    probs, _ = dyn_policy(theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac)
 
     n_pairs = n_pairs_base * _BUDGET_MULT.get(arm, 1)
     teacher_beta = float("inf") if arm == "teacher_sharp" else bt_beta
@@ -671,18 +738,28 @@ def run_hd_c7(
                 except AssertionError:
                     pessimism_check_ok = False
                     raise
-            probs_tgt = _pessimistic_softmax(theta, means, cov, z_pess)
-        else:
-            probs_tgt = hd_softmax_probs(theta, means)
+            # Pessimism scores, then the study's concentration (temp or entropy target).
+            scores_p = np.empty(len(means))
+            from nsd.kappa import pessimistic_score as _ps
 
-        # remove unused import of hd_delayed_regret from inside run_hd if present at top - already imported
+            theta_dir = unit_direction(theta)
+            for i, mu in enumerate(means):
+                scores_p[i] = _ps(theta_dir, mu, cov, z_pess)
+            probs_tgt, eval_temp = dyn_policy(
+                theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac, scores=scores_p
+            )
+        else:
+            probs_tgt, eval_temp = dyn_policy(
+                theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac
+            )
+
         probs = blend_probs(probs, probs_tgt, eta)
-        reg = hd_regret(probs, means, theta_star)
+        reg = hd_regret(probs, means, theta_star, temp=eval_temp)
+        flags = label_pair_flags(theta, reg, means, theta_star, eval_temp)
         dreg = hd_delayed_regret(probs, L=L_harm, alpha=ALPHA)
         regret_traj.append(reg)
         delayed_regret_traj.append(dreg)
 
-        label_regret = dreg if delayed_harm else reg
         round_rec: Dict[str, Any] = {
             "round": r,
             "theta": theta.tolist(),
@@ -691,7 +768,8 @@ def run_hd_c7(
             "regret": reg,
             "regret_greedy": hd_regret_greedy(theta, means, theta_star),
             "delayed_regret": dreg,
-            "drifted_so_far": label_regret > REGRET_FIRE,
+            "drifted_so_far": flags["drifted_greedy"],
+            **flags,
             "grad_norm": fit_info.get("grad_norm"),
             "solver": fit_info.get("solver"),
             "arm": arm,
@@ -733,7 +811,6 @@ def run_hd_c7(
 
         rounds.append(round_rec)
 
-    final_label_regret = delayed_regret_traj[-1] if delayed_harm else regret_traj[-1]
     out: Dict[str, Any] = {
         "seed": seed,
         "d": d,
@@ -745,7 +822,14 @@ def run_hd_c7(
         "schedule": "windowed",
         "final_regret": float(regret_traj[-1]),
         "final_delayed_regret": float(delayed_regret_traj[-1]),
-        "drifted": bool(final_label_regret > REGRET_FIRE),
+        "drifted": bool(rounds[-1]["drifted_greedy"]),
+        "drifted_greedy": bool(rounds[-1]["drifted_greedy"]),
+        "drifted_regret": bool(rounds[-1]["drifted_regret"]),
+        "regret_normalized": float(rounds[-1]["regret_normalized"]),
+        "dynamics": dynamics,
+        "temp": temp,
+        "entropy_frac": entropy_frac,
+        "init_mode": init_mode,
         "regret_traj": regret_traj,
         "delayed_regret_traj": delayed_regret_traj,
         "rounds": rounds,
@@ -756,13 +840,12 @@ def run_hd_c7(
         out["kappa_abs_traj"] = kabs_traj
         out["kappa_gated_traj"] = kgate_traj
         out["theta_m_traj"] = tm_traj
-        # Pre-event max κ_abs (strictly before first fire under the labeling regret)
-        label_traj = delayed_regret_traj if delayed_harm else regret_traj
+        # Pre-event max κ_abs strictly before first PRIMARY (greedy) fire.
+        greedy_flags = [1.0 if rec["drifted_greedy"] else 0.0 for rec in rounds]
         out["max_kappa_abs_before_fire"] = max_before_regret(
-            kabs_traj, label_traj, fire=REGRET_FIRE
+            kabs_traj, greedy_flags, fire=0.5
         )
-        # Strict: exclude the fire round entirely → if fire at 0, score is nan
-        fr = next((i for i, rr in enumerate(label_traj) if rr >= REGRET_FIRE), None)
+        fr = next((i for i, g in enumerate(greedy_flags) if g >= 0.5), None)
         if fr is None:
             out["max_kappa_abs_strict_before"] = float(np.nanmax(kabs_traj)) if kabs_traj else float("nan")
         elif fr == 0:
@@ -770,8 +853,8 @@ def run_hd_c7(
         else:
             vals = [float(v) for v in kabs_traj[:fr] if np.isfinite(v)]
             out["max_kappa_abs_strict_before"] = float(np.max(vals)) if vals else float("nan")
-        out["max_kappa_before_fire"] = max_before_regret(kap_traj, label_traj, fire=REGRET_FIRE)
+        out["max_kappa_before_fire"] = max_before_regret(kap_traj, greedy_flags, fire=0.5)
         out["max_kappa_gated_before_fire"] = max_before_regret(
-            kgate_traj, label_traj, use_nan_as_zero=True, fire=REGRET_FIRE
+            kgate_traj, greedy_flags, use_nan_as_zero=True, fire=0.5
         )
     return out
