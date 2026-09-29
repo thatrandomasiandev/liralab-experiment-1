@@ -1,0 +1,2 @@
+serial=0.188s parallel8=0.252s speedup=0.75x
+config: 16 seeds, d=32, n_pairs=2000 (R3-like cell load proxy)

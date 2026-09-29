@@ -19,6 +19,11 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 **Fix:** `fit_bt_exact` (SUM NLL + ½π₀‖θ‖², π₀=1, ‖∇‖<1e-8, all pairs). Legacy = `fit_bt_mle_truncated_legacy`.  
 **Result:** 2d soft-BT drift CHANGED→0 (artifact); Q5/Q8/Q9 SURVIVE as FAIL; Q7/Q11 SURVIVE; Q10 REVERSED FAIL→PASS for κ_abs/κ_gated. See `C6_AUDIT.md`.
 
+### C6 Q10 circularity — 2026-09-28
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| O41/Q10 | Independent replication cannot establish κ_gated PASS; κ_abs≈1 under cell protocol | Q10 positives/negatives confound soft vs hard teacher cells; strict pre-event scores → chance; audit JSON lacks per-seed traj | Export trajectories; circularity variants mandatory before citing Q10 PASS; do not cite 0.999 without check | CIRCULAR / NOT ESTABLISHED (`6d0eca1`) | open |
+
 ## Iteration log (C5)
 
 ### C5 runtime iter0 — 2026-09-28

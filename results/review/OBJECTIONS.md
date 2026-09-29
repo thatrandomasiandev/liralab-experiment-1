@@ -52,8 +52,8 @@ Status legend: `open` | `partial` | `closed` | `wontfix` (limitation, stated as 
 | O38 | κ_pred / look-ahead uncheckedness may not beat realized κ as an early warning. | high | Q6. | C | C4 | open | Q6 FAIL. |
 | O39 | The H3 test setting in C3 was invalid (β=0.25; fixed_cross also fails; κ* never crossed). | high (methods) | C4 Q5 selection. | C | C4 | closed (as objection) | Confirmed. C6 Q5 still no eligible setting (SURVIVES). |
 | O40 | No fix works in the toy closed loop (cross-time / pessimism / κ-trigger). | fatal (method) | C5 Q8–Q10 PASS any fix. | C | C5 | open | **C6:** Q8/Q9 still FAIL (SURVIVES). Q10 diagnostic PASS ≠ closed-loop fix. |
-| O41 | κ ratio is non-specific (no-drift p95=1.0; cannot separate drift). | high (diagnostic) | Q10 AUROC ≥0.8 with CI excluding 0.5 for κ_abs or κ_gated. | C | C5 | partial | **C6 REVERSED:** κ ratio still fail (0.10); **κ_abs=0.999, κ_gated=0.945 PASS** under exact MLE. C5 FAIL was partly truncation/under-fit. |
-| O42 | Toy soft-BT drift / “no fix works” / κ FAIL may be optimization artifacts (under-converged SGD, MAX_FIT truncation, mean+ridge). | fatal (methods) | C6_AUDIT_PLAN: `fit_bt_exact`; re-run R1–R7. | C | C6 | partial | **2d soft drift = artifact (CHANGED).** High-d drift + Q8/Q9 FAIL **survive.** Q10 FAIL **reversed.** `C6_AUDIT.md`. |
+| O41 | κ ratio is non-specific (no-drift p95=1.0; cannot separate drift). | high (diagnostic) | Q10 AUROC ≥0.8 with CI excluding 0.5 for κ_abs or κ_gated. | C | C5 | open | **C6 claimed REVERSED PASS for κ_abs/κ_gated; independent replication (`6d0eca1`) marks CIRCULAR / NOT ESTABLISHED** (κ_gated≈0.53; strict pre-event → chance). Ratio still fail. |
+| O42 | Toy soft-BT drift / “no fix works” / κ FAIL may be optimization artifacts (under-converged SGD, MAX_FIT truncation, mean+ridge). | fatal (methods) | C6_AUDIT_PLAN: `fit_bt_exact`; re-run R1–R7. | C | C6 | partial | **2d soft drift = artifact (CHANGED).** High-d drift + Q8/Q9 FAIL **survive.** Q10 FAIL→PASS **not established** after circularity replication. `C6_AUDIT.md` + `results/replication/c6/REPORT.md`. |
 
 ---
 
@@ -101,3 +101,4 @@ O27 / O33 / O35 now have D secondary hooks / jobs (Phase 1 data still **not run*
 | 2026-09-28 | C5 prereg `be78bfc`; Q8/Q9/Q10 **FAIL**; Q11 descriptive PASS; **no fix for Walker**; O40/O41 added. C4 fixed_cross recommendation withdrawn. |
 | 2026-09-28 | O17: prior held-out runs (job 12258788, seeds 21021–21023) discovered; disclosed in `NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md`; H1 moved to 21081–21083 (`SEED_REGISTRY.md`). |
 | 2026-09-28 | **C6 numerics audit:** O42 added. 2d soft-BT drift CHANGED→0 (warm-start artifact). Q5/Q8/Q9 SURVIVE FAIL. Q7/Q11 SURVIVE. **Q10 REVERSED** (κ_abs/κ_gated PASS). O36/O37/O40/O41 re-evaluated. `C6_AUDIT.md`. |
+| 2026-09-28 | Foundation `nsd` + guards (`f71c24f`). Independent replication `6d0eca1`: Q10 PASS **CIRCULAR / NOT ESTABLISHED**; O41 reopened. HANDOFF_2026-09-28. |
