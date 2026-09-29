@@ -46,3 +46,15 @@ Killed first sim_c5.py after ~28min wall / 300min CPU with zero flushed output: 
 
 ### C4 history (abridged)
 See prior commits for Q5–Q7 iters.
+
+## Ops — CARC startup hang (2026-09-29)
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| OPS-e21-16 | Phase 1 array tasks 0–1 (job 12454997, seeds 12348 / 20011) **TIMEOUT after 10h** on node **e21-16** with **completely empty** stdout/stderr; task 2 (seed 20012) **COMPLETED in 1h37m** on a different node. Same script/wave as oracle/planted/heldout/stoc (12454998–12455001), which all completed on P100/10h. | **Node-level GPU hang during startup** — unbounded `nvidia-smi \|\| true` (and/or CUDA init) can block before any training print, burning the full walltime with empty logs. Not seed-specific (same job; only node differs). | **Guard:** job-generator startup watchdog — timestamped heartbeat (hostname) as first action after `set -euo`; `timeout 60 nvidia-smi` → exit **91**; `timeout 120` Python CUDA alloc+matmul → exit **92**; export `NSD_HOSTNAME` / `NSD_GPU_NAME` into `versions.json` via `nsd.versions`. Regenerated all `nullspace_*.job` from specs (P100 / 10h + watchdog). | Template render asserts watchdog lines (`tests/test_job_startup_watchdog.py`); `nsd.versions` unit test. Phase 1 tasks 0–1 resubmitted with `--exclude=e21-16`, 5h, P100 (job id PENDING). | closed (guard landed; retry in flight) |
+
+**Symptom:** ten-hour timeouts with empty logs on one node.  
+**Root cause:** node-level GPU hang during startup.  
+**Guard:** startup watchdog in `tools/make_job.py` / regenerated null-space jobs.  
+**Regression test:** `tests/test_job_startup_watchdog.py`.  
+**Ops trail:** `results/runs/RUNLOG.md`, `results/seed_registry.yaml`.
