@@ -1,0 +1,10 @@
+# C6 R3 selection proxy config (high-d windowed vs fixed_cross cells)
+name: c6_r3_selection_proxy
+description: "Lightweight proxy for parallel runner tests; full R3 remains in legacy/sim_c4.py"
+seeds: [20260928]
+n_rounds: 12
+n_pairs: 100
+dims: [8, 32]
+betas: [0.5, 1.0, 2.0, 4.0]
+schedules: [windowed, fixed_cross]
+prior_precision: 1.0

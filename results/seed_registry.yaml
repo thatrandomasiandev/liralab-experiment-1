@@ -1,0 +1,64 @@
+# Seed registry — machine-readable single source of truth.
+# SEED_REGISTRY.md is generated from this file by tools/check_seeds.py --write-md
+# Status: used-completed | queued | reserved | retired | unknown
+
+version: 1
+updated: "2026-09-28"
+blocks:
+  - block: "12345"
+    purpose: "Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline"
+    status: used-completed
+    job_ids: []
+  - block: "12348"
+    purpose: "Exp1 multiseed ε=0.2 fail; Phase 1 development fail"
+    status: used-completed
+    job_ids: []
+  - block: "20011-20012"
+    purpose: "Exp1 multiseed ε=0.2 ok; Phase 1 development ok"
+    status: used-completed
+    job_ids: []
+  - block: "21021-21023"
+    purpose: "Former held-out H1 — RETIRED (job 12258788)"
+    status: retired
+    job_ids: ["12258788"]
+  - block: "21031-21040"
+    purpose: "Base-rate S1"
+    status: reserved
+    job_ids: []
+  - block: "21041-21050"
+    purpose: "Base-rate S2"
+    status: reserved
+    job_ids: []
+  - block: "21051-21060"
+    purpose: "Stoc teacher Arm M (Mistake)"
+    status: reserved
+    job_ids: []
+  - block: "21061-21070"
+    purpose: "Stoc PRIMARY A80 bt_matched"
+    status: reserved
+    job_ids: []
+  - block: "21071-21080"
+    purpose: "Stoc SECONDARY fixed β=0.25"
+    status: reserved
+    job_ids: []
+  - block: "21081-21088"
+    purpose: "Held-out H1+H2 fresh seeds"
+    status: reserved
+    job_ids: []
+  - block: "30001-30003"
+    purpose: "Planted-drift mechanism"
+    status: reserved
+    job_ids: []
+  - block: "88881"
+    purpose: "Null-space smoke (delta2k secondary path)"
+    status: used-completed
+    job_ids: []
+  - block: "99999"
+    purpose: "Null-space smoke golden primary CSV"
+    status: used-completed
+    job_ids: []
+
+# Submission placeholders (Josh fills job IDs / actual GPU / walltime)
+submissions:
+  note: "GPU type and walltime of a run are whatever the submission actually used (CLI overrides allowed)."
+  pending: []

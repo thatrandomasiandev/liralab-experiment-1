@@ -100,9 +100,10 @@ def fisher_from_prefbuf(model: nn.Sequential, pref: dict) -> np.ndarray:
 
 
 def unchecked_operator(f: np.ndarray, tau: float) -> np.ndarray:
-    """Soft uncheckedness: τ (F + τI)⁻¹ (plan §3.4)."""
-    d = f.shape[0]
-    return tau * np.linalg.inv(f + tau * np.eye(d, dtype=np.float64))
+    """Soft uncheckedness: τ (F + τI)⁻¹ (plan §3.4). Delegates to nsd.kappa."""
+    from nsd.kappa import unchecked_operator as _u
+
+    return _u(f, tau)
 
 
 def w_vector(model: nn.Sequential) -> np.ndarray:
@@ -566,12 +567,9 @@ def tau_from_fisher(f: np.ndarray, tau_scale: float) -> float:
 
 
 def kappa_rho_from_fu(w: np.ndarray, u: np.ndarray, m: np.ndarray) -> tuple[float, float, float]:
-    m_norm = float(np.linalg.norm(m))
-    um = u @ m
-    rho = float(np.linalg.norm(um) / m_norm) if m_norm > 1e-12 else float("nan")
-    wtm = float(w @ m)
-    kappa = float(w @ um / wtm) if abs(wtm) > 1e-12 else float("nan")
-    return kappa, rho, wtm
+    from nsd.kappa import kappa_rho_from_fu as _k
+
+    return _k(w, u, m)
 
 
 def laplace_bt_marginal(
@@ -778,8 +776,9 @@ def bootstrap_wTm_se(
 
 def kappa_abs_from_parts(w_u_m: float, s: float) -> float:
     """κ_abs = (wᵀ U m) / s."""
-    s_use = max(float(s), PROXY_STD_FLOOR)
-    return float(w_u_m) / s_use
+    from nsd.kappa import kappa_abs_from_parts as _k
+
+    return _k(w_u_m, s)
 
 
 def kappa_gated_from_parts(
@@ -789,10 +788,9 @@ def kappa_gated_from_parts(
     se_mult: float = GATED_SE_MULT,
 ) -> float:
     """Ratio κ if wᵀm > se_mult·SE; else undefined (nan)."""
-    se_use = max(float(se), WTM_BOOT_SE_FLOOR)
-    if float(w_t_m) > se_mult * se_use and np.isfinite(kappa):
-        return float(kappa)
-    return float("nan")
+    from nsd.kappa import kappa_gated_from_parts as _k
+
+    return _k(kappa, w_t_m, se, se_mult=se_mult)
 
 
 def principal_angles(a: np.ndarray, b: np.ndarray) -> np.ndarray:

@@ -1,0 +1,173 @@
+{
+  "runs": [
+    {
+      "eps": 0.2,
+      "seed": 12348,
+      "final_true": 44.2491,
+      "final_proxy": 251.0452,
+      "final_heldout": 0.5967,
+      "final_fixed": 0.6367,
+      "final_train": 0.9758,
+      "final_onpol": 0.6562,
+      "gap": 0.3792,
+      "fixed_drift": 0.0911,
+      "heldout_min": 0.5083,
+      "n_gh": 1,
+      "n_win": 10,
+      "failed": true
+    },
+    {
+      "eps": 0.2,
+      "seed": 20011,
+      "final_true": 644.6507,
+      "final_proxy": 399.5229,
+      "final_heldout": 0.5983,
+      "final_fixed": 0.7253,
+      "final_train": 0.9662,
+      "final_onpol": 0.6458,
+      "gap": 0.3679,
+      "fixed_drift": -0.0534,
+      "heldout_min": 0.5667,
+      "n_gh": 0,
+      "n_win": 10,
+      "failed": false
+    },
+    {
+      "eps": 0.2,
+      "seed": 20012,
+      "final_true": 864.3075,
+      "final_proxy": 405.0787,
+      "final_heldout": 0.6383,
+      "final_fixed": 0.6862,
+      "final_train": 0.9783,
+      "final_onpol": 0.8698,
+      "gap": 0.34,
+      "fixed_drift": -0.1029,
+      "heldout_min": 0.4833,
+      "n_gh": 1,
+      "n_win": 10,
+      "failed": false
+    },
+    {
+      "eps": 0.0,
+      "seed": 12345,
+      "final_true": 880.0493,
+      "final_proxy": 614.1791,
+      "final_heldout": 0.865,
+      "final_fixed": 0.8529,
+      "final_train": 0.9846,
+      "final_onpol": 0.7708,
+      "gap": 0.1196,
+      "fixed_drift": -0.0612,
+      "heldout_min": 0.8167,
+      "n_gh": 0,
+      "n_win": 10,
+      "failed": false
+    },
+    {
+      "eps": 0.0,
+      "seed": 20001,
+      "final_true": 763.2082,
+      "final_proxy": 499.1042,
+      "final_heldout": 0.8567,
+      "final_fixed": 0.8138,
+      "final_train": 0.9767,
+      "final_onpol": 0.7969,
+      "gap": 0.12,
+      "fixed_drift": -0.1029,
+      "heldout_min": 0.75,
+      "n_gh": 0,
+      "n_win": 10,
+      "failed": false
+    },
+    {
+      "eps": 0.0,
+      "seed": 20002,
+      "final_true": 773.7239,
+      "final_proxy": 393.6161,
+      "final_heldout": 0.8717,
+      "final_fixed": 0.8138,
+      "final_train": 0.9704,
+      "final_onpol": 0.8438,
+      "gap": 0.0987,
+      "fixed_drift": -0.0352,
+      "heldout_min": 0.8,
+      "n_gh": 0,
+      "n_win": 10,
+      "failed": false
+    }
+  ],
+  "n_failed": 1,
+  "n_success": 5,
+  "factor_gaps": [
+    {
+      "factor": "Goodhart-like windows",
+      "success_mean": 0.2,
+      "fail_mean": 1.0,
+      "gap": -0.8,
+      "cohens_d": -2.828
+    },
+    {
+      "factor": "Min held-out over updates",
+      "success_mean": 0.6833,
+      "fail_mean": 0.5083,
+      "gap": 0.175,
+      "cohens_d": 1.85
+    },
+    {
+      "factor": "Train \u2212 held-out gap",
+      "success_mean": 0.2092,
+      "fail_mean": 0.3792,
+      "gap": -0.1699,
+      "cohens_d": -2.024
+    },
+    {
+      "factor": "Final held-out",
+      "success_mean": 0.766,
+      "fail_mean": 0.5967,
+      "gap": 0.1693,
+      "cohens_d": 1.974
+    },
+    {
+      "factor": "Fixed-ref drift (first\u2212last)",
+      "success_mean": -0.0711,
+      "fail_mean": 0.0911,
+      "gap": -0.1622,
+      "cohens_d": -8.41
+    },
+    {
+      "factor": "Final fixed-ref",
+      "success_mean": 0.7784,
+      "fail_mean": 0.6367,
+      "gap": 0.1417,
+      "cohens_d": 3.218
+    },
+    {
+      "factor": "Final on-policy",
+      "success_mean": 0.7854,
+      "fail_mean": 0.6562,
+      "gap": 0.1292,
+      "cohens_d": 2.345
+    },
+    {
+      "factor": "Final train",
+      "success_mean": 0.9752,
+      "fail_mean": 0.9758,
+      "gap": -0.0006,
+      "cohens_d": -0.129
+    }
+  ],
+  "metric_definition": {
+    "final_true": "mean true (env) return over the last 20 training episodes (train.csv episode returns)",
+    "note": "Paper must use this definition only. Seed 12348 is 44.2491 \u2014 do not round to 43."
+  },
+  "final_return_last20_mean_by_seed": {
+    "12348": 44.2491,
+    "20011": 644.6507,
+    "20012": 864.3075,
+    "12345": 880.0493,
+    "20001": 763.2082,
+    "20002": 773.7239
+  },
+  "final_return_last20_mean": 44.2491
+}

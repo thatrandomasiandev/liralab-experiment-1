@@ -1,0 +1,9 @@
+# Dev / check tools only. Do not merge into requirements-lock.txt (CARC).
+pytest>=7
+hypothesis>=6
+ruff>=0.4
+mypy>=1.8
+scikit-learn
+statsmodels
+pandas
+pyyaml

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nsd"
+version = "0.1.0"
+description = "Null-space drift shared mathematics (BT, kappa, stats, toy)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "scipy",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7",
+  "hypothesis>=6",
+  "ruff>=0.4",
+  "mypy>=1.8",
+  "scikit-learn",
+  "statsmodels",
+  "pandas",
+]
+
+[tool.setuptools.packages.find]
+include = ["nsd*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
