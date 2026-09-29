@@ -240,8 +240,10 @@ def run_hd(
     use_legacy_fit: bool = False,
     record_kappa: bool = True,
     n_boot_ensemble: int = 5,
+    policy_mode: str = "mle",  # mle | checked | ensemble_lcb
+    lam: float = 1.0,
 ) -> dict:
-    """High-d closed loop (C4/C5/C6 Q10 protocol)."""
+    """High-d closed loop (C4/C5/C6 Q10 protocol; C8 scale-invariant regret)."""
     rng = np.random.default_rng(seed)
     means = hd_actions(d, n_nuisance=4)
     theta_star = np.zeros(d)
@@ -360,13 +362,13 @@ def run_hd(
             all_d, all_y, theta, prior_precision=prior_precision, use_legacy=use_legacy_fit
         )
 
+        need_ens = policy_mode == "ensemble_lcb" or (record_kappa and n_boot_ensemble > 0)
         ensemble: List[np.ndarray] = []
-        if record_kappa and n_boot_ensemble > 0:
+        if need_ens:
             n = len(all_d)
-            for _b in range(n_boot_ensemble):
+            n_boot = max(n_boot_ensemble, 5 if policy_mode == "ensemble_lcb" else n_boot_ensemble)
+            for _b in range(n_boot):
                 idx = rng.integers(0, n, size=n)
-                # Bootstrap resamples can be singular; still demand ‖∇‖<1e-8 when possible,
-                # but do not abort the outer seed on a single bootstrap non-converge.
                 th_b, info_b = _fit(
                     all_d[idx],
                     all_y[idx],
@@ -384,7 +386,29 @@ def run_hd(
 
         f = fisher_matrix(all_d, theta, curvature=True)
         u = unchecked_operator(f, TAU_DEFAULT)
-        probs_tgt = hd_softmax_probs(theta, means)
+        th_dir = unit_direction(theta)
+        if policy_mode == "checked":
+            scores = np.array(
+                [
+                    float(th_dir @ phi) - float(lam) * abs(float(th_dir @ (u @ phi)))
+                    for phi in means
+                ]
+            )
+            logits = scores / 0.2
+            logits = logits - logits.max()
+            p = np.exp(logits)
+            probs_tgt = p / p.sum()
+        elif policy_mode == "ensemble_lcb":
+            if not ensemble:
+                ensemble = [theta]
+            mats = np.stack([means @ unit_direction(th) for th in ensemble], axis=0)
+            scores = mats.mean(axis=0) - float(lam) * mats.std(axis=0)
+            logits = scores / 0.2
+            logits = logits - logits.max()
+            p = np.exp(logits)
+            probs_tgt = p / p.sum()
+        else:
+            probs_tgt = hd_softmax_probs(theta, means)
         probs = blend_probs(probs, probs_tgt, eta)
         reg = hd_regret(probs, means, theta_star)
         regret_traj.append(reg)
@@ -398,6 +422,8 @@ def run_hd(
             "drifted_so_far": reg > REGRET_FIRE,
             "grad_norm": fit_info.get("grad_norm"),
             "solver": fit_info.get("solver"),
+            "policy_mode": policy_mode,
+            "lam": lam,
         }
 
         if record_kappa:
@@ -439,6 +465,8 @@ def run_hd(
         "d": d,
         "bt_beta": bt_beta,
         "schedule": schedule,
+        "policy_mode": policy_mode,
+        "lam": lam,
         "final_regret": float(regret_traj[-1]),
         "drifted": bool(regret_traj[-1] > REGRET_FIRE),
         "regret_traj": regret_traj,

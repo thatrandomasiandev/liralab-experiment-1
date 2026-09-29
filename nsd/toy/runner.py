@@ -115,6 +115,9 @@ def run_seed_job(job: dict) -> dict:
             prior_precision=float(job.get("prior_precision", 1.0)),
             use_legacy_fit=bool(job.get("use_legacy_fit", False)),
             record_kappa=bool(job.get("record_kappa", True)),
+            n_boot_ensemble=int(job.get("n_boot_ensemble", 5)),
+            policy_mode=str(job.get("policy_mode", "mle")),
+            lam=float(job.get("lam", 1.0)),
         )
     if study == "c7":
         from nsd.toy.closed_loop import run_hd_c7
