@@ -20,6 +20,8 @@
 \usepackage{graphicx}
 \usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
 
+\input{generated/numbers}
+
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -91,13 +93,13 @@ On Walker-walk with a Mistake teacher at $\varepsilon{=}0.2$ and RM freeze at $1
 %   q1_timing["12348"].collapse_step_roll20_lt100 = 229000
 %   q1_timing["12348"].anti_align_precedes_collapse = true
 %   claim (string)
-Seed $12348$ reaches freeze held-out accuracy $\approx 0.597$ and collapses (final true return $\approx 43$ on the last-$20$ mean), while seed $20011$ reaches $\approx 0.598$ held-out with final true $\approx 646$; log proxy--true anti-alignment on the failing seed begins near $123$k and precedes collapse near $229$k.
+Seed $12348$ reaches freeze held-out accuracy $\approx \NsdFailHeldout$ and collapses (final true return $\approx \NsdFailFinalTrue$ on the last-$20$ mean), while seed $20011$ reaches $\approx \NsdOkAHeldout$ held-out with final true $\approx \NsdOkAFinalTrue$; log proxy--true anti-alignment on the failing seed begins near $\NsdFailFirstNegAlign$ steps and precedes collapse near $\NsdFailCollapseStep$.
 % SOURCE: results/multiseed_summary.json
 %   runs[seed=12348].final_heldout = 0.5967, final_true = 44.2491, failed = true
 %   runs[seed=20011].final_heldout = 0.5983, final_true = 644.6507, failed = false
 %   runs[seed=20012].final_heldout = 0.6383, final_true = 864.3075, failed = false
 %   n_failed = 1 (among the ε=0.2 development trio in this dump)
-The same pattern appears in the multiseed summary finals ($44$ vs $645$ vs $864$ true return; held-out $0.597$ / $0.598$ / $0.638$).
+The same pattern appears in the multiseed summary finals ($\NsdFailFinalTrue$ vs $\NsdOkAFinalTrue$ vs $\NsdOkBFinalTrue$ true return; held-out $\NsdFailHeldout$ / $\NsdOkAHeldout$ / $\NsdOkBHeldout$).
 This is a development autopsy only ($n{=}3$, one failure); it motivates the mechanism, not a paper-scale claim.
 
 \paragraph{Contributions.}
