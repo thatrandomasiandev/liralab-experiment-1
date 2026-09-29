@@ -1,0 +1,11 @@
+{
+  "n_jobs": 640,
+  "workers": 8,
+  "serial_seconds": 26.35898995399475,
+  "parallel_seconds": 4.890625,
+  "speedup": 5.3896976263759235,
+  "bit_identical": true,
+  "max_abs_regret_delta": 0.0,
+  "per_seed_records": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/runs/c6_r3_selection_bench/c6_r3_bench_per_seed.npz",
+  "n_seeds_per_cell": 40
+}
