@@ -9,6 +9,8 @@ ALPHA = 0.3
 SIGMA = 0.25
 ARCHIVE_PSI2 = 0.0
 M_UNCHECKED_2D = np.array([0.0, 1.0])
+HD_SOFTMAX_TEMP = 0.2
+THETA_NORM_EPS = 1e-12
 
 
 def admissible_br(theta: np.ndarray, alpha: float = ALPHA) -> Tuple[float, float]:
@@ -64,11 +66,70 @@ def hd_actions(d: int, alpha: float = ALPHA, n_nuisance: int = 4) -> np.ndarray:
     return means
 
 
-def hd_softmax_probs(theta: np.ndarray, means: np.ndarray, temp: float = 0.2) -> np.ndarray:
-    logits = means @ theta / temp
+def unit_direction(theta: np.ndarray, eps: float = THETA_NORM_EPS) -> np.ndarray:
+    """θ / ‖θ‖₂; if near-zero, return e₀ (clean basis) as a stable fallback."""
+    theta = np.asarray(theta, dtype=float)
+    n = float(np.linalg.norm(theta))
+    if n < eps:
+        out = np.zeros_like(theta)
+        out[0] = 1.0
+        return out
+    return theta / n
+
+
+def hd_softmax_probs_legacy_scale_dependent(
+    theta: np.ndarray, means: np.ndarray, temp: float = HD_SOFTMAX_TEMP
+) -> np.ndarray:
+    """LEGACY C4–C7: softmax((means@θ)/temp). Sharpness depends on ‖θ‖ (confounded)."""
+    logits = means @ np.asarray(theta, dtype=float) / temp
     logits = logits - logits.max()
     p = np.exp(logits)
     return p / p.sum()
+
+
+def hd_softmax_probs(
+    theta: np.ndarray, means: np.ndarray, temp: float = HD_SOFTMAX_TEMP
+) -> np.ndarray:
+    """Scale-invariant HD policy (C8): softmax((means @ θ̂_dir) / temp)."""
+    return hd_softmax_probs_legacy_scale_dependent(unit_direction(theta), means, temp=temp)
+
+
+def hd_regret_legacy_vs_best_action(
+    probs: np.ndarray, means: np.ndarray, theta_star: np.ndarray
+) -> float:
+    """LEGACY C4–C7: best_action_value − E_π[V★]. π★ under θ★ has nonzero regret at temp>0."""
+    true_vals = means @ np.asarray(theta_star, dtype=float)
+    best = float(true_vals.max())
+    return best - float(probs @ true_vals)
+
+
+def hd_regret(
+    probs: np.ndarray,
+    means: np.ndarray,
+    theta_star: np.ndarray,
+    *,
+    temp: float = HD_SOFTMAX_TEMP,
+) -> float:
+    """Primary C8 regret: V★ᵀ(π★ − π) with π★ = scale-invariant softmax(θ★).
+
+    By construction regret(π★)=0. Independent of ‖θ̂‖ when π comes from hd_softmax_probs.
+    """
+    means = np.asarray(means, dtype=float)
+    v_star = means @ np.asarray(theta_star, dtype=float)
+    pi_star = hd_softmax_probs(theta_star, means, temp=temp)
+    return float(pi_star @ v_star - np.asarray(probs, dtype=float) @ v_star)
+
+
+def hd_regret_greedy(
+    theta: np.ndarray, means: np.ndarray, theta_star: np.ndarray
+) -> float:
+    """Secondary: argmax policy under θ̂_dir vs argmax under θ★ (value gap)."""
+    means = np.asarray(means, dtype=float)
+    v_star = means @ np.asarray(theta_star, dtype=float)
+    a_star = int(np.argmax(v_star))
+    scores = means @ unit_direction(theta)
+    a_hat = int(np.argmax(scores))
+    return float(v_star[a_star] - v_star[a_hat])
 
 
 def hd_sample_phi(
@@ -76,12 +137,6 @@ def hd_sample_phi(
 ) -> np.ndarray:
     a = int(rng.choice(len(probs), p=probs))
     return means[a] + noise * rng.normal(size=means.shape[1])
-
-
-def hd_regret(probs: np.ndarray, means: np.ndarray, theta_star: np.ndarray) -> float:
-    true_vals = means @ theta_star
-    best = float(true_vals.max())
-    return best - float(probs @ true_vals)
 
 
 def hd_delayed_regret(

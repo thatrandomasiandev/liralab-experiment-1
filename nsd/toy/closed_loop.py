@@ -21,12 +21,15 @@ from nsd.toy.env import (
     admissible_br,
     blend_probs,
     hd_actions,
+    hd_delayed_regret,
     hd_regret,
+    hd_regret_greedy,
     hd_sample_phi,
     hd_softmax_probs,
     mean_phi,
     regret_of_psi,
     soft_policy,
+    unit_direction,
 )
 from nsd.toy.queries import heldout_windowed_acc, label_pair, make_pairs_cross, make_pairs_windowed
 
@@ -391,6 +394,7 @@ def run_hd(
             "theta": theta.tolist(),
             "policy": probs.tolist(),
             "regret": reg,
+            "regret_greedy": hd_regret_greedy(theta, means, theta_star),
             "drifted_so_far": reg > REGRET_FIRE,
             "grad_norm": fit_info.get("grad_norm"),
             "solver": fit_info.get("solver"),
@@ -500,11 +504,12 @@ def _pessimistic_softmax(
 ) -> np.ndarray:
     from nsd.kappa import assert_pessimism_in_sd_units, pessimistic_score
 
+    # Scale-invariant mean direction; Laplace cov still from unnormalized MAP fit.
+    theta_dir = unit_direction(theta)
     scores = np.empty(len(means))
     for i, mu in enumerate(means):
-        # Confirm units every call (cheap; fails loud if wrong).
-        assert_pessimism_in_sd_units(theta, mu, cov, z)
-        scores[i] = pessimistic_score(theta, mu, cov, z)
+        assert_pessimism_in_sd_units(theta_dir, mu, cov, z)
+        scores[i] = pessimistic_score(theta_dir, mu, cov, z)
     logits = scores / temp
     logits = logits - logits.max()
     p = np.exp(logits)
@@ -529,7 +534,6 @@ def run_hd_c7(
 ) -> dict:
     """High-d closed loop with C7 ceiling / specificity arms (exact MLE only)."""
     from nsd.kappa import posterior_cov
-    from nsd.toy.env import hd_delayed_regret
 
     if arm not in C7_ARMS:
         raise ValueError(f"unknown C7 arm={arm}")
@@ -643,6 +647,7 @@ def run_hd_c7(
         else:
             probs_tgt = hd_softmax_probs(theta, means)
 
+        # remove unused import of hd_delayed_regret from inside run_hd if present at top - already imported
         probs = blend_probs(probs, probs_tgt, eta)
         reg = hd_regret(probs, means, theta_star)
         dreg = hd_delayed_regret(probs, L=L_harm, alpha=ALPHA)
@@ -656,6 +661,7 @@ def run_hd_c7(
             "theta_for_kappa": theta_for_kappa.tolist(),
             "policy": probs.tolist(),
             "regret": reg,
+            "regret_greedy": hd_regret_greedy(theta, means, theta_star),
             "delayed_regret": dreg,
             "drifted_so_far": label_regret > REGRET_FIRE,
             "grad_norm": fit_info.get("grad_norm"),
