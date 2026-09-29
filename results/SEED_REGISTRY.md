@@ -15,7 +15,8 @@
 | 21051-21060 | Stoc teacher Arm M (Mistake) | used-completed | 12455001 |
 | 21061-21070 | Stoc PRIMARY A80 bt_matched | used-completed | 12455001 |
 | 21071-21080 | Stoc SECONDARY fixed β=0.25 | used-completed | 12455001 |
-| 21081-21088 | Held-out H1+H2 fresh seeds | used-completed | 12455000 |
+| 21081-21083 | Held-out H1 fresh seeds | used-completed | 12455000 |
+| 21084-21088 | Held-out H2 paper-scale (+5 → n=8) | reserved | — |
 | 30001-30003 | Planted-drift mechanism | used-completed | 12454999 |
 | 88881 | Null-space smoke (delta2k secondary path) | used-completed | — |
 | 99999 | Null-space smoke golden primary CSV | used-completed | — |

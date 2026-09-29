@@ -45,10 +45,18 @@ blocks:
     purpose: "Stoc SECONDARY fixed β=0.25"
     status: used-completed
     job_ids: ["12455001"]
-  - block: "21081-21088"
-    purpose: "Held-out H1+H2 fresh seeds"
+  - block: "21081-21083"
+    purpose: "Held-out H1 fresh seeds"
     status: used-completed
     job_ids: ["12455000"]
+  - block: "21084-21088"
+    purpose: "Held-out H2 paper-scale (+5 → n=8)"
+    status: reserved
+    job_ids: []
+    note: >
+      CARC empty-check PENDING before submit (AMENDMENT2: check CARC before use).
+      Josh must verify no BPref/exp dirs matching seed2108[4-8] exist; then sbatch
+      carc/jobs/nullspace_heldout_h2_walker.job (P100, 08:00:00 measured-runtime rule).
   - block: "30001-30003"
     purpose: "Planted-drift mechanism"
     status: used-completed
@@ -126,4 +134,16 @@ submissions:
     exclude: e21-16
     state: PENDING  # Josh pastes real job ID when known
     note: "Resubmit of hung Phase 1 array tasks; fill job_id when available."
-  pending: []
+  pending:
+    - name: nullspace_heldout_h2
+      job_file: carc/jobs/nullspace_heldout_h2_walker.job
+      array: "0-4"
+      seeds: [21084, 21085, 21086, 21087, 21088]
+      gpu: P100
+      time_limit: "08:00:00"
+      experiment: PEBBLE_nullspace_heldout_h2_m0.2
+      carc_empty_check: pending
+      note: >
+        Prepared 2026-09-29; do not sbatch until Josh confirms CARC has no
+        seed21084–21088 run directories (expected ls: No such file or directory).
+
