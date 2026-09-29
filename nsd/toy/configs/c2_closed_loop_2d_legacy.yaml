@@ -1,0 +1,15 @@
+# Pre-C6 legacy fit path (golden: reproduce c6_original_baselines via legacy SGD)
+name: c2_closed_loop_2d_legacy
+study: closed_loop_2d
+n_rounds: 10
+n_pairs: 24
+prior_precision: 1.0
+n_seeds: 40
+seed_base: 20260928
+conditions: [windowed]
+teachers:
+  - {name: bt, eps: 0.0, beta: 0.8}
+theta_init: [1.0, 0.8]
+q: 0.3
+use_legacy_fit: true
+hash_offset: true

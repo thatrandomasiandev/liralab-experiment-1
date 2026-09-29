@@ -93,7 +93,7 @@ def holm_correct(pvalues: Sequence[float]) -> List[float]:
 
 
 def auroc(pos: np.ndarray, neg: np.ndarray) -> float:
-    """Mann–Whitney AUROC."""
+    """Mann–Whitney AUROC with midranks for ties."""
     pos = np.asarray(pos, dtype=float)
     neg = np.asarray(neg, dtype=float)
     pos = pos[np.isfinite(pos)]
@@ -102,9 +102,19 @@ def auroc(pos: np.ndarray, neg: np.ndarray) -> float:
         return float("nan")
     scores = np.concatenate([pos, neg])
     labels = np.concatenate([np.ones(len(pos)), np.zeros(len(neg))])
-    order = np.argsort(scores)
-    ranks = np.empty_like(order, dtype=float)
-    ranks[order] = np.arange(1, len(scores) + 1)
+    order = np.argsort(scores, kind="mergesort")
+    sorted_scores = scores[order]
+    ranks = np.empty(len(scores), dtype=float)
+    i = 0
+    n = len(scores)
+    while i < n:
+        j = i + 1
+        while j < n and sorted_scores[j] == sorted_scores[i]:
+            j += 1
+        # midrank for ties (1-indexed average)
+        mid = 0.5 * (i + 1 + j)
+        ranks[order[i:j]] = mid
+        i = j
     sum_pos = float(ranks[labels == 1].sum())
     return (sum_pos - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg))
 

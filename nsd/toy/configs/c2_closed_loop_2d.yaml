@@ -1,0 +1,15 @@
+# C2 / sim_separation closed-loop 2d (converged MLE path)
+name: c2_closed_loop_2d
+study: closed_loop_2d
+n_rounds: 10
+n_pairs: 24
+prior_precision: 1.0
+n_seeds: 40
+seed_base: 20260928
+conditions: [windowed, cross_random, steer]
+teachers:
+  - {name: bt, eps: 0.0, beta: 0.8}
+theta_init: [1.0, 0.8]
+q: 0.3
+use_legacy_fit: false
+hash_offset: true

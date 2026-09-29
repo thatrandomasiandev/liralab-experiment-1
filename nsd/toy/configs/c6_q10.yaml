@@ -1,0 +1,11 @@
+# C6 Q10 / C5 Q10 κ specificity protocol
+name: c6_q10
+study: q10
+n_rounds: 12
+n_pairs: 100
+prior_precision: 1.0
+n_seeds_per_cell: 40
+dims: [8, 32]
+drift_cells: [[8, 0.5], [8, 1.0], [32, 0.5], [32, 1.0]]
+record_kappa: true
+use_legacy_fit: false

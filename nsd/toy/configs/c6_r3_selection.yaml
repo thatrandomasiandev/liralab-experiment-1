@@ -1,10 +1,15 @@
-# C6 R3 selection proxy config (high-d windowed vs fixed_cross cells)
-name: c6_r3_selection_proxy
-description: "Lightweight proxy for parallel runner tests; full R3 remains in legacy/sim_c4.py"
-seeds: [20260928]
+# C6 R3 selection table — full high-d windowed vs fixed_cross grid
+# Used for parallel speedup measurement (not a micro-benchmark).
+name: c6_r3_selection
+study: c6_r3
+description: "C6 R3 / C4 selection: dims × betas × schedules × n_seeds_per_cell"
 n_rounds: 12
 n_pairs: 100
+prior_precision: 1.0
+seed_base: 20260928
+n_seeds_per_cell: 40
 dims: [8, 32]
 betas: [0.5, 1.0, 2.0, 4.0]
 schedules: [windowed, fixed_cross]
-prior_precision: 1.0
+record_kappa: false
+use_legacy_fit: false

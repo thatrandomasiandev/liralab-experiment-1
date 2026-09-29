@@ -1,4 +1,4 @@
-"""Provenance: record results with SHA-256 hashes; refuse dirty dependencies."""
+"""Provenance: record results with SHA-256 hashes; refuse dirty / unauditable deps."""
 from __future__ import annotations
 
 import hashlib
@@ -36,6 +36,32 @@ def _dirty_paths(repo: Path, paths: Sequence[Path]) -> list[str]:
     return out
 
 
+def _validate_per_seed_records(path: Path) -> None:
+    """Refuse toy results that cannot be independently re-audited."""
+    if not path.is_file():
+        raise RuntimeError(
+            f"nsd.provenance: per-seed records missing or not a file: {path}"
+        )
+    if path.suffix != ".npz":
+        raise RuntimeError(
+            f"nsd.provenance: per-seed records must be .npz (got {path.suffix})"
+        )
+    try:
+        import numpy as np
+
+        data = np.load(path, allow_pickle=True)
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError(f"nsd.provenance: cannot open per-seed records {path}: {e}") from e
+    if "seeds" not in data.files or "records" not in data.files:
+        raise RuntimeError(
+            "nsd.provenance: per-seed npz must contain 'seeds' and 'records' arrays"
+        )
+    if len(data["seeds"]) == 0 or len(data["records"]) == 0:
+        raise RuntimeError("nsd.provenance: per-seed records are empty")
+    if len(data["seeds"]) != len(data["records"]):
+        raise RuntimeError("nsd.provenance: seeds/records length mismatch")
+
+
 def record(
     name: str,
     *,
@@ -46,14 +72,27 @@ def record(
     repo: str | Path = ".",
     extra: Mapping[str, Any] | None = None,
     registry_dir: str | Path | None = None,
+    require_per_seed: bool = False,
+    per_seed_key: str = "per_seed_records",
 ) -> Path:
-    """Write results/registry/<name>_<utc>.json. Raises if deps are dirty."""
+    """Write results/registry/<name>_<utc>.json. Raises if deps are dirty.
+
+    If require_per_seed is True (toy studies), outputs[per_seed_key] must exist,
+    be a non-empty .npz with seeds/records, or registration is refused.
+    """
     repo_p = Path(repo).resolve()
     reg = Path(registry_dir) if registry_dir else repo_p / "results" / "registry"
     reg.mkdir(parents=True, exist_ok=True)
 
+    if require_per_seed:
+        if per_seed_key not in outputs:
+            raise RuntimeError(
+                f"nsd.provenance.record refused: toy result missing '{per_seed_key}' "
+                "in outputs (class of bug: result cannot be independently re-audited)"
+            )
+        _validate_per_seed_records(Path(outputs[per_seed_key]))
+
     in_paths = [Path(v) for v in inputs.values()]
-    out_paths = [Path(v) for v in outputs.values()]
     dirty = _dirty_paths(repo_p, in_paths)
     if dirty:
         raise RuntimeError(
@@ -81,3 +120,32 @@ def record(
     out = reg / f"{name}_{stamp}.json"
     out.write_text(json.dumps(payload, indent=2) + "\n")
     return out
+
+
+def record_toy(
+    name: str,
+    *,
+    per_seed_records: str | Path,
+    summary: str | Path,
+    seeds: Sequence[int],
+    command: str,
+    repo: str | Path = ".",
+    config: str | Path | None = None,
+    extra: Mapping[str, Any] | None = None,
+    registry_dir: str | Path | None = None,
+) -> Path:
+    """Register a toy study; always requires per-seed records."""
+    inputs: dict[str, str | Path] = {}
+    if config is not None:
+        inputs["config"] = config
+    return record(
+        name,
+        inputs=inputs,
+        outputs={"per_seed_records": per_seed_records, "summary": summary},
+        seeds=seeds,
+        command=command,
+        repo=repo,
+        extra=extra,
+        require_per_seed=True,
+        registry_dir=registry_dir,
+    )

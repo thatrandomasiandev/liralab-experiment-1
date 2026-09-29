@@ -1,0 +1,8 @@
+# Lightweight parallel identity / microbench config
+name: bt_fit_micro
+study: bt_fit
+seeds: [100, 101, 102, 103, 104, 105, 106, 107]
+n_pairs: 40
+prior_precision: 1.0
+d: 4
+bt_beta: 1.0

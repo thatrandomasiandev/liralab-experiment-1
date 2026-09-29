@@ -1,0 +1,14 @@
+# C4 / C5 high-d selection and fix attempts — use study c6_r3 / q10 siblings.
+# This config covers C4 windowed vs fixed_cross (pre-C6 legacy fit path for golden).
+name: c4_hd_selection_legacy
+study: c6_r3
+n_rounds: 12
+n_pairs: 100
+prior_precision: 1.0
+seed_base: 20260928
+n_seeds_per_cell: 40
+dims: [8, 32]
+betas: [0.5, 1.0, 2.0, 4.0]
+schedules: [windowed, fixed_cross]
+record_kappa: false
+use_legacy_fit: true
