@@ -1,37 +1,43 @@
-# Theory package SUMMARY (C6 audit — 2026-09-28)
+# Theory package SUMMARY (C7 — 2026-09-29)
 
-**Prereg:** `C6_AUDIT_PLAN.md`. Solver: `fit_bt_exact` (π₀=1.0, ‖∇‖<1e-8, all pairs).  
-**Full table:** `C6_AUDIT.md`. Legacy SGD kept as `fit_bt_mle_truncated_legacy`.
+**Prereg:** `C7_PLAN.md` (locked `760f7f7` before runs). Solver: `fit_bt_exact`.  
+**Prior audit:** `C6_AUDIT.md`. **C7 results:** `C7_RESULTS.md`.
 
 ---
 
-## Audit tags (C2–C5 re-runs)
+## Audit tags (C2–C6) — unchanged one-liners
 
 | ID | Tag | One-line |
 |----|-----|----------|
-| R1 C2 2d closed loop | **CHANGED** | Windowed BT β=0.8 drift 0.75→**0.00** (warm-start artifact). |
-| R2 C3 H1 | **CHANGED** | Soft BT drift 0.85→**0.00**; vacuous mono PASS. |
-| R3 C4 Q5 | **SURVIVES** | Still no eligible (β,d); high-d windowed still drifts. |
-| R4 Q7 / Q11 | **SURVIVES** | MLP+Mistake drift ≈0.28; angles ≈0; head converged. |
-| R5 Q8 | **SURVIVES** | FAIL — cuts still ≲12%. |
-| R6 Q9 | **SURVIVES** | FAIL — no ≥50% cut. |
-| R7 Q10 | **REVERSED** | κ_abs=0.999, κ_gated=0.945 **PASS**; ratio κ=0.10 FAIL. |
+| R1–R6 | see C6 | 2d soft drift CHANGED; high-d drift + Q8/Q9 FAIL SURVIVE; Q7/Q11 SURVIVE |
+| R7 Q10 | CIRCULAR | Cross-teacher κ_abs PASS not established (`replication/c6`) |
 
 ---
 
-## Paper-safe toy claims (post-C6)
+## C7 headline
 
-1. **High-d soft BT** still drifts under windowed queries; cross-time / pessimism do **not** cut regret ≥50% (Q5/Q8/Q9).
-2. **MLP + Mistake** restores drift; features keep the raw drift direction (Q7/Q11).
-3. **κ_abs / κ_gated** separate drift vs no-drift under converged MLE (Q10 C6); **κ ratio** does not.
-4. **2d linear soft-BT drift** is **not** safe evidence — it was an under-converged MLE artifact.
+| Question | Verdict |
+|----------|---------|
+| Q1 ceiling (d∈{8,32}, β∈{0.5,1}) | **soft_teacher_bottleneck** — only hard teacher halves regret; zero-nuisance / θ★ / budget≤30× / pessimism z≤3 do not |
+| Q1 price of blind spot | **>30×** (budget curve flat) |
+| Q2 within-teacher κ_abs | **FAIL / NOT ESTABLISHED** — no pre-event window (init fire round 0); delayed-harm still underpowered |
+| Replication | **OK** (`results/replication/c7/`) |
 
-**NONE** for Walker method from Q8/Q9. Q10 is diagnostic only; lead-time not re-run in C6.
+---
+
+## Paper-safe toy claims (post-C7)
+
+1. High-d soft BT still drifts under windowed queries; cross-time / pessimism do not cut regret ≥50% (C4–C6).  
+2. **Ceiling:** under exact MLE, regret in C4 soft cells is a **soft-teacher** problem — not cured by knowing nuisance coords, knowing θ★ (softmax), or ≤30× more soft labels.  
+3. **κ_abs within-teacher lead-time** is **not** established in this toy (empty pre-event window under stock init). Cross-teacher Q10 remains confounded.  
+4. 2d linear soft-BT drift remains unsafe evidence (C6 artifact).
+
+**NONE** for Walker method from Q8/Q9/C7 ceiling soft arms.
 
 ---
 
 ## Ready / Not evidence / To claim
 
-1. **Ready:** C6 audit table; `fit_bt_exact` as forward solver; O42.
-2. **Not evidence yet:** κ lead under C6 (specificity PASS but lead not re-run); Walker GPU.
-3. **To claim a fix:** still need an intervention that halves high-d soft-BT regret under exact MLE.
+1. **Ready:** C6 audit; C7 ceiling table + price curve; replication.  
+2. **Not evidence yet:** within-teacher κ_abs discrimination; Walker GPU.  
+3. **To claim a fix:** need an intervention that halves high-d soft-BT regret **without** replacing the soft teacher — C7 says privileged soft-side oracles do not; or reframe the claim as teacher-quality, not null-space coverage.

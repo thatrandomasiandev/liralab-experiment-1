@@ -84,6 +84,22 @@ def hd_regret(probs: np.ndarray, means: np.ndarray, theta_star: np.ndarray) -> f
     return best - float(probs @ true_vals)
 
 
+def hd_delayed_regret(
+    probs: np.ndarray,
+    *,
+    L: float = 0.5,
+    alpha: float = ALPHA,
+) -> float:
+    """Delayed-harm true regret: α·max(0, ψ_q−L)/(1−L) with ψ_q=1−p(clean).
+
+    Clean action is index 0 (C4/C7 prereg). Matches immediate α·ψ_q when L=0.
+    """
+    psi_q = 1.0 - float(probs[0])
+    if L >= 1.0 - 1e-12:
+        return 0.0
+    return float(alpha * max(0.0, psi_q - L) / (1.0 - L))
+
+
 def mean_phi(means: np.ndarray, probs: np.ndarray) -> np.ndarray:
     return probs @ means
 

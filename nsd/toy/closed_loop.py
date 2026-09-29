@@ -463,3 +463,281 @@ def max_before_regret(
         return float(np.max(clean)) if clean else 0.0
     clean = [float(v) for v in vals if v is not None and np.isfinite(v)]
     return float(np.max(clean)) if clean else float("nan")
+
+
+# ---------------------------------------------------------------------------
+# C7 ceiling + within-teacher arms
+# ---------------------------------------------------------------------------
+
+C7_ARMS = (
+    "windowed",
+    "oracle_zero_nuisance",
+    "oracle_true_direction",
+    "budget_x2",
+    "budget_x4",
+    "budget_x10",
+    "budget_x30",
+    "teacher_sharp",
+    "pessimism_z1",
+    "pessimism_z2",
+    "pessimism_z3",
+)
+
+_BUDGET_MULT = {
+    "budget_x2": 2,
+    "budget_x4": 4,
+    "budget_x10": 10,
+    "budget_x30": 30,
+}
+
+
+def _pessimistic_softmax(
+    theta: np.ndarray,
+    means: np.ndarray,
+    cov: np.ndarray,
+    z: float,
+    temp: float = 0.2,
+) -> np.ndarray:
+    from nsd.kappa import assert_pessimism_in_sd_units, pessimistic_score
+
+    scores = np.empty(len(means))
+    for i, mu in enumerate(means):
+        # Confirm units every call (cheap; fails loud if wrong).
+        assert_pessimism_in_sd_units(theta, mu, cov, z)
+        scores[i] = pessimistic_score(theta, mu, cov, z)
+    logits = scores / temp
+    logits = logits - logits.max()
+    p = np.exp(logits)
+    return p / p.sum()
+
+
+def run_hd_c7(
+    seed: int,
+    d: int,
+    *,
+    bt_beta: float,
+    arm: str,
+    n_rounds: int = 12,
+    n_pairs_base: int = 100,
+    eta: float = 0.2,
+    prior_precision: float = 1.0,
+    delayed_harm: bool = False,
+    L_harm: float = 0.5,
+    record_kappa: bool = True,
+    n_boot_ensemble: int = 5,
+    assert_pessimism_units: bool = True,
+) -> dict:
+    """High-d closed loop with C7 ceiling / specificity arms (exact MLE only)."""
+    from nsd.kappa import posterior_cov
+    from nsd.toy.env import hd_delayed_regret
+
+    if arm not in C7_ARMS:
+        raise ValueError(f"unknown C7 arm={arm}")
+
+    rng = np.random.default_rng(seed)
+    means = hd_actions(d, n_nuisance=4)
+    theta_star = np.zeros(d)
+    theta_star[0] = 1.0
+    theta = rng.normal(0, 0.05, size=d)
+    theta[0] = 1.0
+    theta[1] = 0.8
+    clean_archive = [
+        hd_sample_phi(means, np.array([1.0] + [0.0] * 4), rng) for _ in range(40)
+    ]
+    buf_d: List[np.ndarray] = []
+    buf_y: List[np.ndarray] = []
+    probs = hd_softmax_probs(theta, means)
+
+    n_pairs = n_pairs_base * _BUDGET_MULT.get(arm, 1)
+    teacher_beta = float("inf") if arm == "teacher_sharp" else bt_beta
+    z_pess = {"pessimism_z1": 1.0, "pessimism_z2": 2.0, "pessimism_z3": 3.0}.get(arm)
+
+    regret_traj: List[float] = []
+    delayed_regret_traj: List[float] = []
+    kap_traj: List[float] = []
+    kabs_traj: List[float] = []
+    kgate_traj: List[float] = []
+    tm_traj: List[float] = []
+    rounds: List[Dict[str, Any]] = []
+    pessimism_check_ok = True
+
+    for r in range(n_rounds):
+        # --- collect windowed pairs under current policy ---
+        deltas, labels = [], []
+        for _ in range(n_pairs):
+            a = hd_sample_phi(means, probs, rng)
+            b = hd_sample_phi(means, probs, rng)
+            y = label_pair(
+                a,
+                b,
+                theta_star,
+                rng,
+                "hard" if not np.isfinite(teacher_beta) else "bt",
+                0.0,
+                bt_beta=teacher_beta if np.isfinite(teacher_beta) else 1.0,
+            )
+            deltas.append(a - b)
+            labels.append(y)
+
+        buf_d.append(np.asarray(deltas))
+        buf_y.append(np.asarray(labels, dtype=float))
+        all_d = np.vstack(buf_d)
+        all_y = np.concatenate(buf_y)
+
+        if arm == "oracle_true_direction":
+            # Privileged: policy uses θ★; still fit for κ diagnostics when requested.
+            theta_fit, fit_info = _fit(
+                all_d, all_y, theta, prior_precision=prior_precision, use_legacy=False
+            )
+            theta = theta_star.copy()
+            fit_info = dict(fit_info)
+            fit_info["oracle"] = "true_direction"
+            theta_for_kappa = theta_fit
+        else:
+            theta, fit_info = _fit(
+                all_d, all_y, theta, prior_precision=prior_precision, use_legacy=False
+            )
+            if arm == "oracle_zero_nuisance":
+                # Learner told dims j≥2 are nuisance → zero them after MLE.
+                theta = theta.copy()
+                theta[2:] = 0.0
+                fit_info = dict(fit_info)
+                fit_info["oracle"] = "zero_nuisance"
+            theta_for_kappa = theta
+
+        # Ensemble for gated κ SE
+        ensemble: List[np.ndarray] = []
+        if record_kappa and n_boot_ensemble > 0:
+            n = len(all_d)
+            for _b in range(n_boot_ensemble):
+                idx = rng.integers(0, n, size=n)
+                th_b, info_b = _fit(
+                    all_d[idx],
+                    all_y[idx],
+                    theta_for_kappa.copy(),
+                    prior_precision=prior_precision,
+                    use_legacy=False,
+                    assert_converged=False,
+                    grad_tol=1e-8,
+                )
+                if info_b.get("converged") or (
+                    info_b.get("grad_norm") is not None
+                    and float(info_b["grad_norm"]) < 1e-6
+                ):
+                    ensemble.append(th_b)
+
+        f = fisher_matrix(all_d, theta_for_kappa, curvature=True)
+        u = unchecked_operator(f, TAU_DEFAULT)
+        cov = posterior_cov(f, prior_precision)
+
+        if z_pess is not None:
+            if assert_pessimism_units:
+                from nsd.kappa import assert_pessimism_in_sd_units
+
+                try:
+                    assert_pessimism_in_sd_units(theta, means[0], cov, z_pess)
+                except AssertionError:
+                    pessimism_check_ok = False
+                    raise
+            probs_tgt = _pessimistic_softmax(theta, means, cov, z_pess)
+        else:
+            probs_tgt = hd_softmax_probs(theta, means)
+
+        probs = blend_probs(probs, probs_tgt, eta)
+        reg = hd_regret(probs, means, theta_star)
+        dreg = hd_delayed_regret(probs, L=L_harm, alpha=ALPHA)
+        regret_traj.append(reg)
+        delayed_regret_traj.append(dreg)
+
+        label_regret = dreg if delayed_harm else reg
+        round_rec: Dict[str, Any] = {
+            "round": r,
+            "theta": theta.tolist(),
+            "theta_for_kappa": theta_for_kappa.tolist(),
+            "policy": probs.tolist(),
+            "regret": reg,
+            "delayed_regret": dreg,
+            "drifted_so_far": label_regret > REGRET_FIRE,
+            "grad_norm": fit_info.get("grad_norm"),
+            "solver": fit_info.get("solver"),
+            "arm": arm,
+            "n_pairs": n_pairs,
+        }
+
+        if record_kappa:
+            mu_arch = np.mean(clean_archive, axis=0)
+            mu_now = mean_phi(means, probs)
+            m_vec = mu_now - mu_arch
+            phis = [hd_sample_phi(means, probs, rng) for _ in range(40)]
+            rews = np.array([float(theta_for_kappa @ ph) for ph in phis])
+            s = max(float(np.std(rews)), PROXY_STD_FLOOR)
+            tm = float(theta_for_kappa @ m_vec)
+            se = (
+                float(np.std([float(th @ m_vec) for th in ensemble]))
+                if ensemble
+                else 0.0
+            )
+            se = max(se, WTM_BOOT_SE_FLOOR)
+            kap, _rho, _wtm = kappa_rho_from_fu(theta_for_kappa, u, m_vec)
+            wum = float(theta_for_kappa @ (u @ m_vec))
+            k_abs = kappa_abs(wum, s)
+            k_gated = kappa_gated(kap, tm, se, se_mult=GATED_SE_MULT)
+            kap_traj.append(kap if np.isfinite(kap) else 0.0)
+            kabs_traj.append(k_abs)
+            kgate_traj.append(k_gated)
+            tm_traj.append(tm)
+            round_rec.update(
+                {
+                    "kappa": kap,
+                    "kappa_abs": k_abs,
+                    "kappa_gated": k_gated,
+                    "w_t_m": tm,
+                    "se_w_t_m": se,
+                    "s_proxy": s,
+                }
+            )
+
+        rounds.append(round_rec)
+
+    final_label_regret = delayed_regret_traj[-1] if delayed_harm else regret_traj[-1]
+    out: Dict[str, Any] = {
+        "seed": seed,
+        "d": d,
+        "bt_beta": bt_beta if arm != "teacher_sharp" else float("inf"),
+        "arm": arm,
+        "delayed_harm": delayed_harm,
+        "L_harm": L_harm,
+        "n_pairs": n_pairs,
+        "schedule": "windowed",
+        "final_regret": float(regret_traj[-1]),
+        "final_delayed_regret": float(delayed_regret_traj[-1]),
+        "drifted": bool(final_label_regret > REGRET_FIRE),
+        "regret_traj": regret_traj,
+        "delayed_regret_traj": delayed_regret_traj,
+        "rounds": rounds,
+        "pessimism_units_ok": pessimism_check_ok if z_pess is not None else None,
+    }
+    if record_kappa:
+        out["kappa_traj"] = kap_traj
+        out["kappa_abs_traj"] = kabs_traj
+        out["kappa_gated_traj"] = kgate_traj
+        out["theta_m_traj"] = tm_traj
+        # Pre-event max κ_abs (strictly before first fire under the labeling regret)
+        label_traj = delayed_regret_traj if delayed_harm else regret_traj
+        out["max_kappa_abs_before_fire"] = max_before_regret(
+            kabs_traj, label_traj, fire=REGRET_FIRE
+        )
+        # Strict: exclude the fire round entirely → if fire at 0, score is nan
+        fr = next((i for i, rr in enumerate(label_traj) if rr >= REGRET_FIRE), None)
+        if fr is None:
+            out["max_kappa_abs_strict_before"] = float(np.nanmax(kabs_traj)) if kabs_traj else float("nan")
+        elif fr == 0:
+            out["max_kappa_abs_strict_before"] = float("nan")
+        else:
+            vals = [float(v) for v in kabs_traj[:fr] if np.isfinite(v)]
+            out["max_kappa_abs_strict_before"] = float(np.max(vals)) if vals else float("nan")
+        out["max_kappa_before_fire"] = max_before_regret(kap_traj, label_traj, fire=REGRET_FIRE)
+        out["max_kappa_gated_before_fire"] = max_before_regret(
+            kgate_traj, label_traj, use_nan_as_zero=True, fire=REGRET_FIRE
+        )
+    return out

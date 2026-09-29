@@ -24,6 +24,15 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 |----|---------|-------|-----|------------|--------|
 | O41/Q10 | Independent replication cannot establish κ_gated PASS; κ_abs≈1 under cell protocol | Q10 positives/negatives confound soft vs hard teacher cells; strict pre-event scores → chance; audit JSON lacks per-seed traj | Export trajectories; circularity variants mandatory before citing Q10 PASS; do not cite 0.999 without check | CIRCULAR / NOT ESTABLISHED (`6d0eca1`) | open |
 
+## C7 ceiling + within-teacher — 2026-09-29
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| O40/C7-Q1 | No closed-loop soft-BT fix halves regret | Soft labels keep quirk actions competitive under softmax temp 0.2; unused dims / budget / SD-pessimism do not remove that | Ceiling oracles (C7_PLAN): zero-nuisance, θ★, budget×K, sharp teacher, pessimism z∈{1,2,3} | Only `teacher_sharp` PASS cut≥50%; price of blind spot **>30×**; reading=`soft_teacher_bottleneck` all cells | closed (diagnosed) |
+| O41/C7-Q2 | Within-teacher κ_abs AUROC cannot be computed | Init θ₁=0.8 → true regret ≥0.15 at round 0 for all immediate seeds; delayed-harm still fires at round 0 for 159/160 | Delayed-harm L=0.5 (prereg); strict pre-event scoring | UNDERPOWERED / FAIL PASS rule; replication OK | open (protocol gap) |
+
+Artifacts: `C7_PLAN.md`, `C7_RESULTS.md`, `sim_c7_summary.json`, `results/runs/c7_*`, `results/replication/c7/`.
+
 ## Iteration log (C5)
 
 ### C5 runtime iter0 — 2026-09-28

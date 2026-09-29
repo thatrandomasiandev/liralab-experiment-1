@@ -116,6 +116,28 @@ def run_seed_job(job: dict) -> dict:
             use_legacy_fit=bool(job.get("use_legacy_fit", False)),
             record_kappa=bool(job.get("record_kappa", True)),
         )
+    if study == "c7":
+        from nsd.toy.closed_loop import run_hd_c7
+
+        raw_beta = job.get("bt_beta", 1.0)
+        if raw_beta is None or str(raw_beta).lower() in {"inf", "infinity", "+inf"}:
+            bt_beta = float("inf")
+        else:
+            bt_beta = float(raw_beta)
+        return run_hd_c7(
+            int(job["seed"]),
+            int(job["d"]),
+            bt_beta=bt_beta,
+            arm=str(job.get("arm", "windowed")),
+            n_rounds=int(job.get("n_rounds", 12)),
+            n_pairs_base=int(job.get("n_pairs_base", job.get("n_pairs", 100))),
+            eta=float(job.get("eta", 0.2)),
+            prior_precision=float(job.get("prior_precision", 1.0)),
+            delayed_harm=bool(job.get("delayed_harm", False)),
+            L_harm=float(job.get("L_harm", 0.5)),
+            record_kappa=bool(job.get("record_kappa", True)),
+            n_boot_ensemble=int(job.get("n_boot_ensemble", 5)),
+        )
     raise ValueError(f"unknown study={study}")
 
 
@@ -425,5 +447,88 @@ def expand_jobs(config: ToyConfig) -> List[dict]:
                             }
                         )
         return jobs
+
+    if study == "c7":
+        from nsd.toy.closed_loop import C7_ARMS
+
+        rng_master = int(extra.get("rng_master", 20260928))
+        n_seeds = int(extra.get("n_seeds_per_cell", len(config.seeds) or 40))
+        cells = list(extra.get("cells", [[8, 0.5], [8, 1.0], [32, 0.5], [32, 1.0]]))
+        mode = str(extra.get("c7_mode", "ceiling"))  # ceiling | specificity
+        arms = list(extra.get("arms", list(C7_ARMS)))
+        delayed = bool(extra.get("delayed_harm", False))
+        L_harm = float(extra.get("L_harm", 0.5))
+
+        def beta_code(b: float) -> int:
+            return 5 if abs(float(b) - 0.5) < 1e-9 else 10
+
+        def arm_hash(a: str) -> int:
+            return abs(sum(ord(c) for c in a)) % 997
+
+        if mode == "ceiling":
+            for d, beta in cells:
+                for arm in arms:
+                    for i in range(n_seeds):
+                        seed = (
+                            rng_master
+                            + 100000 * arm_hash(str(arm))
+                            + 1000 * int(d)
+                            + 100 * beta_code(float(beta))
+                            + i
+                        )
+                        jobs.append(
+                            {
+                                "study": "c7",
+                                "seed": seed,
+                                "d": int(d),
+                                "bt_beta": float(beta),
+                                "arm": str(arm),
+                                "n_rounds": config.n_rounds,
+                                "n_pairs_base": config.n_pairs,
+                                "prior_precision": config.prior_precision,
+                                "delayed_harm": False,
+                                "L_harm": L_harm,
+                                # κ only needed for windowed baseline diagnostics
+                                "record_kappa": str(arm) == "windowed",
+                                "n_boot_ensemble": int(extra.get("n_boot_ensemble", 5)),
+                                "cell_d": int(d),
+                                "cell_beta": float(beta),
+                            }
+                        )
+            return jobs
+
+        if mode == "specificity":
+            # Within-teacher: windowed only; label by true regret of this seed.
+            offset = 300000 if delayed else 200000
+            for d, beta in cells:
+                for i in range(n_seeds):
+                    seed = (
+                        rng_master
+                        + offset
+                        + 1000 * int(d)
+                        + 100 * beta_code(float(beta))
+                        + i
+                    )
+                    jobs.append(
+                        {
+                            "study": "c7",
+                            "seed": seed,
+                            "d": int(d),
+                            "bt_beta": float(beta),
+                            "arm": "windowed",
+                            "n_rounds": config.n_rounds,
+                            "n_pairs_base": config.n_pairs,
+                            "prior_precision": config.prior_precision,
+                            "delayed_harm": delayed,
+                            "L_harm": L_harm,
+                            "record_kappa": True,
+                            "n_boot_ensemble": int(extra.get("n_boot_ensemble", 5)),
+                            "cell_d": int(d),
+                            "cell_beta": float(beta),
+                        }
+                    )
+            return jobs
+
+        raise ValueError(f"unknown c7_mode={mode}")
 
     raise ValueError(f"cannot expand study={study}")

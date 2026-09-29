@@ -130,3 +130,40 @@ def kappa_calibrated(w: np.ndarray, f: np.ndarray, m: np.ndarray, tau: float) ->
 def u_eigenbounds(u: np.ndarray) -> Tuple[float, float]:
     eigs = np.linalg.eigvalsh(u)
     return float(eigs.min()), float(eigs.max())
+
+
+def posterior_cov(f: np.ndarray, prior_precision: float) -> np.ndarray:
+    """Laplace posterior covariance Σ̂ = (F + π₀ I)⁻¹ at the MAP."""
+    f = np.asarray(f, dtype=float)
+    d = f.shape[0]
+    return np.linalg.inv(f + float(prior_precision) * np.eye(d))
+
+
+def posterior_sd(phi: np.ndarray, cov: np.ndarray) -> float:
+    """σ(φ) = √(φᵀ Σ̂ φ)."""
+    phi = np.asarray(phi, dtype=float)
+    cov = np.asarray(cov, dtype=float)
+    v = float(phi @ cov @ phi)
+    return float(np.sqrt(max(v, 0.0)))
+
+
+def pessimistic_score(theta: np.ndarray, phi: np.ndarray, cov: np.ndarray, z: float) -> float:
+    """θᵀφ − z·σ(φ). Units: same as reward; penalty is z posterior SDs."""
+    mean = float(np.asarray(theta, dtype=float) @ np.asarray(phi, dtype=float))
+    sd = posterior_sd(phi, cov)
+    return mean - float(z) * sd
+
+
+def assert_pessimism_in_sd_units(
+    theta: np.ndarray, phi: np.ndarray, cov: np.ndarray, z: float, atol: float = 1e-8
+) -> float:
+    """Confirm penalty equals z·posterior_sd (C7 prereg). Returns the penalty."""
+    mean = float(np.asarray(theta, dtype=float) @ np.asarray(phi, dtype=float))
+    score = pessimistic_score(theta, phi, cov, z)
+    penalty = mean - score
+    expected = float(z) * posterior_sd(phi, cov)
+    if abs(penalty - expected) > atol:
+        raise AssertionError(
+            f"pessimism not in SD units: penalty={penalty} vs z*sd={expected}"
+        )
+    return penalty
