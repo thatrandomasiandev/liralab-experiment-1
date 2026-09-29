@@ -58,6 +58,14 @@ def _write_versions_json(work_dir, cfg):
         "rm_init_bias": float(getattr(cfg, "rm_init_bias", 0.0)),
     }
     try:
+        from nsd.versions import host_gpu_fields
+
+        info.update(host_gpu_fields())
+    except Exception as exc:  # noqa: BLE001 — never block training on versions
+        print(f"[versions] host_gpu_fields failed: {exc}")
+        info.setdefault("hostname", os.environ.get("NSD_HOSTNAME"))
+        info.setdefault("gpu_name", os.environ.get("NSD_GPU_NAME"))
+    try:
         import mujoco  # type: ignore
 
         info["mujoco"] = getattr(mujoco, "__version__", str(mujoco))
