@@ -1,17 +1,17 @@
-# ATTACKS — theory package (C6)
+# ATTACKS — theory package (C8)
 
 | # | Attack | Answer |
 |---|--------|--------|
-| A8 / F5 | Cross-time / contrast should fix drift | **Q8 FAIL (C6 SURVIVES).** Cuts ≤12% even at T=48 under exact MLE. |
-| A15 / F5 | Pessimism (checked / LCB) should fix drift | **Q9 FAIL (C6 SURVIVES).** No ≥50% cut. |
-| F6 / O41 | κ is a useful detector | **Split (C6).** Ratio κ AUROC≈0.10 FAIL. **κ_abs / κ_gated PASS** under converged MLE (REVERSED vs C5). Lead unchecked. |
-| O36 | Mistake never drifts | Softened: MLP restores Mistake drift (Q7 SURVIVES); 2d linear soft-BT drift was artifact (C6). |
-| O40 | “We have a fix for Walker” | **Reject.** Q8/Q9 still FAIL. Q10 PASS ≠ method fix. |
-| O42 | Toy soft-BT drift / “no fix” are optimization artifacts | **Partly.** 2d soft-BT drift **was** under-converged/truncated MLE. High-d drift + Q8/Q9 FAIL **survive** exact MLE. Q10 FAIL did **not** survive. |
+| A8 / F5 | Cross-time / contrast should fix drift | **Q8 FAIL** under corrected metric too (C8 unchanged). |
+| A15 / F5 | Pessimism (checked / LCB / z·SD) should fix drift | **Q9 FAIL** (C8 unchanged). |
+| F6 / O41 | κ_gated AUROC 0.945 is a real detector | **Reject.** C8 root cause: AUROC without midranks + nan→0 ties. Midrank ≈0.53. |
+| O36 / O42 | Soft-BT “drifts” in high-d toy | **Legacy regret was scale-confounded (C8 reversed).** Corrected: windowed soft-BT regret_fire drift_frac=0 in C4 cells. |
+| O40 / O43 | No toy fix / only sharp teacher | **Withdrawn for ceiling.** C8: nuisance-zeroing + θ★ cut ≥50% (nuisance_cause). Q8/Q9 still not a closed-loop fix. |
+| Sanity | Metric must reward knowing θ★ | **Now enforced** (`test_oracle_env_sanity`). |
 
 ## Hostile reviewer should reject
 
-- Pre-C6 2d soft-BT drift / H1 “soft drifts more” numbers (warm-start artifact; audited in C6).
-- Any method claim (cross-time, steer, checked_reward) as theory-backed for Walker from C3–C5.
-- Treating C4’s “recommend fixed_cross” as adopted — **explicitly withdrawn**.
-- Citing C5 Q10 FAIL after C6 REVERSED without noting κ_abs/κ_gated PASS.
+- Any C4–C7 **legacy** HD regret / soft-teacher-bottleneck number as paper evidence.  
+- C6 κ_gated AUROC 0.945.  
+- Method claims from Q8/Q9 (still FAIL).  
+- Pre-C6 2d soft-BT drift (optimization artifact).

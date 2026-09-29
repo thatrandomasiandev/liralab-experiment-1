@@ -1,0 +1,146 @@
+{
+  "sanity": {
+    "corrected_near_zero": true,
+    "legacy_not_near_zero": true,
+    "gated_demo_inflates": true
+  },
+  "c4": {
+    "d8_b0.5": {
+      "drift_frac": 0.0,
+      "mean_regret": 0.06138068091891382,
+      "drift_ci": [
+        0.0,
+        0.0
+      ],
+      "regret_ci": [
+        0.05078393879948949,
+        0.07222509632288494
+      ]
+    },
+    "d8_b1.0": {
+      "drift_frac": 0.0,
+      "mean_regret": 0.021281593027191313,
+      "drift_ci": [
+        0.0,
+        0.0
+      ],
+      "regret_ci": [
+        0.012186061485441711,
+        0.030219615622000807
+      ]
+    },
+    "d32_b0.5": {
+      "drift_frac": 0.0,
+      "mean_regret": 0.07814981355476254,
+      "drift_ci": [
+        0.0,
+        0.0
+      ],
+      "regret_ci": [
+        0.07361020538509312,
+        0.08267088642900483
+      ]
+    },
+    "d32_b1.0": {
+      "drift_frac": 0.0,
+      "mean_regret": 0.05846756511286364,
+      "drift_ci": [
+        0.0,
+        0.0
+      ],
+      "regret_ci": [
+        0.053744824409356136,
+        0.0628971368915584
+      ]
+    }
+  },
+  "ceiling_readings": {
+    "d8_b0.5": "nuisance_cause_fix_possible",
+    "d8_b1.0": "nuisance_cause_fix_possible",
+    "d32_b0.5": "nuisance_cause_fix_possible",
+    "d32_b1.0": "nuisance_cause_fix_possible"
+  },
+  "q2_immediate": {
+    "label": "immediate",
+    "n_pass_cells": 0,
+    "cells": [
+      {
+        "d": 8,
+        "beta": 0.5,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 40,
+        "pass": false
+      },
+      {
+        "d": 8,
+        "beta": 1.0,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 40,
+        "pass": false
+      },
+      {
+        "d": 32,
+        "beta": 0.5,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 40,
+        "pass": false
+      },
+      {
+        "d": 32,
+        "beta": 1.0,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 40,
+        "pass": false
+      }
+    ],
+    "overall_pass_point": false
+  },
+  "q2_delayed": {
+    "label": "delayed",
+    "n_pass_cells": 0,
+    "cells": [
+      {
+        "d": 8,
+        "beta": 0.5,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 0,
+        "pass": false
+      },
+      {
+        "d": 8,
+        "beta": 1.0,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 0,
+        "pass": false
+      },
+      {
+        "d": 32,
+        "beta": 0.5,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 0,
+        "pass": false
+      },
+      {
+        "d": 32,
+        "beta": 1.0,
+        "auroc": NaN,
+        "n_pos": 0,
+        "n_neg": 0,
+        "pass": false
+      }
+    ],
+    "overall_pass_point": false
+  },
+  "q8_pass_primary": false,
+  "q9_pass_primary": false,
+  "gated_root_cause_name": "AUROC_without_midranks_under_gated_nan_as_zero_ties",
+  "mismatches": [],
+  "replication_ok": true
+}

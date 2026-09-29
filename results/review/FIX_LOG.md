@@ -33,6 +33,15 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 
 Artifacts: `C7_PLAN.md`, `C7_RESULTS.md`, `sim_c7_summary.json`, `results/runs/c7_*`, `results/replication/c7/`.
 
+## C8 scale-invariant metric — 2026-09-29
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| C7-metric / O43 | Ceiling said only sharp teacher helps; θ★ oracle left large regret | HD softmax used raw θ̂/temp — sharpness tracked ‖θ̂‖ not direction (**environment whose metric does not reward knowing the answer**) | Unit-normalize θ̂ before softmax; regret vs π★=softmax(θ★_dir); legacy aliases kept | Sanity S1–S3 PASS corrected / FAIL legacy; C8 ceiling → **nuisance_cause**; C4 regret-drift **reversed** to 0 | closed |
+| C6-κ_gated-0.945 | Audit AUROC 0.945 unreproducible (~0.53 midrank) | `sim_c5.auroc_scores` sequential ranks **without midranks** + `use_nan_as_zero` → mass ties at 0 inflate AUROC | Document difference; guard `tests/test_auroc_midranks_guard.py`; use `nsd.stats.auroc` only | Demo broken≈0.96 vs midrank≈0.69; Q8/Q9 cuts unaffected | closed |
+
+Artifacts: `C8_PLAN.md`, `C8_RESULTS.md`, `sim_c8_summary.json`, `results/runs/c8_*`, `results/replication/c8/`.
+
 ## Iteration log (C5)
 
 ### C5 runtime iter0 — 2026-09-28
