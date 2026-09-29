@@ -152,13 +152,14 @@ def label_pair(
     return y
 
 
-def fit_bt_mle(
+def fit_bt_mle_truncated_legacy(
     deltas: np.ndarray,
     labels: np.ndarray,
     theta0: np.ndarray,
     n_steps: int = 80,
     lr: float = 0.25,
 ) -> np.ndarray:
+    """LEGACY: fixed-step mean-NLL SGD (under-converged). Keep only to reproduce pre-C6 numbers."""
     theta = theta0.astype(float).copy()
     for _ in range(n_steps):
         margins = deltas @ theta
@@ -167,6 +168,159 @@ def fit_bt_mle(
         grad = (resid[:, None] * deltas).mean(axis=0) + LAMBDA_RIDGE * theta
         theta = theta - lr * grad
     return theta
+
+
+def fit_bt_exact(
+    deltas: np.ndarray,
+    labels: np.ndarray,
+    theta0: np.ndarray | None = None,
+    prior_precision: float = 1.0,
+    grad_tol: float = 1e-8,
+    max_iter: int = 200,
+    assert_converged: bool = True,
+) -> Tuple[np.ndarray, dict]:
+    """
+    Converged BT-MLE: SUM NLL + 0.5 * prior_precision * ||θ||^2.
+    Newton–Armijo, then L-BFGS-B fallback if ||grad|| not < grad_tol.
+    Uses ALL pairs (no truncation).
+    Returns (theta, info) with info['n_iter'], info['grad_norm'], info['converged'].
+    """
+    from scipy.optimize import minimize
+
+    deltas = np.asarray(deltas, dtype=float)
+    labels = np.asarray(labels, dtype=float)
+    if deltas.ndim != 2 or len(deltas) == 0:
+        d = int(theta0.shape[0]) if theta0 is not None else 2
+        th = np.zeros(d)
+        info = {
+            "n_iter": 0,
+            "grad_norm": 0.0,
+            "converged": True,
+            "prior_precision": prior_precision,
+            "solver": "empty",
+        }
+        return th, info
+
+    n, d = deltas.shape
+    theta = (
+        np.zeros(d)
+        if theta0 is None
+        else np.asarray(theta0, dtype=float).copy()
+    )
+    if theta.shape[0] != d:
+        theta = np.zeros(d)
+
+    def nll_and_grad_hess(th: np.ndarray):
+        m = deltas @ th
+        m_clip = np.clip(m, -40.0, 40.0)
+        softplus = np.where(
+            m_clip > 0, m_clip + np.log1p(np.exp(-m_clip)), np.log1p(np.exp(m_clip))
+        )
+        loss = float(np.sum(softplus - labels * m)) + 0.5 * prior_precision * float(th @ th)
+        p = 1.0 / (1.0 + np.exp(-m_clip))
+        resid = p - labels
+        grad = deltas.T @ resid + prior_precision * th
+        w = p * (1.0 - p)
+        H = (deltas * w[:, None]).T @ deltas + prior_precision * np.eye(d)
+        return loss, grad, H
+
+    converged = False
+    gnorm = float("inf")
+    it = 0
+    solver = "newton"
+    for it in range(1, max_iter + 1):
+        loss, grad, H = nll_and_grad_hess(theta)
+        gnorm = float(np.linalg.norm(grad))
+        if gnorm < grad_tol:
+            converged = True
+            break
+        try:
+            # slight ridge for numerical stability in high-d
+            step = -np.linalg.solve(H + 1e-12 * np.eye(d), grad)
+        except np.linalg.LinAlgError:
+            step = -grad / (prior_precision + 1e-8)
+        t = 1.0
+        armijo_c = 1e-4
+        accepted = False
+        for _ in range(30):
+            th_new = theta + t * step
+            loss_new, _, _ = nll_and_grad_hess(th_new)
+            if loss_new <= loss + armijo_c * t * float(grad @ step):
+                theta = th_new
+                accepted = True
+                break
+            t *= 0.5
+        if not accepted:
+            break  # fall through to L-BFGS
+
+    if gnorm < grad_tol:
+        converged = True
+
+    if not converged:
+        solver = "lbfgs"
+
+        def fun(th: np.ndarray) -> float:
+            return nll_and_grad_hess(th)[0]
+
+        def jac(th: np.ndarray) -> np.ndarray:
+            return nll_and_grad_hess(th)[1]
+
+        res = minimize(
+            fun,
+            theta,
+            jac=jac,
+            method="L-BFGS-B",
+            options={"ftol": 1e-15, "gtol": grad_tol, "maxiter": 2000, "maxfun": 20000},
+        )
+        theta = np.asarray(res.x, dtype=float)
+        _, grad, _ = nll_and_grad_hess(theta)
+        gnorm = float(np.linalg.norm(grad))
+        it = it + int(res.nit)
+        converged = gnorm < grad_tol or bool(res.success and gnorm < 1e-6)
+        # final polish: a few Newton steps if close
+        if not converged or gnorm >= grad_tol:
+            for _ in range(50):
+                loss, grad, H = nll_and_grad_hess(theta)
+                gnorm = float(np.linalg.norm(grad))
+                if gnorm < grad_tol:
+                    converged = True
+                    break
+                try:
+                    step = -np.linalg.solve(H + 1e-12 * np.eye(d), grad)
+                except np.linalg.LinAlgError:
+                    break
+                theta = theta + step
+                it += 1
+            gnorm = float(np.linalg.norm(nll_and_grad_hess(theta)[1]))
+            converged = gnorm < grad_tol
+
+    info = {
+        "n_iter": it,
+        "grad_norm": gnorm,
+        "converged": converged,
+        "prior_precision": prior_precision,
+        "n_pairs": n,
+        "solver": solver,
+    }
+    if assert_converged and not converged:
+        raise RuntimeError(
+            f"fit_bt_exact did not converge: ||grad||={gnorm:.3e} after {it} iters "
+            f"(n={n}, d={d}, pi0={prior_precision}, solver={solver})"
+        )
+    return theta, info
+
+
+def fit_bt_mle(
+    deltas: np.ndarray,
+    labels: np.ndarray,
+    theta0: np.ndarray,
+    n_steps: int = 80,
+    lr: float = 0.25,
+    prior_precision: float = 1.0,
+) -> np.ndarray:
+    """Forward path: converged exact MLE (C6). Ignores n_steps/lr (API compat)."""
+    th, _ = fit_bt_exact(deltas, labels, theta0=theta0, prior_precision=prior_precision)
+    return th
 
 
 def fisher_kappa(

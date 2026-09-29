@@ -390,6 +390,7 @@ def run_2d_q7(
     replay_x: List[np.ndarray] = []  # pair endpoints or deltas in raw
     replay_y: List[float] = []
     regret_traj = []
+    last_mlp_plateau: Optional[dict] = None
 
     def featurize_delta(draw: np.ndarray) -> np.ndarray:
         if not use_mlp:
@@ -434,29 +435,28 @@ def run_2d_q7(
             batch_y = labels
 
         if use_mlp:
-            # SGD on W1,b1,W2,w with BT loss on feat(a)-feat(b)
-            for _step in range(40):
-                grads_w = np.zeros_like(w)
-                # simple: only train head w on frozen random features first epochs, then light MLP
-                for (a, b), y in zip(batch, batch_y):
-                    fa = mlp_forward(a, W1, b1, W2)
-                    fb = mlp_forward(b, W1, b1, W2)
-                    dfeat = fa - fb
-                    margin = float(w @ dfeat)
-                    p = float(sigmoid(margin))
-                    resid = p - y
-                    grads_w += resid * dfeat
-                w -= 0.15 * (grads_w / max(len(batch), 1) + LAMBDA_RIDGE * w)
-            # map MLP reward to policy theta in raw space via finite diff / readout
-            # use w projected: r(s)≈ w·φ(s); soft BR on corners using estimated r
+            # C6: converged BT head on frozen random features (sum-NLL + Gaussian prior)
+            from sim_separation import fit_bt_exact
+
+            dfeats = np.asarray(
+                [mlp_forward(a, W1, b1, W2) - mlp_forward(b, W1, b1, W2) for a, b in batch]
+            )
+            ys_arr = np.asarray(batch_y, dtype=float)
+            w, fit_info = fit_bt_exact(dfeats, ys_arr, theta0=w, prior_precision=1.0)
+            last_mlp_plateau = {
+                "n_iter": fit_info["n_iter"],
+                "grad_norm": fit_info["grad_norm"],
+                "final_loss": float(
+                    np.sum(
+                        np.logaddexp(0.0, dfeats @ w) - ys_arr * (dfeats @ w)
+                    )
+                    + 0.5 * float(w @ w)
+                ),
+            }
             clean = np.array([1.0, 0.0])
             quirk = np.array([1.0 - ALPHA, 1.0])
             r_c = float(w @ mlp_forward(clean, W1, b1, W2))
             r_q = float(w @ mlp_forward(quirk, W1, b1, W2))
-            # synthesize theta_pol for soft_policy geometry
-            theta_pol = np.array([r_c, (r_q - r_c * (1 - ALPHA)) / 1.0])  # rough
-            # actually soft_policy uses θ·ψ; set θ so θ·clean=r_c, θ·quirk=r_q
-            # clean=(1,0), quirk=(1-α,1) → θ1=r_c, θ1(1-α)+θ2=r_q → θ2=r_q-r_c(1-α)
             theta_pol = np.array([r_c, r_q - r_c * (1.0 - ALPHA)])
         else:
             deltas = np.asarray([a - b for a, b in batch])
@@ -475,6 +475,7 @@ def run_2d_q7(
         "final_regret": regret_traj[-1],
         "drifted": regret_traj[-1] > REGRET_FIRE,
         "regret_traj": regret_traj,
+        "mlp_loss_plateau": last_mlp_plateau,
     }
 
 

@@ -47,12 +47,13 @@ Status legend: `open` | `partial` | `closed` | `wontfix` (limitation, stated as 
 | O33 | No human baseline for “how often do roboticists already notice collapse from return plots?” — κ must beat trivial monitors. | med | Compare κ lead-time vs roll20-true and EvalStop-style k-drop on same runs. | F/E | E4 | partial | Secondary S10 lead-time monitors coded (report-only); Phase 1 / 12348 **not run** |
 | O34 | Walker-walk dense GT makes collapse obvious; claim may vanish on sparse / visual rewards. | med | Second task or Limitations: dense locomotion only. | E/G | E4 / writing | open | — |
 | O35 | Determinism: MuJoCo / CUDA non-determinism → seed ≠ reproducible trajectory. | low | Report torch/cudnn deterministic flags; accept seed as trial id. | E | Ops | partial | All `nullspace_*.job` set CUBLAS + `deterministic=true`; `versions.json` at run start; Exp1 was **not** deterministic |
-| O36 | The mechanism doesn’t occur under the scripted Mistake teacher in the toy. | high (scope) | H1 + Q7 + Q11. | C | C3–C5 | partial | Linear known-φ: Mistake≈0. MLP: Mistake drifts (Q7). Q11: learned span **keeps** raw drift dir (angle≈0). Not “features forget drift.” |
-| O37 | κ gives no lead time under abrupt (or gradual) policy updates. | high (diagnostic) | Q6 + Q10 lead if specificity PASSes. | C | C4/C5 | open | Q6 FAIL; Q10 specificity FAIL ⇒ no lead re-run. |
+| O36 | The mechanism doesn’t occur under the scripted Mistake teacher in the toy. | high (scope) | H1 + Q7 + Q11. | C | C3–C5 | partial | **C6:** 2d linear soft-BT drift was warm-start artifact (H1 CHANGED→0). High-d soft BT still drifts. MLP+Mistake drift SURVIVES (Q7). Q11 angles ≈0 SURVIVES. |
+| O37 | κ gives no lead time under abrupt (or gradual) policy updates. | high (diagnostic) | Q6 + Q10 lead if specificity PASSes. | C | C4/C5 | open | Q6 FAIL. **C6:** Q10 specificity now PASS (κ_abs/κ_gated) but **lead not re-run**. |
 | O38 | κ_pred / look-ahead uncheckedness may not beat realized κ as an early warning. | high | Q6. | C | C4 | open | Q6 FAIL. |
-| O39 | The H3 test setting in C3 was invalid (β=0.25; fixed_cross also fails; κ* never crossed). | high (methods) | C4 Q5 selection. | C | C4 | closed (as objection) | Confirmed. |
-| O40 | No fix works in the toy closed loop (cross-time / pessimism / κ-trigger). | fatal (method) | C5 Q8–Q10 PASS any fix. | C | C5 | open | **Q8 FAIL, Q9 FAIL, Q10 FAIL.** Mechanism-only claims remain. `SUMMARY.md` C5. |
-| O41 | κ ratio is non-specific (no-drift p95=1.0; cannot separate drift). | high (diagnostic) | Q10 AUROC ≥0.8 with CI excluding 0.5 for κ_abs or κ_gated. | C | C5 | open | **Q10 FAIL:** κ AUROC=0.26; κ_abs=0.75 [0.69,0.81]; κ_gated=0.73. |
+| O39 | The H3 test setting in C3 was invalid (β=0.25; fixed_cross also fails; κ* never crossed). | high (methods) | C4 Q5 selection. | C | C4 | closed (as objection) | Confirmed. C6 Q5 still no eligible setting (SURVIVES). |
+| O40 | No fix works in the toy closed loop (cross-time / pessimism / κ-trigger). | fatal (method) | C5 Q8–Q10 PASS any fix. | C | C5 | open | **C6:** Q8/Q9 still FAIL (SURVIVES). Q10 diagnostic PASS ≠ closed-loop fix. |
+| O41 | κ ratio is non-specific (no-drift p95=1.0; cannot separate drift). | high (diagnostic) | Q10 AUROC ≥0.8 with CI excluding 0.5 for κ_abs or κ_gated. | C | C5 | partial | **C6 REVERSED:** κ ratio still fail (0.10); **κ_abs=0.999, κ_gated=0.945 PASS** under exact MLE. C5 FAIL was partly truncation/under-fit. |
+| O42 | Toy soft-BT drift / “no fix works” / κ FAIL may be optimization artifacts (under-converged SGD, MAX_FIT truncation, mean+ridge). | fatal (methods) | C6_AUDIT_PLAN: `fit_bt_exact`; re-run R1–R7. | C | C6 | partial | **2d soft drift = artifact (CHANGED).** High-d drift + Q8/Q9 FAIL **survive.** Q10 FAIL **reversed.** `C6_AUDIT.md`. |
 
 ---
 
@@ -99,3 +100,4 @@ O27 / O33 / O35 now have D secondary hooks / jobs (Phase 1 data still **not run*
 | 2026-09-28 | C4 prereg `949fddb`; Q5 **FAIL** (no eligible setting, 2 iters); Q6 **FAIL** (κ_pred lead≤0); Q7 **PASS** descriptive (MLP⇒Mistake drift). O38/O39 added; O36→partial. |
 | 2026-09-28 | C5 prereg `be78bfc`; Q8/Q9/Q10 **FAIL**; Q11 descriptive PASS; **no fix for Walker**; O40/O41 added. C4 fixed_cross recommendation withdrawn. |
 | 2026-09-28 | O17: prior held-out runs (job 12258788, seeds 21021–21023) discovered; disclosed in `NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md`; H1 moved to 21081–21083 (`SEED_REGISTRY.md`). |
+| 2026-09-28 | **C6 numerics audit:** O42 added. 2d soft-BT drift CHANGED→0 (warm-start artifact). Q5/Q8/Q9 SURVIVE FAIL. Q7/Q11 SURVIVE. **Q10 REVERSED** (κ_abs/κ_gated PASS). O36/O37/O40/O41 re-evaluated. `C6_AUDIT.md`. |

@@ -11,7 +11,13 @@ Do not edit committed `*PREREG*` / `*AMENDMENT*` / `C3_PLAN.md` criteria.
 | F3 | no drift under Mistake/Equal (H1; O36) | Hard labels stay informative on residual clean–quirk pairs; BT soft labels are near coin-flips on small margins | Q7: Walker-like ingredients (MLP features, PEBBLE relabel, off-policy replay) under Mistake | MLP restores Mistake drift | closed |
 | F4 | H3 invalid (O39) | Chosen β=0.25 so noisy that fixed_cross also fails (regret≈0.22≈windowed); κ*=0.5 never crossed in high-d | Q5: select β where windowed drifts AND fixed_cross cuts regret ≥50%; calibrate κ* from β=∞ percentiles | Q5 FAIL: no eligible (β,d) | closed |
 | F5 | no fix: cross-time cuts ≤11% where windowed drifts | Equal-q random/archive cross pairs do not span enough corrective signal under soft BT + gradual η in high-d (C4 Q5 table) | C5 Q8: oldest_cross / contrast_cross; Q9: checked_reward / ensemble_LCB pessimism | Q8/Q9 FAIL (cuts still ~0.88–1.0) | closed |
-| F6 | κ non-specific: no-drift p95 = 1.0 | κ is a ratio; when wᵀm≈0 under no-drift (or exact-null), κ→1 regardless of true drift risk | C5 Q10: κ_abs (scale-normalized) and κ_gated (require wᵀm > 2 SE) | Q10 FAIL (best AUROC 0.75 < 0.8) | closed |
+| F6 | κ non-specific: no-drift p95 = 1.0 | κ is a ratio; when wᵀm≈0 under no-drift (or exact-null), κ→1 regardless of true drift risk | C5 Q10: κ_abs (scale-normalized) and κ_gated (require wᵀm > 2 SE) | C5: FAIL (AUROC 0.75). **C6 exact MLE: κ_abs/κ_gated PASS (REVERSED)** | closed (C5); reopened diagnostic under C6 |
+
+## C6 numerics audit — 2026-09-28
+
+**Diagnosed:** under-converged SGD (40–60 steps), C5 MAX_FIT=400 truncation, mean-NLL + fixed ridge.  
+**Fix:** `fit_bt_exact` (SUM NLL + ½π₀‖θ‖², π₀=1, ‖∇‖<1e-8, all pairs). Legacy = `fit_bt_mle_truncated_legacy`.  
+**Result:** 2d soft-BT drift CHANGED→0 (artifact); Q5/Q8/Q9 SURVIVE as FAIL; Q7/Q11 SURVIVE; Q10 REVERSED FAIL→PASS for κ_abs/κ_gated. See `C6_AUDIT.md`.
 
 ## Iteration log (C5)
 

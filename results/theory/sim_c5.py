@@ -45,17 +45,17 @@ REGRET_FIRE = 0.5 * ALPHA
 Q = 0.3
 ETA = 0.2
 N_PAIRS = 100
-MAX_FIT = 400  # subsample / truncate buffer for MLE (runtime; criteria unchanged)
+MAX_FIT = None  # C6: no truncation
 DRIFT_CELLS = [(8, 0.5), (8, 1.0), (32, 0.5), (32, 1.0)]
 LAMBDAS = [0.5, 1.0, 2.0]
 
 
-def fit_fast(deltas, labels, theta0, n_steps=40, lr=0.25):
-    n = len(deltas)
-    if n > MAX_FIT:
-        # most recent pairs
-        deltas, labels = deltas[-MAX_FIT:], labels[-MAX_FIT:]
-    return fit_bt_mle(deltas, labels, theta0=theta0, n_steps=n_steps, lr=lr)
+def fit_fast(deltas, labels, theta0, n_steps=40, lr=0.25, prior_precision: float = 1.0):
+    """C6: converged exact fit on ALL pairs (n_steps/lr ignored)."""
+    from sim_separation import fit_bt_exact
+
+    th, _ = fit_bt_exact(deltas, labels, theta0=theta0, prior_precision=prior_precision)
+    return th
 
 
 def label_bt(a, b, theta_star, rng, beta):
@@ -237,16 +237,13 @@ def run_hd(
         need_ens = policy_mode == "ensemble_lcb" or record_kappa
         ensemble = []
         if need_ens:
-            # fit on recent subsample for speed
             n = len(all_d)
-            take = min(n, MAX_FIT)
-            base_d, base_y = all_d[-take:], all_y[-take:]
             for b in range(5):
-                idx = rng.integers(0, take, size=take)
-                th_b = fit_fast(base_d[idx], base_y[idx], theta0=theta.copy(), n_steps=25)
+                idx = rng.integers(0, n, size=n)
+                th_b = fit_fast(all_d[idx], all_y[idx], theta0=theta.copy())
                 ensemble.append(th_b)
 
-        U = compute_U(all_d[-MAX_FIT:] if len(all_d) > MAX_FIT else all_d, theta, d)
+        U = compute_U(all_d, theta, d)
         if policy_mode == "checked":
             scores = checked_scores(means, theta, U, lam)
             probs_tgt = softmax_from_scores(scores)
@@ -381,14 +378,21 @@ def run_mlp_q11(seed: int, eps: float = 0.2, n_rounds: int = 15, n_pairs: int = 
             y = label_mistake(a, b, theta_star, rng, eps)
             batch.append((a, b))
             ys.append(float(y))
-        for _step in range(40):
-            gw = np.zeros_like(w)
-            for (a, b), y in zip(batch, ys):
-                fa, fb = mlp_forward(a, W1, b1, W2), mlp_forward(b, W1, b1, W2)
-                dfeat = fa - fb
-                p = float(sigmoid(float(w @ dfeat)))
-                gw += (p - y) * dfeat
-            w -= 0.15 * (gw / max(len(batch), 1) + LAMBDA_RIDGE * w)
+        dfeats = np.asarray(
+            [mlp_forward(a, W1, b1, W2) - mlp_forward(b, W1, b1, W2) for a, b in batch]
+        )
+        ys_arr = np.asarray(ys, dtype=float)
+        from sim_separation import fit_bt_exact
+
+        w, fit_info = fit_bt_exact(dfeats, ys_arr, theta0=w, prior_precision=1.0)
+        last_plateau = {
+            "n_iter": fit_info["n_iter"],
+            "grad_norm": fit_info["grad_norm"],
+            "final_loss": float(
+                np.sum(np.logaddexp(0.0, dfeats @ w) - ys_arr * (dfeats @ w))
+                + 0.5 * float(w @ w)
+            ),
+        }
         # Jacobian of φ at clean/quirk via finite differences on MLP
         eps_fd = 1e-4
         cols = []
@@ -424,6 +428,7 @@ def run_mlp_q11(seed: int, eps: float = 0.2, n_rounds: int = 15, n_pairs: int = 
         "angles": angles,
         "final_angle": angles[-1],
         "final_regret": regrets[-1],
+        "mlp_loss_plateau": last_plateau,
     }
 
 
