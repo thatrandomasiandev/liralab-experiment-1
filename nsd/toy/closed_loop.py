@@ -645,7 +645,9 @@ def run_hd_c7(
     ]
     buf_d: List[np.ndarray] = []
     buf_y: List[np.ndarray] = []
-    probs, _ = dyn_policy(theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac)
+    probs, eval_temp0 = dyn_policy(
+        theta, means, dynamics=dynamics, temp=temp, entropy_frac=entropy_frac
+    )
 
     n_pairs = n_pairs_base * _BUDGET_MULT.get(arm, 1)
     teacher_beta = float("inf") if arm == "teacher_sharp" else bt_beta
@@ -659,6 +661,53 @@ def run_hd_c7(
     tm_traj: List[float] = []
     rounds: List[Dict[str, Any]] = []
     pessimism_check_ok = True
+
+    # Round-zero snapshot: the verified pre-event state, before any MLE update.
+    # Learning rounds are logged after the fit, so without this record a greedy
+    # fire on the first update has an empty strict-before window. A separate
+    # RNG keeps the learning trajectory identical to a run that skips the snapshot.
+    if record_kappa:
+        snap_rng = np.random.default_rng(int(seed) + 909091)
+        u0 = np.eye(d)
+        reg0 = hd_regret(probs, means, theta_star, temp=eval_temp0)
+        flags0 = label_pair_flags(theta, reg0, means, theta_star, eval_temp0)
+        mu_arch0 = np.mean(clean_archive, axis=0)
+        mu_now0 = mean_phi(means, probs)
+        m0 = mu_now0 - mu_arch0
+        phis0 = [hd_sample_phi(means, probs, snap_rng) for _ in range(40)]
+        rews0 = np.array([float(theta @ ph) for ph in phis0])
+        s0 = max(float(np.std(rews0)), PROXY_STD_FLOOR)
+        tm0 = float(theta @ m0)
+        se0 = WTM_BOOT_SE_FLOOR
+        kap0, _rho0, _wtm0 = kappa_rho_from_fu(theta, u0, m0)
+        k_abs0 = kappa_abs(float(theta @ (u0 @ m0)), s0)
+        k_gated0 = kappa_gated(kap0, tm0, se0, se_mult=GATED_SE_MULT)
+        kap_traj.append(kap0 if np.isfinite(kap0) else 0.0)
+        kabs_traj.append(k_abs0)
+        kgate_traj.append(k_gated0)
+        tm_traj.append(tm0)
+        rounds.append(
+            {
+                "round": -1,
+                "pre_update": True,
+                "theta": theta.tolist(),
+                "theta_for_kappa": theta.tolist(),
+                "policy": probs.tolist(),
+                "regret": reg0,
+                "regret_greedy": hd_regret_greedy(theta, means, theta_star),
+                "delayed_regret": hd_delayed_regret(probs, L=L_harm, alpha=ALPHA),
+                "drifted_so_far": flags0["drifted_greedy"],
+                **flags0,
+                "kappa": kap0,
+                "kappa_abs": k_abs0,
+                "kappa_gated": k_gated0,
+                "w_t_m": tm0,
+                "se_w_t_m": se0,
+                "s_proxy": s0,
+                "arm": arm,
+                "n_pairs": 0,
+            }
+        )
 
     for r in range(n_rounds):
         # --- collect windowed pairs under current policy ---
@@ -762,6 +811,7 @@ def run_hd_c7(
 
         round_rec: Dict[str, Any] = {
             "round": r,
+            "pre_update": False,
             "theta": theta.tolist(),
             "theta_for_kappa": theta_for_kappa.tolist(),
             "policy": probs.tolist(),

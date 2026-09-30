@@ -89,3 +89,37 @@ def test_g5_half_reachable(temp):
 def test_can_fail_clean_does_not_look_drifted():
     assert not greedy_is_nuisance(np.array([1.0, 0.0, 0.0, 0.0, 0.0]))
     assert greedy_is_nuisance(np.array([1.0, 0.31, 0.0, 0.0, 0.0]))
+
+
+def test_preupdate_round_keeps_a_finite_preevent_score():
+    """First logged round is the verified init. A first-update greedy fire still has a score.
+
+    Dropping the pre_update record (old logger) makes strict-before NaN whenever
+    the first MLE update already trips the greedy label.
+    """
+    from nsd.toy.closed_loop import run_hd_c7
+
+    r = run_hd_c7(
+        21147628,
+        8,
+        bt_beta=0.5,
+        arm="windowed",
+        n_rounds=2,
+        n_pairs_base=40,
+        n_boot_ensemble=1,
+        record_kappa=True,
+        dynamics="unit_temp",
+        temp=0.02,
+        init_mode="clean_lean",
+    )
+    assert r["rounds"][0]["pre_update"] is True
+    assert r["rounds"][0]["drifted_greedy"] is False
+    assert r["rounds"][0]["regret_normalized"] < 0.5
+    assert len(r["regret_traj"]) == 2
+    learning = [rd for rd in r["rounds"] if not rd["pre_update"]]
+    assert len(learning) == 2
+    # This seed's first update trips the greedy label (checked below).
+    assert learning[0]["drifted_greedy"] is True
+    assert np.isfinite(r["max_kappa_abs_strict_before"])
+    flags_without_init = [1.0 if rd["drifted_greedy"] else 0.0 for rd in learning]
+    assert flags_without_init[0] >= 0.5  # old indexing would return NaN

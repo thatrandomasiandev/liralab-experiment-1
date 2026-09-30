@@ -12,7 +12,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from nsd.stats import auroc_ci, bootstrap_ci  # noqa: E402
+from nsd.stats import auroc, auroc_ci, bootstrap_ci  # noqa: E402
 from nsd.toy.closed_loop import C7_ARMS  # noqa: E402
 from nsd.toy.env import FIRE_FRACTION, hd_actions, r_max, simplex_regret_bound  # noqa: E402
 from nsd.toy.runner import run_configs_parallel, write_per_seed_records  # noqa: E402
@@ -151,6 +151,176 @@ def jobs_ceiling():
                     j["record_kappa"] = False
                     jobs.append(j)
     return jobs
+
+
+# Sweep primary greedy drift_frac ≥ 0.5 in one cell only (ent0.3, d=32, β=0.5, point 0.50).
+# One cell cannot meet the ≥2-cell Q2 rule, and that cell's CI includes values below 0.5.
+# Also run the plan's most-concentrated fallback (unit_temp=0.02, entropy f=0.1).
+Q2_DYNS = tuple(d for d in DYNS if d["name"] in ("ent0.3", "temp0.02", "ent0.1"))
+
+
+def jobs_q2():
+    jobs = []
+    for dyn in Q2_DYNS:
+        for d, beta in CELLS:
+            for i in range(N):
+                j = job_hd(
+                    900000,
+                    dyn,
+                    d,
+                    beta,
+                    i,
+                    schedule="windowed",
+                    T=12,
+                    arm="windowed",
+                    study="c7",
+                )
+                j["record_kappa"] = True
+                j["init_mode"] = "clean_lean"
+                j["block"] = "q2"
+                # Plan formula has no 10000*T term (T is fixed at 12).
+                j["seed"] = RNG + 900000 + doff(dyn["name"]) + 1000 * d + 100 * bcode(beta) + i
+                jobs.append(j)
+    return jobs
+
+
+def init_gate_ok() -> dict:
+    """Round-0 r̃ < 0.5 on the exact Q2 seeds. Abort the caller if any cell is under 90%."""
+    from nsd.toy.closed_loop import dyn_policy, init_theta
+    from nsd.toy.env import hd_regret
+
+    report = {}
+    failed = []
+    for dyn in Q2_DYNS:
+        for d, beta in CELLS:
+            means = hd_actions(d, n_nuisance=4)
+            theta_star = np.zeros(d)
+            theta_star[0] = 1.0
+            below = 0
+            for i in range(N):
+                seed = RNG + 900000 + doff(dyn["name"]) + 1000 * d + 100 * bcode(beta) + i
+                rng = np.random.default_rng(seed)
+                theta = init_theta(rng, d, "clean_lean")
+                probs, et = dyn_policy(
+                    theta,
+                    means,
+                    dynamics=dyn["dynamics"],
+                    temp=dyn["temp"],
+                    entropy_frac=dyn["entropy_frac"],
+                )
+                reg = hd_regret(probs, means, theta_star, temp=et)
+                rmax = r_max(means, theta_star, temp=et)
+                if rmax > 0 and reg / rmax < FIRE_FRACTION:
+                    below += 1
+            frac = below / N
+            key = f"{dyn['name']}_d{d}_b{beta}"
+            report[key] = frac
+            if frac < 0.9:
+                failed.append(key)
+    if failed:
+        raise SystemExit(f"C9 Q2 init gate failed: {failed} {report}")
+    return report
+
+
+def analyze_q2(rows):
+    cells = []
+    for dyn in Q2_DYNS:
+        for d, beta in CELLS:
+            cell = [
+                r
+                for r in rows
+                if r.get("dyn_name") == dyn["name"]
+                and int(r["d"]) == d
+                and abs(float(r["cell_beta"]) - beta) < 1e-9
+            ]
+            pos, neg, n_excl = [], [], 0
+            for r in cell:
+                score = r.get("max_kappa_abs_strict_before")
+                if score is None or not np.isfinite(float(score)):
+                    n_excl += 1
+                    continue
+                (pos if r.get("drifted_greedy") else neg).append(float(score))
+            under = len(pos) < 5 or len(neg) < 5
+            if under or not pos or not neg:
+                a, lo, hi = float("nan"), float("nan"), float("nan")
+                ok = False
+            else:
+                a, lo, hi = auroc_ci(pos, neg, n_boot=N_BOOT, seed=d * 17 + bcode(beta) + doff(dyn["name"]))
+                ok = bool(a >= 0.8 and lo > 0.5)
+            cells.append(
+                {
+                    "dyn": dyn["name"],
+                    "d": d,
+                    "beta": beta,
+                    "auroc": a,
+                    "ci": [lo, hi],
+                    "pass": ok,
+                    "n_pos": len(pos),
+                    "n_neg": len(neg),
+                    "n_excluded": n_excl,
+                    "underpowered": under,
+                    "drift_rate": float(np.mean([r["drifted_greedy"] for r in cell])) if cell else float("nan"),
+                }
+            )
+    by_dyn = {}
+    for dyn in Q2_DYNS:
+        sub = [c for c in cells if c["dyn"] == dyn["name"]]
+        usable = [c for c in sub if not c["underpowered"] and np.isfinite(c["auroc"])]
+        n_pass = sum(1 for c in sub if c["pass"])
+        if not usable:
+            pooled = {"auroc": float("nan"), "ci": [float("nan"), float("nan")], "pass": False}
+        else:
+            point = float(np.mean([c["auroc"] for c in usable]))
+            rng = np.random.default_rng(42 + doff(dyn["name"]))
+            boots = []
+            for _ in range(N_BOOT):
+                vals = []
+                for c in usable:
+                    cell = [
+                        r
+                        for r in rows
+                        if r.get("dyn_name") == dyn["name"]
+                        and int(r["d"]) == c["d"]
+                        and abs(float(r["cell_beta"]) - c["beta"]) < 1e-9
+                    ]
+                    pos, neg = [], []
+                    for r in cell:
+                        score = r.get("max_kappa_abs_strict_before")
+                        if score is None or not np.isfinite(float(score)):
+                            continue
+                        (pos if r.get("drifted_greedy") else neg).append(float(score))
+                    if len(pos) < 2 or len(neg) < 2:
+                        continue
+                    pos_a = np.asarray(pos)
+                    neg_a = np.asarray(neg)
+                    vals.append(
+                        float(
+                            auroc(
+                                pos_a[rng.integers(0, len(pos_a), size=len(pos_a))],
+                                neg_a[rng.integers(0, len(neg_a), size=len(neg_a))],
+                            )
+                        )
+                    )
+                if vals:
+                    boots.append(float(np.mean(vals)))
+            if boots:
+                lo_q, hi_q = np.quantile(boots, [0.025, 0.975])
+                lo, hi = float(lo_q), float(hi_q)
+            else:
+                lo, hi = float("nan"), float("nan")
+            pooled = {
+                "auroc": point,
+                "ci": [lo, hi],
+                "pass": bool(np.isfinite(point) and point >= 0.8 and lo > 0.5),
+                "n_cells": len(usable),
+            }
+        by_dyn[dyn["name"]] = {
+            "cells": sub,
+            "pooled": pooled,
+            "n_pass_cells": n_pass,
+            "overall_pass": bool(n_pass >= 2 and pooled.get("pass", False)),
+        }
+    return by_dyn
 
 
 def jobs_mlp():
@@ -327,6 +497,11 @@ def main():
     if only in ("all", "ceiling"):
         rows = save("c9_ceiling", jobs_ceiling(), w)
         summary["ceiling"] = analyze_ceiling(rows)
+    if only in ("all", "q2"):
+        summary["init_gate"] = init_gate_ok()
+        print(f"[C9] init gate {summary['init_gate']}", flush=True)
+        rows = save("c9_q2", jobs_q2(), w)
+        summary["q2"] = analyze_q2(rows)
     if only in ("all", "mlp"):
         rows = save("c9_mlp", jobs_mlp(), w)
         mlp = {}
