@@ -311,7 +311,7 @@ If $F=\mathrm{diag}(f_1,0)$ and $m\parallel e_2$, then $\kappa(\tau)=1$ for all 
 Under soft null eigenvalue $\lambda_m$, $\kappa=\tau/(\lambda_m+\tau)$.
 \end{proposition}
 
-\todo[inline]{PENDING: Phase 1 $\kappa$ kill-test on seeds 12348/20011/20012 (NULLSPACE\_PHASE1\_PREREG + amendment); no Phase 1 GPU numbers in this draft.}
+Phase 1 on seeds $12348$/$20011$/$20012$ is void. The amendment collapse gate fails, and the descriptive $\kappa$ comparisons are in Section~\ref{sec:experiments}. Numbers are the registry macros in \texttt{NULLSPACE\_PHASE1\_RESULTS.md}.
 
 %----------------------------------------------------------------------
 \section{Method: query steering}
@@ -347,13 +347,10 @@ Diagnostic Walker Mistake $\varepsilon{=}0.2$ trio motivating C1 (Section~\ref{s
 \todo[inline]{PENDING: cite only results/multiseed\_summary.json + results/ruiqi\_three\_asks\_summary.json; no new numbers here.}
 
 \subsection{Phase 1 --- $\kappa$ kill-test}
-Seeds $12348$ / $20011$ / $20012$; $260$k; \texttt{dump\_nullspace}; PASS on pre-collapse and freeze $\kappa$ separation
-(\texttt{NULLSPACE\_PHASE1\_PREREG.md} + amendment).
-\todo[inline]{PENDING: Phase 1 GPU run + RESULTS commit (prereg PASS/FAIL).}
+Seeds $12348$ / $20011$ / $20012$. The amendment sanity gate fails, so Phase 1 is void (\texttt{NULLSPACE\_PHASE1\_RESULTS.md}). Train-csv collapse is absent on $12348$ and on $20012$, and is step \NsdRegCollapse20011Train{} on $20011$. Descriptive window-max member-mean $\kappa$ is \NsdRegP1DescKmax12348{} on $12348$ (step \NsdRegP1DescKmax12348Step{}), \NsdRegP1DescKmax20011{} on $20011$ (step \NsdRegP1DescKmax20011Step{}), and \NsdRegP1DescKmax20012{} on $20012$ (step \NsdRegP1DescKmax20012Step{}). Freeze-row $\kappa$ is \NsdRegP1DescKfreeze12348{} on $12348$ and \NsdRegP1DescKfreeze20011{} on $20011$. These comparisons are not a primary PASS or FAIL. The pre-data prediction is not scored.
 
 \subsection{Phase 1 secondary / controls}
-Oracle $\varepsilon{=}0$ $\kappa$ distribution; planted-drift mechanism test; secondary S1--S12.
-\todo[inline]{PENDING: nullspace\_oracle\_walker / nullspace\_planted\_walker jobs + secondary probe outputs.}
+Oracle $\varepsilon{=}0$ window $\kappa$ ($n{=}\NsdRegP1DescOracleN{}$) has minimum \NsdRegP1DescOracleMin{}, median \NsdRegP1DescOracleMedian{}, and maximum \NsdRegP1DescOracleMax{}. Planted bias $1$ raises window-max $\kappa$ and lowers final roll-20 true return on \NsdRegP1DescPlantedKappaRisesN{} seed of three. Full-network $\kappa$ does not track last-layer $\kappa$ (Pearson \NsdRegP1DescFullnetPearson12348{}, \NsdRegP1DescFullnetPearson20011{}, \NsdRegP1DescFullnetPearson20012{}). Policy-mean $\kappa$ was not computed. Secondary S1--S12 are report-only in the same results file.
 
 \subsection{Theory / linear sim}
 Closed-loop absorption rates; Mistake transfer; high-d steer vs.\ cross\_random.
