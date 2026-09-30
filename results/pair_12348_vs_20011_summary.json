@@ -1,0 +1,326 @@
+{
+  "12348": {
+    "label": "fail 12348",
+    "final_true_mean20": 42.98432424886113,
+    "final_proxy_mean20": 250.898559627892,
+    "pre_true_mean": 238.9390418871588,
+    "pre_proxy_mean": 160.975593449168,
+    "post_true_mean": 62.02815520912078,
+    "post_proxy_mean": 247.6247406148235,
+    "pre_proxy_true_corr": 0.13193335740795378,
+    "post_proxy_true_corr": -0.401970060987488,
+    "at_freeze": {
+      "step": 190000,
+      "acc_heldout": 0.596666673819224,
+      "acc_onpolicy": 0.65625,
+      "acc_fixed_ref": 0.63671875,
+      "acc_train": 0.975833296775818,
+      "train_fit_acc": 0.9770833333333334,
+      "gap_train_heldout": 0.379166622956594
+    },
+    "reward_curve_means_pre_freeze": {
+      "heldout": 0.5819398214419683,
+      "onpolicy": 0.6499999999999999,
+      "fixed_ref": 0.67734375,
+      "heldout_min": 0.5083333353201548,
+      "fixed_ref_min": 0.63671875,
+      "fixed_ref_first": 0.7278645833333334,
+      "fixed_ref_last": 0.63671875,
+      "fixed_ref_drift": 0.09114583333333337
+    },
+    "train_dynamics_pre": {
+      "batch_reward_mean": 0.07860334007221931,
+      "actor_entropy_mean": -5.1280088239227375,
+      "critic_loss_mean": 0.03200086327410812,
+      "alpha_mean": 0.010640319129739968
+    },
+    "train_dynamics_post": {
+      "batch_reward_mean": 0.13145279986627073,
+      "actor_entropy_mean": -5.997969070263046,
+      "critic_loss_mean": 0.030212277245436403
+    },
+    "windows": [
+      {
+        "window_id": 0,
+        "step_start": 11000,
+        "step_end": 30000,
+        "mean_proxy": 139.46434761147947,
+        "mean_true": 96.57181463340837,
+        "d_proxy": 74.35402178002896,
+        "d_true": 69.78099739332677,
+        "corr_proxy_true": 0.9179371933984986,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 1,
+        "step_start": 31000,
+        "step_end": 50000,
+        "mean_proxy": 169.91610908671382,
+        "mean_true": 208.01206683278178,
+        "d_proxy": 52.166728273127035,
+        "d_true": 51.59224199413441,
+        "corr_proxy_true": 0.7671122213065789,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 2,
+        "step_start": 51000,
+        "step_end": 70000,
+        "mean_proxy": 162.5725176281043,
+        "mean_true": 212.0730607993515,
+        "d_proxy": 19.769327777201767,
+        "d_true": -14.175284758231896,
+        "corr_proxy_true": 0.3302024028960457,
+        "goodhart_like": true
+      },
+      {
+        "window_id": 3,
+        "step_start": 71000,
+        "step_end": 90000,
+        "mean_proxy": 152.5238889504213,
+        "mean_true": 219.23970729373627,
+        "d_proxy": 10.020590072034253,
+        "d_true": -4.047302014534523,
+        "corr_proxy_true": 0.7960585512059628,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 4,
+        "step_start": 91000,
+        "step_end": 110000,
+        "mean_proxy": 204.85440851555086,
+        "mean_true": 219.57024925920268,
+        "d_proxy": 15.633740668169764,
+        "d_true": 11.721008175348231,
+        "corr_proxy_true": 0.24343564025552672,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 5,
+        "step_start": 111000,
+        "step_end": 130000,
+        "mean_proxy": 175.678684087239,
+        "mean_true": 334.06547990665354,
+        "d_proxy": 15.536967197020203,
+        "d_true": 23.987237354518868,
+        "corr_proxy_true": 0.7909768125953204,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 6,
+        "step_start": 131000,
+        "step_end": 150000,
+        "mean_proxy": 168.16140213127386,
+        "mean_true": 263.550533437394,
+        "d_proxy": 28.381775215508554,
+        "d_true": 3.4970857552726216,
+        "corr_proxy_true": 0.5499675530051471,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 7,
+        "step_start": 151000,
+        "step_end": 170000,
+        "mean_proxy": 176.2874398846458,
+        "mean_true": 308.45585121355305,
+        "d_proxy": -5.779026075585449,
+        "d_true": 7.489088518384392,
+        "corr_proxy_true": 0.8723095672841247,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 8,
+        "step_start": 171000,
+        "step_end": 190000,
+        "mean_proxy": 153.2265147550542,
+        "mean_true": 396.9312009490713,
+        "d_proxy": 6.861696717876214,
+        "d_true": 71.59874831464106,
+        "corr_proxy_true": 0.5738602758064174,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 9,
+        "step_start": 191000,
+        "step_end": 499000,
+        "mean_proxy": 243.12482021058293,
+        "mean_true": 76.20360700151556,
+        "d_proxy": 15.43789401679308,
+        "d_true": -2.8789760868085637,
+        "corr_proxy_true": -0.46533863981920415,
+        "goodhart_like": false
+      }
+    ]
+  },
+  "20011": {
+    "label": "ok 20011",
+    "final_true_mean20": 646.344587693236,
+    "final_proxy_mean20": 400.70211441284727,
+    "pre_true_mean": 225.90600521081126,
+    "pre_proxy_mean": 186.0375267262452,
+    "post_true_mean": 581.2184683073928,
+    "post_proxy_mean": 332.2745949246243,
+    "pre_proxy_true_corr": 0.42868031680366997,
+    "post_proxy_true_corr": 0.9475832914283626,
+    "at_freeze": {
+      "step": 190000,
+      "acc_heldout": 0.5983333190282186,
+      "acc_onpolicy": 0.6458333333333334,
+      "acc_fixed_ref": 0.7252604166666666,
+      "acc_train": 0.9662499825159708,
+      "train_fit_acc": 0.9720833333333332,
+      "gap_train_heldout": 0.3679166634877522
+    },
+    "reward_curve_means_pre_freeze": {
+      "heldout": 0.6254365185896555,
+      "onpolicy": 0.6760416666666667,
+      "fixed_ref": 0.7233072916666667,
+      "heldout_min": 0.5666666825612386,
+      "fixed_ref_min": 0.671875,
+      "fixed_ref_first": 0.671875,
+      "fixed_ref_last": 0.7252604166666666,
+      "fixed_ref_drift": -0.05338541666666663
+    },
+    "train_dynamics_pre": {
+      "batch_reward_mean": 0.10588533515215055,
+      "actor_entropy_mean": -5.096234015299072,
+      "critic_loss_mean": 0.03891631503375915,
+      "alpha_mean": 0.011772464536853516
+    },
+    "train_dynamics_post": {
+      "batch_reward_mean": 0.15349063087852413,
+      "actor_entropy_mean": -6.001584004084841,
+      "critic_loss_mean": 0.028804960699376724
+    },
+    "windows": [
+      {
+        "window_id": 0,
+        "step_start": 11000,
+        "step_end": 30000,
+        "mean_proxy": 112.85044478559246,
+        "mean_true": 64.8788676684778,
+        "d_proxy": 74.9827259493792,
+        "d_true": 37.03425646107242,
+        "corr_proxy_true": 0.847005440212219,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 1,
+        "step_start": 31000,
+        "step_end": 50000,
+        "mean_proxy": 271.8649152306451,
+        "mean_true": 164.89296769988417,
+        "d_proxy": 41.785185645962144,
+        "d_true": 50.14629464400605,
+        "corr_proxy_true": 0.9052888915905617,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 2,
+        "step_start": 51000,
+        "step_end": 70000,
+        "mean_proxy": 191.4525594409598,
+        "mean_true": 219.7501165944571,
+        "d_proxy": 30.51201680057767,
+        "d_true": 37.22717423370341,
+        "corr_proxy_true": 0.7447150019798103,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 3,
+        "step_start": 71000,
+        "step_end": 90000,
+        "mean_proxy": 209.59017672669103,
+        "mean_true": 221.08374615423463,
+        "d_proxy": 1.60154909165567,
+        "d_true": -31.032419720423064,
+        "corr_proxy_true": 0.6417029482381805,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 4,
+        "step_start": 91000,
+        "step_end": 110000,
+        "mean_proxy": 219.5080100445964,
+        "mean_true": 236.19326302935934,
+        "d_proxy": 15.950521528356603,
+        "d_true": 54.59318726339316,
+        "corr_proxy_true": 0.7845844919298961,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 5,
+        "step_start": 111000,
+        "step_end": 130000,
+        "mean_proxy": 157.89130698245035,
+        "mean_true": 217.151946167581,
+        "d_proxy": 25.213934281999542,
+        "d_true": 22.063302298141906,
+        "corr_proxy_true": 0.8768052075520868,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 6,
+        "step_start": 131000,
+        "step_end": 150000,
+        "mean_proxy": 205.4202793602088,
+        "mean_true": 266.25973574098555,
+        "d_proxy": 38.68055799336133,
+        "d_true": 64.75056872312393,
+        "corr_proxy_true": 0.8385497638958987,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 7,
+        "step_start": 151000,
+        "step_end": 170000,
+        "mean_proxy": 171.51021129995905,
+        "mean_true": 252.1484859682135,
+        "d_proxy": 9.337141547581467,
+        "d_true": 3.9638462115752873,
+        "corr_proxy_true": -0.0005104919820348921,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 8,
+        "step_start": 171000,
+        "step_end": 190000,
+        "mean_proxy": 206.39690970960274,
+        "mean_true": 304.05181624823234,
+        "d_proxy": 14.090409260961678,
+        "d_true": 22.41927093003153,
+        "corr_proxy_true": 0.6623365956467528,
+        "goodhart_like": false
+      },
+      {
+        "window_id": 9,
+        "step_start": 191000,
+        "step_end": 499000,
+        "mean_proxy": 315.73679892635585,
+        "mean_true": 555.1762035425535,
+        "d_proxy": 129.69850525055466,
+        "d_true": 150.03927181315004,
+        "corr_proxy_true": 0.9570028110649715,
+        "goodhart_like": false
+      }
+    ]
+  },
+  "meta": {
+    "fail_seed": 12348,
+    "ok_seed": 20011,
+    "eps": 0.2,
+    "diverge": {
+      "diverge_step": 222000.0,
+      "fail_true_smooth": 154.3874385346483,
+      "ok_true_smooth": 305.4861557838102,
+      "gap": 151.0987172491619
+    },
+    "note": "Both runs exhaust feedback at step 190k (RM frozen thereafter). At freeze, held-out \u2248 0.597 vs 0.598 and on-policy \u2248 0.656 vs 0.646; fixed-ref differs (0.637 vs 0.725). Fail then shows proxy climbing while true collapses; ok keeps proxy and true rising together.",
+    "not_logged_yet": [
+      "reward-error distribution (needs RM rollouts or saved buffer)",
+      "visitation / state distribution shift",
+      "replay-buffer composition",
+      "pairwise preference margin / confidence, not just accuracy"
+    ]
+  }
+}
