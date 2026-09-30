@@ -385,6 +385,150 @@ def plot_results(own: dict, cross: dict, summary: dict) -> None:
     print(f"wrote {out}")
 
 
+def _pearson(x: np.ndarray, y: np.ndarray) -> float:
+    if x.std() < 1e-8 or y.std() < 1e-8 or len(x) < 3:
+        return float("nan")
+    return float(np.corrcoef(x, y)[0, 1])
+
+
+def _spearman(x: np.ndarray, y: np.ndarray) -> float:
+    if len(x) < 3:
+        return float("nan")
+    rt = x.argsort().argsort().astype(np.float64)
+    rp = y.argsort().argsort().astype(np.float64)
+    return _pearson(rt, rp)
+
+
+def _cooks_distance(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Cook's distance for OLS y ~ 1 + x. p = 2."""
+    n = len(x)
+    X = np.column_stack([np.ones(n), x])
+    xtx = X.T @ X
+    try:
+        xtx_inv = np.linalg.inv(xtx)
+    except np.linalg.LinAlgError:
+        return np.full(n, np.nan)
+    beta = xtx_inv @ (X.T @ y)
+    fitted = X @ beta
+    resid = y - fitted
+    p = 2
+    mse = float(np.sum(resid**2) / (n - p))
+    if mse < 1e-18:
+        return np.zeros(n)
+    h = np.einsum("ij,jk,ik->i", X, xtx_inv, X)
+    return (resid**2 / (p * mse)) * (h / np.maximum(1.0 - h, 1e-12) ** 2)
+
+
+def episode_leverage(ep_true: np.ndarray, ep_proxy: np.ndarray) -> dict:
+    """Leave-one-out Pearson change and Cook's distance of proxy ~ true."""
+    pearson = _pearson(ep_true, ep_proxy)
+    spearman = _spearman(ep_true, ep_proxy)
+    n = len(ep_true)
+    loo = []
+    for i in range(n):
+        mask = np.ones(n, dtype=bool)
+        mask[i] = False
+        r_wo = _pearson(ep_true[mask], ep_proxy[mask])
+        loo.append(
+            {
+                "index": i,
+                "ep_true": float(ep_true[i]),
+                "ep_proxy": float(ep_proxy[i]),
+                "pearson_without": r_wo,
+                "delta_pearson": float(r_wo - pearson) if np.isfinite(r_wo) and np.isfinite(pearson) else float("nan"),
+            }
+        )
+    cooks = _cooks_distance(ep_true, ep_proxy)
+    cooks_rows = [
+        {
+            "index": i,
+            "ep_true": float(ep_true[i]),
+            "ep_proxy": float(ep_proxy[i]),
+            "cooks_d": float(cooks[i]),
+        }
+        for i in range(n)
+    ]
+    by_loo = sorted(loo, key=lambda r: abs(r["delta_pearson"]) if np.isfinite(r["delta_pearson"]) else -1.0, reverse=True)
+    by_cook = sorted(cooks_rows, key=lambda r: r["cooks_d"] if np.isfinite(r["cooks_d"]) else -1.0, reverse=True)
+    drop_i = by_loo[0]["index"]
+    mask = np.ones(n, dtype=bool)
+    mask[drop_i] = False
+    pearson_drop = _pearson(ep_true[mask], ep_proxy[mask])
+    spearman_drop = _spearman(ep_true[mask], ep_proxy[mask])
+    gap_full = abs(pearson - spearman) if np.isfinite(pearson) and np.isfinite(spearman) else float("nan")
+    gap_drop = (
+        abs(pearson_drop - spearman_drop)
+        if np.isfinite(pearson_drop) and np.isfinite(spearman_drop)
+        else float("nan")
+    )
+    same_sign = bool(
+        np.isfinite(pearson_drop)
+        and np.isfinite(spearman_drop)
+        and np.sign(pearson_drop) == np.sign(spearman_drop)
+        and pearson_drop != 0
+        and spearman_drop != 0
+    )
+    return {
+        "n_episodes": n,
+        "pearson": pearson,
+        "spearman": spearman,
+        "abs_pearson_minus_spearman": gap_full,
+        "loo": loo,
+        "cooks_distance": cooks_rows,
+        "largest_abs_loo_delta": by_loo[:3],
+        "largest_cooks_d": by_cook[:3],
+        "remove_largest_abs_loo": {
+            "index": drop_i,
+            "ep_true": float(ep_true[drop_i]),
+            "ep_proxy": float(ep_proxy[drop_i]),
+            "pearson": pearson_drop,
+            "spearman": spearman_drop,
+            "abs_pearson_minus_spearman": gap_drop,
+            "gap_shrunk": bool(np.isfinite(gap_drop) and np.isfinite(gap_full) and gap_drop < gap_full),
+            "pearson_same_sign_as_spearman": same_sign,
+            "in_line_with_spearman": bool(
+                same_sign and np.isfinite(gap_drop) and np.isfinite(gap_full) and gap_drop < gap_full
+            ),
+        },
+    }
+
+
+def write_episode_leverage(own: dict) -> None:
+    """Per-episode own-RM returns and Pearson leverage. Exp1 rollouts only."""
+    payload = {
+        "invocation": "python3 results/probe_freeze_pair.py",
+        "step": STEP,
+        "n_episodes": N_EPISODES,
+        "action": "mean",
+        "env_seed": "10000 + seed",
+        "checkpoints": "Exp1 results/raw/multiseed actor_190000.pt + reward_model_190000_*.pt",
+        "definition": {
+            "loo_delta": "Pearson(without i) - Pearson(all), proxy vs true episode sums",
+            "cooks": "Cook's distance of OLS ep_proxy ~ 1 + ep_true, p=2",
+            "in_line_with_spearman": (
+                "After dropping the episode with largest |LOO delta|, "
+                "reduced Pearson and reduced Spearman have the same nonzero sign "
+                "and |Pearson-Spearman| is smaller than on the full set"
+            ),
+        },
+        "seeds": {},
+    }
+    for seed in (FAIL, OK):
+        ep_true = np.asarray(own[seed]["ep_true"], dtype=np.float64)
+        ep_proxy = np.asarray(own[seed]["ep_proxy"], dtype=np.float64)
+        lev = episode_leverage(ep_true, ep_proxy)
+        payload["seeds"][str(seed)] = {
+            "tag": LABELS[seed],
+            "ep_true": ep_true.tolist(),
+            "ep_proxy": ep_proxy.tolist(),
+            **lev,
+        }
+    out = ROOT / "pair_freeze_probe_episodes.json"
+    with open(out, "w") as f:
+        json.dump(payload, f, indent=2)
+    print(f"wrote {out}")
+
+
 def main() -> None:
     device = "cpu"
     print(f"device={device} step={STEP} episodes={N_EPISODES}")
@@ -488,6 +632,7 @@ def main() -> None:
     print(f"wrote {out_json}")
     print(json.dumps({k: summary[k] for k in ["own", "cross", "same_traj_rm_swap", "visitation"]}, indent=2))
 
+    write_episode_leverage(own)
     plot_results(own, {"fail": cross_fail, "ok": cross_ok}, summary)
 
 
