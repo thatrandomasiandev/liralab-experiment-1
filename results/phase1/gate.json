@@ -1,0 +1,45 @@
+{
+  "rule_source": "results/NULLSPACE_PHASE1_PREREG_AMENDMENT_2026-09-28.md \u00a72",
+  "rule_verbatim": "Collapse = first env step \u2265 150000 where the rolling mean over the last 20 training episodes of true episode return < 100.",
+  "synthetic_before_real_logs": {
+    "must_not_collapse_step": null,
+    "must_fire_collapse_step": 166000.0,
+    "early_drop_before_150k_collapse_step": null,
+    "rule": "probe.collapse_step_from_train after add_roll20_true; first step >= 150000 with roll-20 true return < 100"
+  },
+  "seeds": [
+    {
+      "seed": 12348,
+      "train_csv_collapse_step": null,
+      "causal_window_collapse_step": null,
+      "n_train_episodes": 258,
+      "roll20_min_at_or_after_150000": 309.6448218254098,
+      "n_roll20_below_100_at_or_after_150000": 0,
+      "crossing": null
+    },
+    {
+      "seed": 20011,
+      "train_csv_collapse_step": 194000,
+      "causal_window_collapse_step": 193000,
+      "n_train_episodes": 258,
+      "roll20_min_at_or_after_150000": 45.7955769875587,
+      "n_roll20_below_100_at_or_after_150000": 15,
+      "crossing": {
+        "roll20_at_collapse": 93.74665077480009,
+        "prev_step": 193000,
+        "roll20_prev": 108.08255792373419
+      }
+    },
+    {
+      "seed": 20012,
+      "train_csv_collapse_step": null,
+      "causal_window_collapse_step": null,
+      "n_train_episodes": 258,
+      "roll20_min_at_or_after_150000": 159.4416144835385,
+      "n_roll20_below_100_at_or_after_150000": 0,
+      "crossing": null
+    }
+  ],
+  "gate": "FAIL",
+  "verdict_implication": "Phase 1 VOID: the sanity gate failed. A non-collapsing 12348 under deterministic mode is VOID, not a primary FAIL."
+}

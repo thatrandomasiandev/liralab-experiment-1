@@ -1,14 +1,14 @@
 # Seed registry — LIRALab Experiment 1
 
 **Generated from** `results/seed_registry.yaml`. Do not edit by hand.
-**Updated:** 2026-09-29
+**Updated:** 2026-09-30
 
 | Block | Purpose | Status | Job IDs |
 |-------|---------|--------|---------|
 | 12345 | Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline | used-completed | 12454998 |
 | 20001-20002 | Null-space oracle control seeds (with 12345) | used-completed | 12454998 |
-| 12348 | Exp1 multiseed ε=0.2 fail; Phase 1 development fail | queued | 12454997 |
-| 20011-20012 | Exp1 multiseed ε=0.2 ok; Phase 1 development ok | queued | 12454997 |
+| 12348 | Exp1 multiseed ε=0.2 fail; Phase 1 development fail | used-completed | 12454997, 12476328 |
+| 20011-20012 | Exp1 multiseed ε=0.2 ok; Phase 1 development ok | used-completed | 12454997, 12476328 |
 | 21021-21023 | Former held-out H1 — RETIRED (job 12258788) | retired | 12258788 |
 | 21031-21040 | Base-rate S1 | reserved | — |
 | 21041-21050 | Base-rate S2 | reserved | — |
@@ -37,7 +37,12 @@ Originally queued null-space jobs were cancelled and resubmitted on P100 with a 
 
 ### Phase 1 retry (exclude e21-16)
 
-- Job ID: `PENDING` (parent `12454997`)
-- GPU / time: P100 / 05:00:00; exclude `e21-16`; state `PENDING`
+- Job ID: `12476328` (parent `12454997`)
+- GPU / time: P100 / 05:00:00; exclude `e21-16`; state `COMPLETED`
+
+| Task | Seed | State | Node | Walltime |
+|------|------|-------|------|----------|
+| 0 | 12348 | COMPLETED | e22-02 | 01:47:33 |
+| 1 | 20011 | COMPLETED | e22-03 | 01:48:35 |
 
 Ops narrative: `results/runs/RUNLOG.md`.

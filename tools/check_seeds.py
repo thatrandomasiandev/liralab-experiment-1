@@ -112,6 +112,16 @@ def main() -> int:
                     f"- GPU / time: {retry.get('gpu')} / {retry.get('time_limit')}; "
                     f"exclude `{retry.get('exclude')}`; state `{retry.get('state')}`"
                 )
+                records = retry.get("task_records") or []
+                if records:
+                    lines.append("")
+                    lines.append("| Task | Seed | State | Node | Walltime |")
+                    lines.append("|------|------|-------|------|----------|")
+                    for rec in records:
+                        lines.append(
+                            f"| {rec.get('task')} | {rec.get('seed')} | {rec.get('state')} | "
+                            f"{rec.get('node')} | {rec.get('walltime')} |"
+                        )
                 lines.append("")
             lines.append("Ops narrative: `results/runs/RUNLOG.md`.")
         (ROOT / "results" / "SEED_REGISTRY.md").write_text("\n".join(lines) + "\n")

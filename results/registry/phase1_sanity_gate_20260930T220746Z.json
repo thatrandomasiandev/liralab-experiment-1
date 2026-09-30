@@ -1,0 +1,66 @@
+{
+  "name": "phase1_sanity_gate",
+  "utc": "20260930T220746Z",
+  "git_commit": "fd25469e5dd8e2624d9d9fdf53b0c502e8dd4a89",
+  "seeds": [
+    12348,
+    20011,
+    20012
+  ],
+  "command": "python3 results/phase1_gate.py",
+  "inputs": {
+    "probe": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/probe_nullspace_drift.py",
+      "sha256": "d7c07d823f28e9f08d25a331cbd098b6d99fb97954fa2b981b8a8796d46b3b1d"
+    },
+    "train_12348": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348/train.csv",
+      "sha256": "1c217eb1fdb4b6f3f8983f764ee0292a449585fdffd1ec0c31afda1c138c7993"
+    },
+    "causal_12348": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348/causal_window.csv",
+      "sha256": "9d5ee51915bc4ad607e06bcb27e46c04ab527a30074e77d692cee4cfd3e11001"
+    },
+    "train_20011": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011/train.csv",
+      "sha256": "910eae58031efd9d8e8b27ac9dc78ab285dc454891df5a1ac877fcc8a1a9097f"
+    },
+    "causal_20011": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011/causal_window.csv",
+      "sha256": "f2d4586cae63a4f7330eedbebeadf220ffa11d11f6f135c1fc46182ba799cec9"
+    },
+    "train_20012": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20012/train.csv",
+      "sha256": "812e95d01a03e619e78f2470cc661ba2d5a1e3fba089ccbbf429a36a7a33928f"
+    },
+    "causal_20012": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20012/causal_window.csv",
+      "sha256": "f8a0a25f3c7ea064f467ca73327f644d3ca288e1b17d7053df2d5e927ca00c50"
+    }
+  },
+  "outputs": {
+    "gate": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/phase1/gate.json",
+      "sha256": "e01539ca4691d8fbe58bab5923e6685b672f25906966ce01b56389c8a177362f"
+    },
+    "results_partial": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/NULLSPACE_PHASE1_RESULTS.md",
+      "sha256": "8756bd8de57f60ba9f0aafbb0fa9b38874a1c4291e0020cafba290468482b99c"
+    }
+  },
+  "extra": {
+    "gate": "FAIL",
+    "collapse_12348_train": "none",
+    "collapse_20011_train": 194000,
+    "collapse_20012_train": "none",
+    "collapse_20011_causal": 193000,
+    "collapse_12348_causal": "none",
+    "collapse_20012_causal": "none",
+    "roll20_min_12348_after_150k": 309.6448218254098,
+    "roll20_min_20012_after_150k": 159.4416144835385,
+    "roll20_min_20011_after_150k": 45.7955769875587,
+    "roll20_at_20011_collapse": 93.74665077480009,
+    "roll20_prev_20011": 108.08255792373419,
+    "synthetic_must_fire_step": 166000
+  }
+}

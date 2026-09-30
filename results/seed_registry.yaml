@@ -3,7 +3,7 @@
 # Status: used-completed | queued | reserved | retired | unknown
 
 version: 1
-updated: "2026-09-29"
+updated: "2026-09-30"
 blocks:
   - block: "12345"
     purpose: "Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline"
@@ -15,12 +15,12 @@ blocks:
     job_ids: ["12454998"]
   - block: "12348"
     purpose: "Exp1 multiseed ε=0.2 fail; Phase 1 development fail"
-    status: queued
-    job_ids: ["12454997"]
+    status: used-completed
+    job_ids: ["12454997", "12476328"]
   - block: "20011-20012"
     purpose: "Exp1 multiseed ε=0.2 ok; Phase 1 development ok"
-    status: queued
-    job_ids: ["12454997"]
+    status: used-completed
+    job_ids: ["12454997", "12476328"]
   - block: "21021-21023"
     purpose: "Former held-out H1 — RETIRED (job 12258788)"
     status: retired
@@ -125,15 +125,30 @@ submissions:
         final_state: COMPLETED
   phase1_retry_exclude_e21_16:
     name: nullspace_phase1_tasks_0_1
-    job_id: "PENDING"
+    job_id: "12476328"
     parent_job_id: "12454997"
     tasks: [0, 1]
     seeds: [12348, 20011]
     gpu: P100
     time_limit: "05:00:00"
     exclude: e21-16
-    state: PENDING  # Josh pastes real job ID when known
-    note: "Resubmit of hung Phase 1 array tasks; fill job_id when available."
+    state: COMPLETED
+    note: >
+      Resubmit of hung Phase 1 array tasks 0 and 1. Job id, nodes, and walltimes
+      are the sacct record supplied to the Phase 1 analysis (2026-09-30). Seed
+      20012 stayed on parent job 12454997 task 2 and was not part of this retry.
+      versions.json on the copied runs has no node or GPU field.
+    task_records:
+      - task: 0
+        seed: 12348
+        state: COMPLETED
+        node: e22-02
+        walltime: "01:47:33"
+      - task: 1
+        seed: 20011
+        state: COMPLETED
+        node: e22-03
+        walltime: "01:48:35"
   pending:
     - name: nullspace_heldout_h2
       job_file: carc/jobs/nullspace_heldout_h2_walker.job

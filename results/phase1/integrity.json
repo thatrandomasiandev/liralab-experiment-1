@@ -1,0 +1,1495 @@
+{
+  "n_runs": 12,
+  "rule_lag": "NULLSPACE_PHASE1_PREREG_AMENDMENT_2026-09-28.md \u00a73: nearest archive to t-\u0394 within \u00b1 num_interact/2. Primary \u0394 = 40000.",
+  "rule_min_rows": "Amendment \u00a73: on a full run the probe errors if fewer than 5 primary rows remain.",
+  "runs": [
+    {
+      "role": "oracle",
+      "seed": 12345,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12345",
+      "hydra_config_present": false,
+      "versions_seed": 12345,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": false,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.0,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "oracle",
+      "seed": 20001,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20001",
+      "hydra_config_present": false,
+      "versions_seed": 20001,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": false,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.0,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "oracle",
+      "seed": 20002,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20002",
+      "hydra_config_present": false,
+      "versions_seed": 20002,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": false,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.0,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "phase1",
+      "seed": 12348,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348",
+      "hydra_config_present": false,
+      "versions_seed": 12348,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": false,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "phase1",
+      "seed": 20011,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011",
+      "hydra_config_present": false,
+      "versions_seed": 20011,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": false,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "phase1",
+      "seed": 20012,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20012",
+      "hydra_config_present": false,
+      "versions_seed": 20012,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": false,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "planted_bias0",
+      "seed": 30001,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30001",
+      "hydra_config_present": false,
+      "versions_seed": 30001,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": true,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "planted_bias0",
+      "seed": 30002,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30002",
+      "hydra_config_present": false,
+      "versions_seed": 30002,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": true,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "planted_bias0",
+      "seed": 30003,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30003",
+      "hydra_config_present": false,
+      "versions_seed": 30003,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": true,
+      "versions_rm_init_bias": 0.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "planted_bias1",
+      "seed": 30001,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30001",
+      "hydra_config_present": false,
+      "versions_seed": 30001,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": true,
+      "versions_rm_init_bias": 1.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "planted_bias1",
+      "seed": 30002,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30002",
+      "hydra_config_present": false,
+      "versions_seed": 30002,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": true,
+      "versions_rm_init_bias": 1.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    },
+    {
+      "role": "planted_bias1",
+      "seed": 30003,
+      "dir": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30003",
+      "hydra_config_present": false,
+      "versions_seed": 30003,
+      "versions_deterministic_cfg": true,
+      "versions_cublas_workspace": ":4096:8",
+      "versions_nuisance_obs": true,
+      "versions_rm_init_bias": 1.0,
+      "versions_node_field": "ABSENT",
+      "versions_gpu_field": "ABSENT",
+      "path_eps": 0.2,
+      "train_csv_max_step": 259000,
+      "n_train_rows": 258,
+      "eval_csv_max_step": 240000,
+      "end_of_loop_reward_model_files": [
+        "reward_model_260000_0.pt",
+        "reward_model_260000_1.pt",
+        "reward_model_260000_2.pt"
+      ],
+      "archive_steps": [
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000,
+        210000,
+        230000,
+        250000
+      ],
+      "reward_model_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "prefbuf_steps": [
+        10000,
+        30000,
+        50000,
+        70000,
+        90000,
+        110000,
+        130000,
+        150000,
+        170000,
+        190000
+      ],
+      "num_interact": 20000,
+      "last_rm_step": 190000,
+      "archive_steps_after_final_rm": [
+        210000,
+        230000,
+        250000
+      ],
+      "nearest_archive_lags_delta_40000": [
+        {
+          "step": 70000,
+          "prev": 30000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 90000,
+          "prev": 50000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 110000,
+          "prev": 70000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 130000,
+          "prev": 90000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 150000,
+          "prev": 110000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 170000,
+          "prev": 130000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 190000,
+          "prev": 150000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 210000,
+          "prev": 170000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 230000,
+          "prev": 190000,
+          "actual_lag": 40000
+        },
+        {
+          "step": 250000,
+          "prev": 210000,
+          "actual_lag": 40000
+        }
+      ],
+      "probe_primary_nrows": 10,
+      "probe_primary_actual_lags": [
+        40000
+      ],
+      "excluded": false
+    }
+  ]
+}

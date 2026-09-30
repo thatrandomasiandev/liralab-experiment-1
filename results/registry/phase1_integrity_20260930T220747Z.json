@@ -1,0 +1,133 @@
+{
+  "name": "phase1_integrity",
+  "utc": "20260930T220747Z",
+  "git_commit": "fd25469e5dd8e2624d9d9fdf53b0c502e8dd4a89",
+  "seeds": [
+    12348,
+    20011,
+    20012,
+    12345,
+    20001,
+    20002,
+    30001,
+    30002,
+    30003
+  ],
+  "command": "python3 results/phase1_integrity.py",
+  "inputs": {
+    "probe": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/probe_nullspace_drift.py",
+      "sha256": "d7c07d823f28e9f08d25a331cbd098b6d99fb97954fa2b981b8a8796d46b3b1d"
+    },
+    "oracle_12345_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12345/versions.json",
+      "sha256": "0b33ac56112e3589ae6f59ec65b969bb44f8e9e603aa1add7f6b5f6a08ec6a03"
+    },
+    "oracle_12345_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12345/nullspace_drift_primary.csv",
+      "sha256": "bb3756e8b0e269f30e24f878499bd4a9d3eea7965afe397d39cec25602b3d5ff"
+    },
+    "oracle_20001_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20001/versions.json",
+      "sha256": "b3b6894aea9c9b441aa0ed96a4a6c1888f08694bc861693da66e27c1cdb170f1"
+    },
+    "oracle_20001_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20001/nullspace_drift_primary.csv",
+      "sha256": "609a53aa8f0f78d2bdadd7ab021b0f07382c17792ee91e8f9646999f52f8b522"
+    },
+    "oracle_20002_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20002/versions.json",
+      "sha256": "910a0660966637a4320ab66c815a4bd4080f43cc366504021bd9a30fbbb5b2ce"
+    },
+    "oracle_20002_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_oracle_m0.0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20002/nullspace_drift_primary.csv",
+      "sha256": "abb99fde5e31695e5ed9d1080f29796fc21c04690a11d55102bee09b5b64cf53"
+    },
+    "phase1_12348_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348/versions.json",
+      "sha256": "9ccdc79139cd24cf547fd5baf0ff917ba4338b3d24cd1f46630df12de8ba4efa"
+    },
+    "phase1_12348_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348/nullspace_drift_primary.csv",
+      "sha256": "1dd793786184c10a07af5666f06c37091944d2d1a14a22a6b1b14c29add51752"
+    },
+    "phase1_20011_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011/versions.json",
+      "sha256": "4211fdde7c02de78e3f8278912e843491fb3094dac5e68df1f43ad9393ee84d8"
+    },
+    "phase1_20011_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011/nullspace_drift_primary.csv",
+      "sha256": "948f3c65cbd50cb9c5e144ba43e8552195b132573107000b48acddadcb55137d"
+    },
+    "phase1_20012_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20012/versions.json",
+      "sha256": "643363769c21feef5c9cf310f2e3e859ae13ae00228ca10385e1fa783cda1292"
+    },
+    "phase1_20012_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20012/nullspace_drift_primary.csv",
+      "sha256": "2c3c900794c98a63a54c85976cd6ce56da91977a0d5c4ab4f3a46afa5ee975ed"
+    },
+    "planted0_30001_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30001/versions.json",
+      "sha256": "0493b351b46b1e458a1d0cef13e6a3372b8ded2ecefe24dd71e75ef40e2534fc"
+    },
+    "planted0_30001_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30001/nullspace_drift_primary.csv",
+      "sha256": "7a93a1bc0570f379c9777701eeb7da930b9cc95ef350e61f7a5cefee354cb7d8"
+    },
+    "planted0_30002_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30002/versions.json",
+      "sha256": "4d399ff999bb332fc63b2a4e6f863a8669a9f0d8125f326ab30a5ac8148c6ce8"
+    },
+    "planted0_30002_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30002/nullspace_drift_primary.csv",
+      "sha256": "b4c2bb917377231f919260149c57a21e240d91931cf583dac7a4bfcc0ac0b142"
+    },
+    "planted0_30003_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30003/versions.json",
+      "sha256": "af71c0e29d82559efe7339f03b3602b81d6c977223ad8f36a9fbc6f3dd315ced"
+    },
+    "planted0_30003_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias0_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30003/nullspace_drift_primary.csv",
+      "sha256": "ed22dffc7e087cf83ff7f27fecb18b8e04e95ebff87775baae5b0bc6aa00dd4c"
+    },
+    "planted1_30001_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30001/versions.json",
+      "sha256": "50f27e3e5bb105c3f71b50ebda5945bbe31e3ec7deeee0535d6aa939a6e0d289"
+    },
+    "planted1_30001_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30001/nullspace_drift_primary.csv",
+      "sha256": "d3b3954c0bdab3ff16d52be830fe71e7f11d55a3bd5699169bbc67adfc9df916"
+    },
+    "planted1_30002_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30002/versions.json",
+      "sha256": "0d0595cb7518fd4e75b71df326b37636f5e8047491711ac5849e50967ad6bd43"
+    },
+    "planted1_30002_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30002/nullspace_drift_primary.csv",
+      "sha256": "340dc833b63f3aff608e7be4180b15e7e78bcb6e759c17b8c6b614247fab0fe1"
+    },
+    "planted1_30003_versions": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30003/versions.json",
+      "sha256": "bbac75df8dffb7cf3af7af1d291a12cc01754a9a1ddef1f28560b0673981f429"
+    },
+    "planted1_30003_primary_csv": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_planted_m0.2_bias1_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed30003/nullspace_drift_primary.csv",
+      "sha256": "6004eaf64b6c3a371cd2202997ca8084f409a47ea43ee2c14b88fab96bb10036"
+    }
+  },
+  "outputs": {
+    "integrity": {
+      "path": "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/results/phase1/integrity.json",
+      "sha256": "291388efc36483a3b44e739c7e47e02f0427c95fb94712403b83f0833ef8f970"
+    }
+  },
+  "extra": {
+    "n_runs": 12,
+    "primary_rows_each": 10,
+    "actual_lag_each": 40000,
+    "n_excluded": 0,
+    "train_csv_max_step": 259000,
+    "configured_steps": 260000
+  }
+}
