@@ -15,3 +15,15 @@
 - C6 κ_gated AUROC 0.945.  
 - Method claims from Q8/Q9 (still FAIL).  
 - Pre-C6 2d soft-BT drift (optimization artifact).
+
+## C9 (appended 2026-09-29)
+
+| # | Attack | Answer |
+|---|--------|--------|
+| O45 | C8 drift_frac=0 shows drift is absent | **Reject as evidence of absence.** 0.15 is 0.96·R_max. Secondary r̃>0.5 fires (0.57 at temp 0.2, d=32, β=0.5). |
+| Prediction | Drift rises with concentration and is ~0 when diffuse | **Not what the linear toy shows.** Primary greedy stays under a stable 0.5 bar (0 eligible cells). β=1 stays low. |
+| O40 | A fix halves regret where drift occurs | **Still FAIL.** Q8 and Q9 do not pass in ≥2 cells with primary drift ≥ 0.5. |
+| Ceiling | Nuisance-zeroing is the cause (C8) | **Not where primary drift occurs.** The one such ceiling cell reads generic estimation; price 10×. |
+| O41 | Within-teacher κ_abs detects drift | **FAIL** with a valid pre-update window. AUROC ≈ 0.5. |
+
+Also reject: “the linear toy exhibits self-reinforcing drift once the policy concentrates,” and the same sentence for this MLP+Mistake entropy sweep.

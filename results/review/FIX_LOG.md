@@ -67,3 +67,12 @@ See prior commits for Q5–Q7 iters.
 **Guard:** startup watchdog in `tools/make_job.py` / regenerated null-space jobs.  
 **Regression test:** `tests/test_job_startup_watchdog.py`.  
 **Ops trail:** `results/runs/RUNLOG.md`, `results/seed_registry.yaml`.
+
+## C9 threshold scale and pre-event window — 2026-09-29
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| C8-fire-0.15 | Windowed drift_frac = 0 in all four C4 cells under the corrected metric | **A threshold calibrated on a different scale than the quantity it thresholds.** `REGRET_FIRE = 0.15` was half of α=0.3 when max regret was α. After C8, R_max(temp=0.2)=0.1569, so 0.15 is 0.96·R_max | Every regret threshold is a fraction of R_max. Secondary fire is r̃>0.5. Primary label is greedy nuisance (θ̂_j > α θ̂_0), temperature-free. Both labels reported | G1–G5 PASS. G4: 40° tilt regret 0.128, r̃=0.816, absolute rule silent. Sweep: secondary label 0.57 at temp 0.2, d=32, β=0.5. Primary greedy stays under a stable 0.5 bar (0 eligible cells) | closed (class guarded) |
+| C9-Q2-empty-window | Strict-before κ_abs was NaN for 396/480 seeds after the clean-lean init gate had passed | Rounds were logged after the MLE update, so the verified round-zero state was never scored. First learning round already tripped the greedy label | Pre-update snapshot on a separate RNG (learning draws unchanged). Guard `test_preupdate_round_keeps_a_finite_preevent_score` | Gate 12/12 cells at fraction 1.0. 480/480 scores finite. AUROC ≈ 0.5 in every powered cell. Q2 FAIL | closed (window valid; test fails) |
+
+Artifacts: `C9_PLAN.md`, `C9_RESULTS.md`, `sim_c9_summary.json`, `c9_tables.json`, `results/runs/c9_*`, `results/replication/c9/`.
