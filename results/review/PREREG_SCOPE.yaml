@@ -1,0 +1,153 @@
+# Which run groups each pre-registration, amendment, prediction, and plan governs.
+# Experiment patterns are fnmatch against the Hydra run directory name
+# (the directory that contains versions.json). Smoke directories are excluded
+# by the linter regardless of these patterns.
+#
+# A document committed after its earliest in-scope run start must name a
+# manifest and either contain a "Data-present declaration" or point at a
+# later amendment (covered_by) that does. Start time is versions.json "start",
+# else the modification time of train.csv.
+
+x-gauge-experiments: &gauge_experiments
+  - "PEBBLE_nullspace_phase1_m0.2*"
+  - "PEBBLE_nullspace_oracle_m0.0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias1*"
+
+x-gauge-inputs: &gauge_inputs
+  - "checkpoints/reward_model_190000_*"
+  - "checkpoints/prefbuf_190000.npz"
+  - "checkpoints/archive_170000.npz"
+  - "checkpoints/archive_190000.npz"
+
+x-prediction-experiments: &prediction_experiments
+  - "PEBBLE_nullspace_phase1_m0.2*"
+  - "PEBBLE_nullspace_oracle_m0.0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias1*"
+  - "PEBBLE_nullspace_heldout_h1*"
+  - "PEBBLE_nullspace_heldout_h2*"
+  - "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000*"
+  - "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000*"
+  - "PEBBLE_nullspace_stoc_beta0.25_fb1000*"
+
+x-heldout-experiments: &heldout_experiments
+  - "PEBBLE_nullspace_heldout_h1*"
+  - "PEBBLE_nullspace_heldout_h2*"
+  - "PEBBLE_causal_heldout*"
+
+x-stoc-experiments: &stoc_experiments
+  - "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000*"
+  - "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000*"
+  - "PEBBLE_nullspace_stoc_beta0.25_fb1000*"
+
+x-program-experiments: &program_experiments
+  - "PEBBLE_nullspace_phase1_m0.2*"
+  - "PEBBLE_nullspace_oracle_m0.0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias1*"
+  - "PEBBLE_nullspace_heldout_h1*"
+  - "PEBBLE_nullspace_heldout_h2*"
+  - "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000*"
+  - "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000*"
+  - "PEBBLE_nullspace_stoc_beta0.25_fb1000*"
+  - "PEBBLE_nullspace_baserate*"
+
+documents:
+  - path: results/NULLSPACE_DRIFT_PLAN.md
+    note: Parent plan for the Walker null-space program.
+    experiments: *program_experiments
+
+  - path: results/HELD_OUT_FREEZE_RM_GRID_PLAN.md
+    note: Held-out freeze grid, later retagged onto the nullspace held-out jobs.
+    experiments: *heldout_experiments
+
+  - path: results/NULLSPACE_PHASE1_PREREG.md
+    experiments:
+      - "PEBBLE_nullspace_phase1_m0.2*"
+
+  - path: results/NULLSPACE_PHASE1_PREREG_AMENDMENT_2026-09-28.md
+    experiments:
+      - "PEBBLE_nullspace_phase1_m0.2*"
+
+  - path: results/NULLSPACE_PHASE1_SECONDARY_PREREG.md
+    note: Secondary metrics, plus the oracle and planted jobs defined there.
+    experiments: *gauge_experiments
+
+  - path: results/NULLSPACE_PHASE1_PREDICTION_2026-09-28.md
+    note: Claims to precede Phase 1, oracle, planted, held-out, and Stoc outputs.
+    experiments: *prediction_experiments
+    inputs:
+      - "train.csv"
+    manifest: results/review/PHASE1_PREDICTION_PRESENCE.sha256
+    covered_by: results/NULLSPACE_PHASE1_PREDICTION_AMENDMENT_2026-09-30.md
+
+  - path: results/NULLSPACE_PHASE1_PREDICTION_AMENDMENT_2026-09-30.md
+    experiments: *prediction_experiments
+    inputs:
+      - "train.csv"
+    manifest: results/review/PHASE1_PREDICTION_PRESENCE.sha256
+
+  - path: results/NULLSPACE_HELDOUT_AMENDMENT_2026-09-28.md
+    experiments: *heldout_experiments
+
+  - path: results/NULLSPACE_HELDOUT_AMENDMENT2_2026-09-28.md
+    experiments: *heldout_experiments
+
+  - path: results/NULLSPACE_HELDOUT_AMENDMENT3_2026-09-28.md
+    experiments: *heldout_experiments
+
+  - path: results/NULLSPACE_HELDOUT_AMENDMENT4_2026-09-28.md
+    experiments: *heldout_experiments
+
+  - path: results/NULLSPACE_HELDOUT_AMENDMENT5_2026-09-28.md
+    experiments: *heldout_experiments
+
+  - path: results/BASE_RATE_PREREG.md
+    experiments:
+      - "PEBBLE_nullspace_baserate*"
+
+  - path: results/STOC_TEACHER_PREREG.md
+    experiments: *stoc_experiments
+
+  - path: results/STOC_TEACHER_AMENDMENT_2026-09-28.md
+    experiments: *stoc_experiments
+
+  - path: results/GAUGE_TEST1_PREREG.md
+    experiments: *gauge_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1_MANIFEST.sha256
+    covered_by: results/GAUGE_TEST1_AMENDMENT_2026-09-30.md
+
+  - path: results/GAUGE_TEST1_AMENDMENT_2026-09-30.md
+    experiments: *gauge_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1_MANIFEST.sha256
+
+  - path: results/theory/C3_PLAN.md
+    note: Toy simulation. No BPref/exp runs.
+    experiments: []
+
+  - path: results/theory/C4_PLAN.md
+    note: Toy simulation. No BPref/exp runs.
+    experiments: []
+
+  - path: results/theory/C5_PLAN.md
+    note: Toy simulation. No BPref/exp runs.
+    experiments: []
+
+  - path: results/theory/C6_AUDIT_PLAN.md
+    note: Toy numerics audit. No BPref/exp runs.
+    experiments: []
+
+  - path: results/theory/C7_PLAN.md
+    note: Toy simulation. No BPref/exp runs.
+    experiments: []
+
+  - path: results/theory/C8_PLAN.md
+    note: Toy simulation. No BPref/exp runs.
+    experiments: []
+
+  - path: results/theory/C9_PLAN.md
+    note: Toy simulation. No BPref/exp runs.
+    experiments: []
