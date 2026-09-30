@@ -114,7 +114,10 @@ def export_macros() -> None:
                 rf"\newcommand{{\NsdFailCollapseStep}}{{{int(q1['collapse_step_roll20_lt100'])}}}"
             )
 
-    # Registry extras
+    # Registry extras. The same key in two records (n_seeds on every C9 file)
+    # would emit two \\newcommand lines and break latex. Keep the first value
+    # and skip a later key whose formatted name collides.
+    seen_reg: dict[str, object] = {}
     if REG.is_dir():
         for p in sorted(REG.glob("*.json")):
             try:
@@ -123,9 +126,15 @@ def export_macros() -> None:
                 continue
             extra = rec.get("extra") or {}
             for k, v in extra.items():
-                if isinstance(v, (int, float)):
-                    safe = re.sub(r"[^A-Za-z0-9]", "", str(k).title().replace("_", ""))
-                    macros.append(rf"\newcommand{{\NsdReg{safe}}}{{{v}}}")
+                if isinstance(v, bool) or not isinstance(v, (int, float)):
+                    continue
+                safe = re.sub(r"[^A-Za-z0-9]", "", str(k).title().replace("_", ""))
+                if safe in seen_reg:
+                    if seen_reg[safe] != v:
+                        print(f"MACRO SKIP collision NsdReg{safe} from {p.name}")
+                    continue
+                seen_reg[safe] = v
+                macros.append(rf"\newcommand{{\NsdReg{safe}}}{{{v}}}")
 
     OUT.write_text("\n".join(macros) + "\n")
     print(f"Wrote {OUT}")
