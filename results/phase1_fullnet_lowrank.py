@@ -111,8 +111,30 @@ def fullnet_lowrank(model, pref, archive_t, archive_prev, max_params, rng):
 
 
 def assert_matches_dense_probe() -> None:
-    """Raise unless low-rank κ matches the dense probe on a tiny net."""
+    """Raise unless low-rank κ matches the dense probe on a tiny net.
+
+    ``nn.Linear`` draws its initial weights from the process-global torch
+    generator. That draw is seeded below so the test does not depend on it.
+
+    The comparisons are not a fixed absolute tolerance. Gradients leave torch
+    as float32, and the dense probe accumulates ``np.outer`` in that dtype,
+    while the low-rank factor multiplies the same columns in float64. Each
+    float32 product sits within one unit roundoff of the float64 product, so
+
+        ||F − A Aᵀ||_F ≤ ε₃₂ ||A||_F²,    ε₃₂ = 2⁻²³.
+
+    ||δ||₂ ≤ ||δ||_F. Weyl's inequality then bounds eigenvalue gaps by ||δ||_F,
+    plus the symmetric eigensolver backward error ε₆₄ n ||M||₂ on each matrix.
+    For H = F + τ I the exact solves of H y = τ m and (A Aᵀ + τ I) z = τ m
+    obey ||y − z|| ≤ ||δ||₂ / σ_min(H) · ||z||. Explicit inversion adds the
+    rounding term n² ε₆₄ κ(H) ||y||. Differences in κ and ρ are that vector
+    error pushed through the inner product and the Euclidean norm.
+    """
+    import torch
     import torch.nn as nn
+
+    # Fixed seed: the pass must not depend on an unseeded Linear draw.
+    torch.manual_seed(0)
 
     def tiny():
         layers = []
@@ -155,29 +177,70 @@ def assert_matches_dense_probe() -> None:
         gram, m2, w2 = fullnet_lowrank(
             model, pref, archive_t, archive_prev, max_params, np.random.default_rng(1)
         )
-        if not np.allclose(m, m2) or not np.allclose(w, w2):
+        if not np.array_equal(m, m2) or not np.array_equal(w, w2):
             raise AssertionError("low-rank m/w drifted from the dense probe")
-        if not np.allclose(f, gram.A @ gram.A.T, atol=1e-8):
-            raise AssertionError("low-rank Gram is not the dense Fisher")
-        rank = gram.A.shape[1]
-        dense_top = np.sort(np.linalg.eigvalsh(f))[-rank:]
-        gram_eigs = np.sort(np.linalg.eigvalsh(gram.A.T @ gram.A))
-        if not np.allclose(dense_top, gram_eigs, atol=1e-6):
-            raise AssertionError(f"signal eigenvalues differ {dense_top} vs {gram_eigs}")
+        eps32 = float(np.finfo(np.float32).eps)
+        eps64 = float(np.finfo(np.float64).eps)
+        aa = gram.A @ gram.A.T
+        delta = f - aa
+        delta_fro = float(np.linalg.norm(delta))
+        a_fro = float(np.linalg.norm(gram.A))
+        gram_bound = eps32 * (a_fro ** 2)
+        if delta_fro > gram_bound:
+            raise AssertionError(
+                f"Gram gap {delta_fro} exceeds float32 outer-product bound {gram_bound}"
+            )
+        rank = int(gram.A.shape[1])
+        n = int(f.shape[0])
+        if rank:
+            dense_top = np.sort(np.linalg.eigvalsh(f))[-rank:]
+            gram_eigs = np.sort(np.linalg.eigvalsh(gram.A.T @ gram.A))
+            # ||δ||₂ ≤ ||δ||_F, so Weyl's gap is at most delta_fro.
+            eig_bound = delta_fro + eps64 * n * float(np.linalg.norm(f, 2))
+            eig_bound += eps64 * rank * float(np.linalg.norm(gram.A.T @ gram.A, 2))
+            eig_err = float(np.max(np.abs(dense_top - gram_eigs)))
+            if eig_err > eig_bound:
+                raise AssertionError(
+                    f"signal eigenvalues differ by {eig_err}, bound {eig_bound}"
+                )
         # τ from the exact nonzero spectrum. Dense eigvalsh(F) also reports
         # roundoff positives, so mean(eig>0) is not the spectrum of F.
         tau = 0.05 * gram.mean_positive_eigenvalue()
+        eye = np.eye(n)
+        hess = f + tau * eye
+        hess_eigs = np.linalg.eigvalsh(hess)
+        sigma = max(float(hess_eigs[0]), np.finfo(np.float64).tiny)
+        cond = max(abs(float(hess_eigs[-1])), sigma) / sigma
         u = probe.unchecked_operator(f, tau)
-        if not np.allclose(u @ m, gram.apply_U(m, tau), rtol=1e-6, atol=1e-7):
-            raise AssertionError("Woodbury U m does not match the dense solve")
+        ud = u @ m
+        uw = gram.apply_U(m, tau)
+        yscale = max(float(np.linalg.norm(ud)), float(np.linalg.norm(uw)), 0.0)
+        # ||δ||₂ ≤ ||δ||_F. Inversion rounding: n² ε₆₄ κ(H) ||y||.
+        um_bound = (delta_fro / sigma) * yscale + (n ** 2) * eps64 * cond * yscale
+        um_err = float(np.linalg.norm(ud - uw))
+        if um_err > um_bound:
+            raise AssertionError(f"Woodbury residual {um_err} exceeds bound {um_bound}")
         k, rho, wtm = probe.kappa_rho_from_fu(w, u, m)
         k2, rho2, wtm2 = kappa_rho_lowrank(w2, _UOp(gram, tau), m2)
-        if not (
-            np.allclose(wtm, wtm2)
-            and np.allclose(k, k2, rtol=1e-5, atol=1e-8, equal_nan=True)
-            and np.allclose(rho, rho2, rtol=1e-6, atol=1e-8, equal_nan=True)
-        ):
-            raise AssertionError(f"kappa mismatch dense {k},{rho} vs lowrank {k2},{rho2}")
+        if not np.array_equal(np.float64(wtm), np.float64(wtm2)):
+            # Same w and m, so the scalar wᵀm is one value. A mismatch is a bug.
+            if wtm != wtm2:
+                raise AssertionError(f"wᵀm drifted {wtm} vs {wtm2}")
+        m_norm = float(np.linalg.norm(m))
+        if m_norm > 1e-12:
+            rho_bound = um_bound / m_norm
+            if abs(float(rho) - float(rho2)) > rho_bound:
+                raise AssertionError(
+                    f"rho gap {abs(float(rho) - float(rho2))} exceeds {rho_bound}"
+                )
+        if abs(float(wtm)) > 1e-12:
+            k_bound = float(np.linalg.norm(w)) * um_bound / abs(float(wtm))
+            if abs(float(k) - float(k2)) > k_bound:
+                raise AssertionError(
+                    f"kappa gap {abs(float(k) - float(k2))} exceeds {k_bound}"
+                )
+        elif np.isfinite(k) or np.isfinite(k2):
+            raise AssertionError(f"kappa defined on one side only: {k} vs {k2}")
 
     # Must run before install() replaces the dense functions.
     check(10**9)

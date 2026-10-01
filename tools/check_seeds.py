@@ -143,6 +143,15 @@ def main() -> int:
             print(" ", e)
         return 1
     print("SEED GUARD OK")
+    from check_unseeded_draws import scan_repo
+
+    draw_errors = scan_repo(ROOT)
+    if draw_errors:
+        print("UNSEEDED DRAW GUARD FAIL:")
+        for item in draw_errors:
+            print(" ", item)
+        return 1
+    print("UNSEEDED DRAW GUARD OK")
     return 0
 
 
