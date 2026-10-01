@@ -41,6 +41,15 @@ x-stoc-experiments: &stoc_experiments
   - "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000*"
   - "PEBBLE_nullspace_stoc_beta0.25_fb1000*"
 
+x-test1p-experiments: &test1p_experiments
+  - "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000*"
+  - "PEBBLE_nullspace_phase1_m0.2*"
+  - "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000*"
+  - "PEBBLE_nullspace_stoc_beta0.25_fb1000*"
+  - "PEBBLE_nullspace_oracle_m0.0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias0*"
+  - "PEBBLE_nullspace_planted_m0.2_bias1*"
+
 x-program-experiments: &program_experiments
   - "PEBBLE_nullspace_phase1_m0.2*"
   - "PEBBLE_nullspace_oracle_m0.0*"
@@ -151,3 +160,21 @@ documents:
   - path: results/theory/C9_PLAN.md
     note: Toy simulation. No BPref/exp runs.
     experiments: []
+
+  - path: results/NULLSPACE_HELDOUT_AMENDMENT6_2026-09-30.md
+    note: VOID is treated as FAIL for held-out M, M_abs, and M_gated.
+    experiments: *heldout_experiments
+    inputs: []
+    manifest: results/review/HELDOUT_AMENDMENT6_PRESENCE.sha256
+
+  - path: results/GAUGE_TEST1P_PREREG.md
+    note: Rate test. Chi procedure unchanged. Covered by the data-present amendment.
+    experiments: *test1p_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
+    covered_by: results/GAUGE_TEST1P_AMENDMENT_2026-09-30.md
+
+  - path: results/GAUGE_TEST1P_AMENDMENT_2026-09-30.md
+    experiments: *test1p_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256

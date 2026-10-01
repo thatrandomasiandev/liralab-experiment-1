@@ -26,7 +26,7 @@ No held-out run has been opened for this amendment. Directory names for `PEBBLE_
 
 ## Data-present declaration
 
-The data existed. Held-out H1 run directories for seeds 21081–21083 were already on this Mac when this amendment was written. Who could have seen what: anyone with this checkout could have opened those directories. The author of this amendment did not. This amendment does not certify that nobody else opened them.
+The data existed. Held-out H1 run directories for seeds 21081–21083 were already on this Mac when this amendment was written. Who could have seen what: anyone with this checkout could have seen those directories. The author of this amendment did not open them. This amendment does not certify that nobody else opened them.
 
 The analysis is forbidden to read, for the purpose of turning these metrics into a prediction, prefbuf `r_seg` arrays, archive `r_flat` and `targets`, held-out `train.csv`, `eval.csv`, `causal_window.csv`, and `reward_update_metrics.csv`, and any F-STOC output. This amendment itself reads no run file.
 
