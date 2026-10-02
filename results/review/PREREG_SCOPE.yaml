@@ -178,3 +178,9 @@ documents:
     experiments: *test1p_experiments
     inputs: *gauge_inputs
     manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
+
+  - path: results/GAUGE_TEST1P_AMENDMENT4_2026-10-01.md
+    note: The Kendall check constant 1/3 is a typo. The displayed formula returns 2/3.
+    experiments: *test1p_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
