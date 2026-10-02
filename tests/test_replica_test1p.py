@@ -1,0 +1,404 @@
+"""Independent checks for the Test 1P replica. No Walker run, no MPS."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+from scipy.stats import kendalltau
+
+from replica_test1p.compute import compute_gauge
+from replica_test1p.epsilon import epsilon_from_logp
+from replica_test1p.kendall import kendall_tau_b
+from replica_test1p.loader import ForbiddenKeyError, load_allowed_npz
+from replica_test1p.population import POPULATION
+from replica_test1p.search import (
+    RestartRow,
+    is_feasible,
+    largest_feasible_alpha,
+    reported_chi_mag,
+    reported_chi_tau,
+    select_mag,
+    select_tau,
+)
+from replica_test1p.spec import BOOTSTRAP_B, BOOTSTRAP_SEED
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_forbidden_keys_raise_before_any_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "buffer.npz"
+    path.write_bytes(b"do-not-read")
+
+    def explode(*_args, **_kwargs):
+        raise AssertionError("zip opened")
+
+    monkeypatch.setattr(zipfile, "ZipFile", explode)
+    monkeypatch.setattr("replica_test1p.loader.zipfile.ZipFile", explode)
+    for key in ("r_seg1", "r_flat", "targets", "r_seg2", "val_r_seg1"):
+        with pytest.raises(ForbiddenKeyError):
+            load_allowed_npz(path, [key])
+        with pytest.raises(ForbiddenKeyError):
+            load_allowed_npz(path, ["buffer_seg1", key])
+
+
+def test_allowed_load_does_not_open_forbidden_member(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "mixed.npz"
+    np.savez(
+        path,
+        buffer_seg1=np.zeros((2, 1, 3), dtype=np.float32),
+        buffer_seg2=np.ones((2, 1, 3), dtype=np.float32),
+        buffer_label=np.zeros((2, 1), dtype=np.float32),
+        r_seg1=np.full((2, 1), 9.0, dtype=np.float32),
+        r_flat=np.full((4, 1), 8.0, dtype=np.float32),
+        targets=np.full((4, 1), 7.0, dtype=np.float32),
+    )
+    opened: list[str] = []
+    real_open = zipfile.ZipFile.open
+
+    def tracking_open(self, name, *args, **kwargs):
+        opened.append(name)
+        return real_open(self, name, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", tracking_open)
+    loaded = load_allowed_npz(path, ["buffer_seg1", "buffer_label"])
+    assert loaded["buffer_seg1"].shape == (2, 1, 3)
+    assert opened == ["buffer_seg1.npy", "buffer_label.npy"]
+
+
+def test_kendall_matches_scipy_including_prereg_fixture() -> None:
+    # §b displays τ_b = (C-D)/sqrt((C+D+Tx)(C+D+Ty)). On this pair C=5, D=1,
+    # so the formula is 2/3. The same paragraph's constant 1/3 disagrees with
+    # the formula and with SciPy; the replica does not retune to hit 1/3.
+    fixture_x = np.array([1.0, 2.0, 3.0, 4.0])
+    fixture_y = np.array([1.0, 3.0, 2.0, 4.0])
+    fixture = kendall_tau_b(fixture_x, fixture_y)
+    assert fixture == pytest.approx(2.0 / 3.0)
+    assert fixture != pytest.approx(1.0 / 3.0)
+    assert fixture == pytest.approx(kendalltau(fixture_x, fixture_y, variant="b").statistic)
+
+    tied_x = np.array([1.0, 1.0, 2.0, 3.0])
+    tied_y = np.array([1.0, 2.0, 2.0, 4.0])
+    tied = kendall_tau_b(tied_x, tied_y)
+    assert tied == pytest.approx(kendalltau(tied_x, tied_y, variant="b").statistic)
+
+    joint_x = np.array([1.0, 1.0, 2.0])
+    joint_y = np.array([5.0, 5.0, 7.0])
+    assert kendall_tau_b(joint_x, joint_y) == pytest.approx(
+        kendalltau(joint_x, joint_y, variant="b").statistic
+    )
+    # One constant argument makes the §b denominator 0. SciPy returns NaN.
+    assert kendall_tau_b(np.ones(4), np.arange(4.0)) is None
+    assert np.isnan(kendalltau(np.ones(4), np.arange(4.0), variant="b").statistic)
+    assert kendall_tau_b(np.ones(4), np.ones(4)) is None
+
+
+def test_epsilon_matches_the_prereg_draw() -> None:
+    logp = np.array([0.0, -0.2, -0.5, -1.25, -0.1], dtype=np.float64)
+    first = epsilon_from_logp(logp)
+    second = epsilon_from_logp(logp)
+    assert first == second
+    generator = np.random.Generator(np.random.PCG64(BOOTSTRAP_SEED))
+    baseline = float(logp.sum())
+    deltas = np.empty(BOOTSTRAP_B, dtype=np.float64)
+    for draw in range(BOOTSTRAP_B):
+        index = generator.choice(logp.shape[0], size=logp.shape[0], replace=True)
+        deltas[draw] = abs(float(logp[index].sum()) - baseline)
+    assert first == float(np.quantile(deltas, 0.95, method="linear"))
+    assert epsilon_from_logp(np.zeros(8)) == 0.0
+    assert epsilon_from_logp(np.array([0.0, -1.0, -3.0])) > 0.0
+
+
+def test_population_table_order() -> None:
+    assert len(POPULATION) == 42
+    assert (POPULATION[0].experiment, POPULATION[0].seed, POPULATION[0].pool) == (
+        "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        21051,
+        "Primary",
+    )
+    assert POPULATION[9].seed == 21060
+    assert (POPULATION[10].experiment, POPULATION[10].seed) == (
+        "PEBBLE_nullspace_phase1_m0.2",
+        12348,
+    )
+    assert POPULATION[12].seed == 20012
+    assert POPULATION[13].seed == 21061
+    assert POPULATION[23].seed == 21071
+    assert (POPULATION[33].experiment, POPULATION[33].seed) == (
+        "PEBBLE_nullspace_oracle_m0.0",
+        12345,
+    )
+    assert POPULATION[36].experiment.endswith("bias0") and POPULATION[36].seed == 30001
+    assert POPULATION[39].experiment.endswith("bias1") and POPULATION[39].seed == 30001
+    assert POPULATION[41].bias1 and POPULATION[41].seed == 30003
+    assert all(task.seed not in (21081, 21082, 21083) for task in POPULATION)
+
+
+def test_infeasible_candidate_is_rejected() -> None:
+    assert is_feasible(1e-4, 0.0)
+    assert not is_feasible(1e-4 + 1e-6, 0.0)
+    rows = [
+        RestartRow(
+            index=0,
+            feasible=False,
+            fit_tau=-1.0,
+            fit_pearson=-1.0,
+            fit_sigma=50.0,
+            score_tau=-1.0,
+            score_sigma=50.0,
+            score_ref_sigma=1.0,
+        ),
+        RestartRow(
+            index=1,
+            feasible=True,
+            fit_tau=0.4,
+            fit_pearson=0.4,
+            fit_sigma=1.0,
+            score_tau=0.5,
+            score_sigma=1.2,
+            score_ref_sigma=1.0,
+        ),
+    ]
+    assert select_tau(rows) == 1
+    assert select_mag(rows) == 1
+    _index, chi_tau = reported_chi_tau(rows)
+    _index_m, chi_mag = reported_chi_mag(rows)
+    assert chi_tau == pytest.approx((1.0 - 0.5) / 2.0)
+    assert chi_mag == pytest.approx(0.2)
+
+
+def test_score_archive_cannot_change_selection() -> None:
+    rows = [
+        RestartRow(
+            index=0,
+            feasible=True,
+            fit_tau=0.2,
+            fit_pearson=0.1,
+            fit_sigma=1.0,
+            score_tau=0.9,
+            score_sigma=0.4,
+            score_ref_sigma=1.0,
+        ),
+        RestartRow(
+            index=1,
+            feasible=True,
+            fit_tau=0.8,
+            fit_pearson=-0.4,
+            fit_sigma=4.0,
+            score_tau=-1.0,
+            score_sigma=9.0,
+            score_ref_sigma=1.0,
+        ),
+    ]
+    tau_index, chi_tau = reported_chi_tau(rows)
+    mag_index, chi_mag = reported_chi_mag(rows)
+    assert tau_index == 0
+    assert chi_tau == pytest.approx((1.0 - 0.9) / 2.0)
+    assert mag_index == 1
+    assert chi_mag == pytest.approx(8.0)
+    tied = [
+        RestartRow(1, True, 0.3, 0.0, 2.0, 0.3, 2.0, 1.0),
+        RestartRow(0, True, 0.3, -0.2, 2.0, 0.3, 2.0, 1.0),
+    ]
+    assert select_tau(tied) == 0
+    same = [
+        RestartRow(1, True, 0.3, 0.0, 2.0, 0.3, 2.0, 1.0),
+        RestartRow(0, True, 0.3, 0.0, 2.0, 0.3, 2.0, 1.0),
+    ]
+    assert select_mag(same) == 0
+
+
+def test_alpha_search_endpoints() -> None:
+    assert largest_feasible_alpha(lambda alpha: 0.0, 1.0) == 64.0
+    assert largest_feasible_alpha(lambda alpha: alpha, 0.0) == 0.0
+    found = largest_feasible_alpha(lambda alpha: alpha, 0.3)
+    assert found <= 0.3
+    assert found > 0.3 - 1e-9
+
+
+def _state_dicts(readout: np.ndarray) -> list[dict[str, torch.Tensor]]:
+    hidden = 256
+    in_features = 5
+    state: dict[str, torch.Tensor] = {
+        "0.weight": torch.zeros(hidden, in_features),
+        "0.bias": torch.zeros(hidden),
+        "2.weight": torch.zeros(hidden, hidden),
+        "2.bias": torch.zeros(hidden),
+        "4.weight": torch.zeros(hidden, hidden),
+        "4.bias": torch.zeros(hidden),
+        "6.weight": torch.zeros(1, hidden),
+        "6.bias": torch.zeros(1),
+    }
+    for unit in range(in_features):
+        state["0.weight"][unit, unit] = 1.0
+        state["2.weight"][unit, unit] = 1.0
+        state["4.weight"][unit, unit] = 1.0
+    state["6.weight"][0, :in_features] = torch.tensor(readout, dtype=torch.float32)
+    return [{key: value.clone() for key, value in state.items()} for _ in range(3)]
+
+
+def _problem(kind: str) -> dict:
+    """Synthetic problems. Seed 11 is not a Test 1P table seed."""
+    torch.manual_seed(0)
+    if kind == "invisible":
+        readout = np.array([0.01, 0.02, 0.03, 0.04, 0.05], dtype=np.float32)
+        eye = np.eye(5, dtype=np.float32)
+        segment = np.zeros((6, 1, 5), dtype=np.float32)
+        segment[:, :, 0] = 1.0
+        labels = np.zeros((6, 1), dtype=np.float32)
+        starts = np.arange(5, dtype=np.int64)
+        lengths = np.ones(5, dtype=np.int64)
+        return dict(
+            state_dicts=_state_dicts(readout),
+            seg1=segment,
+            seg2=segment.copy(),
+            labels=labels,
+            fit_sa=eye,
+            fit_starts=starts,
+            fit_lengths=lengths,
+            fit_n=5,
+            score_sa=eye.copy(),
+            score_starts=starts.copy(),
+            score_lengths=lengths.copy(),
+            score_n=5,
+            seed=11,
+            bias1=False,
+            device=torch.device("cpu"),
+        )
+    if kind != "pinned":
+        raise ValueError(kind)
+    # Two saturated groups. Spread is already at the tanh bound, and every
+    # cross-group pair has the same margin, so a reordering is not feasible.
+    readout = np.array([-20.0, -20.0, 20.0, 20.0, 20.0], dtype=np.float32)
+    blocks = []
+    for episode in range(5):
+        block = np.zeros((1, 5), dtype=np.float32)
+        block[:, episode] = 1.0
+        blocks.append(block)
+    archive = np.concatenate(blocks, axis=0)
+    starts = np.arange(5, dtype=np.int64)
+    lengths = np.ones(5, dtype=np.int64)
+    rank = (0, 0, 1, 1, 1)
+    left = []
+    right = []
+    labels = []
+    for i in range(5):
+        for j in range(5):
+            if rank[i] == rank[j]:
+                continue
+            left.append(blocks[i])
+            right.append(blocks[j])
+            labels.append(0 if rank[i] > rank[j] else 1)
+    return dict(
+        state_dicts=_state_dicts(readout),
+        seg1=np.stack(left),
+        seg2=np.stack(right),
+        labels=np.asarray(labels, dtype=np.float32).reshape(-1, 1),
+        fit_sa=archive,
+        fit_starts=starts,
+        fit_lengths=lengths,
+        fit_n=5,
+        score_sa=archive.copy(),
+        score_starts=starts.copy(),
+        score_lengths=lengths.copy(),
+        score_n=5,
+        seed=11,
+        bias1=False,
+        device=torch.device("cpu"),
+    )
+
+
+def test_identical_seeds_reproduce() -> None:
+    kwargs = _problem("invisible")
+    first = compute_gauge(**kwargs)
+    second = compute_gauge(**kwargs)
+    assert first["incomplete"] is False
+    assert second == first
+
+
+def test_invisible_reordering_is_large_and_pinned_reordering_is_near_zero() -> None:
+    invisible = compute_gauge(**_problem("invisible"))
+    pinned = compute_gauge(**_problem("pinned"))
+    assert invisible["incomplete"] is False
+    assert pinned["incomplete"] is False
+    assert invisible["chi_tau"] > 0.5
+    assert pinned["chi_tau"] < 0.05
+    assert abs(pinned["chi_mag"]) < 0.05
+
+
+def _run_cli(args: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "replica_test1p.run", *args],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_cli_rejects_mps_and_bad_task_id() -> None:
+    refused = _run_cli(
+        ["--task-id", "0", "--device", "mps", "--manifest", "missing", "--repo", "."]
+    )
+    assert refused.returncode == 2
+    assert refused.stdout == ""
+    bad = _run_cli(
+        ["--task-id", "99", "--device", "cpu", "--manifest", "missing", "--repo", "."]
+    )
+    assert bad.returncode == 2
+    assert bad.stdout == ""
+
+
+def test_cli_hash_mismatch_exits_93_without_writing(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    run = (
+        repo
+        / "BPref"
+        / "exp"
+        / "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_x_seed21051"
+        / "checkpoints"
+    )
+    run.mkdir(parents=True)
+    payload = b"stage-a-bytes"
+    names = [
+        "reward_model_190000_0.pt",
+        "reward_model_190000_1.pt",
+        "reward_model_190000_2.pt",
+        "prefbuf_190000.npz",
+        "archive_170000.npz",
+        "archive_190000.npz",
+    ]
+    import hashlib
+
+    lines = []
+    for name in names:
+        (run / name).write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        rel = (run / name).relative_to(repo).as_posix()
+        lines.append(f"{digest}  {rel}")
+    lines[0] = "0" * 64 + "  " + lines[0].split()[1]
+    manifest = tmp_path / "manifest.sha256"
+    manifest.write_text("\n".join(lines) + "\n")
+    out = tmp_path / "should_not_exist.json"
+    proc = _run_cli(
+        [
+            "--task-id",
+            "0",
+            "--device",
+            "cpu",
+            "--manifest",
+            str(manifest),
+            "--repo",
+            str(repo),
+            "--out",
+            str(out),
+        ]
+    )
+    assert proc.returncode == 93
+    assert proc.stdout == ""
+    assert not out.exists()
