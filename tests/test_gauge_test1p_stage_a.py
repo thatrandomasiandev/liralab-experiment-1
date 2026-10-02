@@ -503,6 +503,31 @@ def test_alpha_search_stops_at_the_largest_feasible_endpoint():
     assert largest_feasible_alpha(lambda _alpha: 10.0, eps=1.0) == 0.0
 
 
+def test_random_member_direction_is_the_unit_vector():
+    torch.manual_seed(0)
+    from nsd.gauge import MeanEnsemble, random_member_direction
+
+    members = []
+    for _ in range(3):
+        net = nn.Sequential(nn.Linear(2, 1), nn.Tanh())
+        with torch.no_grad():
+            net[0].weight.zero_()
+            net[0].bias.zero_()
+        members.append(net)
+    ensemble = MeanEnsemble(members)
+    count = sum(parameter.numel() for parameter in ensemble.parameters())
+    direction = random_member_direction(count, 11)
+    assert float(torch.linalg.vector_norm(direction)) == pytest.approx(1.0)
+    # Member 0, then 1, then 2, each in parameters() order, is one concatenated draw.
+    pieces = []
+    generator = torch.Generator(device="cpu")
+    generator.manual_seed(11)
+    for parameter in ensemble.parameters():
+        pieces.append(torch.randn(parameter.numel(), generator=generator))
+    raw = torch.cat(pieces)
+    assert torch.allclose(direction, raw / torch.linalg.vector_norm(raw))
+
+
 def test_h_restart_zero_is_identically_zero():
     torch.manual_seed(0)
     h = make_h(4, 8)

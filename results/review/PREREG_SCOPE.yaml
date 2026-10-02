@@ -184,3 +184,9 @@ documents:
     experiments: *test1p_experiments
     inputs: *gauge_inputs
     manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
+
+  - path: results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md
+    note: Random-member ξ is the unit vector of the N(0, I) draw, members 0 then 1 then 2.
+    experiments: *test1p_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256

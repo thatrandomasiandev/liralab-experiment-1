@@ -168,7 +168,8 @@ def _apply_direction(
             parameter.copy_(origin + float(alpha) * step)
 
 
-def _draw_direction(models: list[torch.nn.Module], seed: int) -> list[torch.Tensor]:
+def _draw_direction(models: list[torch.nn.Module], seed: int) -> tuple[list[torch.Tensor], float]:
+    """Unit ξ over members 0, 1, 2 in ``parameters()`` order. Amendment 3."""
     generator = torch.Generator(device="cpu")
     generator.manual_seed(int(seed))
     drawn: list[torch.Tensor] = []
@@ -180,7 +181,12 @@ def _draw_direction(models: list[torch.nn.Module], seed: int) -> list[torch.Tens
             device="cpu",
         )
         drawn.append(noise.to(device=parameter.device))
-    return drawn
+    flat = torch.cat([tensor.detach().float().reshape(-1) for tensor in drawn])
+    norm = torch.linalg.vector_norm(flat)
+    if float(norm) == 0.0:
+        return drawn, 0.0
+    unit = [tensor / norm for tensor in drawn]
+    return unit, float(torch.linalg.vector_norm(torch.cat([tensor.detach().float().reshape(-1) for tensor in unit])))
 
 
 def _surrogate(
@@ -485,10 +491,10 @@ def random_member(
     score_starts: torch.Tensor,
     score_lengths: torch.Tensor,
     v_ref_score: torch.Tensor,
-) -> dict[str, float | None]:
+) -> dict[str, float | bool | None]:
     models = models_from_state_dicts(frozen, device)
     base = _snapshot(models)
-    direction = _draw_direction(models, random_generator_seed(train_seed, bias1))
+    direction, xi_norm = _draw_direction(models, random_generator_seed(train_seed, bias1))
 
     def drop_at(alpha: float) -> float:
         _apply_direction(models, base, direction, alpha)
@@ -527,4 +533,7 @@ def random_member(
         "likelihood_drop": float(drop) if math.isfinite(drop) else None,
         "chi_tau": chi_tau_from_tau(tau),
         "chi_mag": chi_mag,
+        "xi_norm": float(xi_norm),
+        "perturbation_norm": float(alpha) * float(xi_norm),
+        "cap_reached": float(alpha) == 64.0,
     }

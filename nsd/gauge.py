@@ -541,10 +541,10 @@ def set_flat_parameters(module: nn.Module, flat: torch.Tensor) -> None:
 
 
 def random_member_direction(n_params: int, seed_int: int) -> torch.Tensor:
-    """Standard-normal direction, then Euclidean-normalized.
+    """Unit vector of one N(0, I) draw. Amendment 3, 2026-10-01.
 
-    See the ambiguities file: an un-normalized N(0, I) makes α = 1 add O(1)
-    to every weight, so the control holds for free. The unit direction does not.
+    The draw is the concatenated parameters of members 0, 1, 2 in
+    ``parameters()`` order. α still lies in [0, 64].
     """
     generator = torch.Generator(device="cpu")
     generator.manual_seed(int(seed_int))
@@ -574,6 +574,7 @@ def evaluate_random_member(
     _restore(module, frozen)
     base = flat_parameters(module)
     direction = random_member_direction(int(base.numel()), random_member_seed(seed, bias1=bias1))
+    xi_norm = float(torch.linalg.vector_norm(direction))
 
     def drop_at(alpha: float) -> float:
         set_flat_parameters(module, base + float(alpha) * direction)
@@ -594,6 +595,9 @@ def evaluate_random_member(
         "chi_tau": chi_from_tau(score_tau),
         "chi_mag": chi_from_sigma(population_std(v_score), sigma_ref_score),
         "generator_seed": random_member_seed(seed, bias1=bias1),
+        "xi_norm": xi_norm,
+        "perturbation_norm": float(alpha) * xi_norm,
+        "cap_reached": float(alpha) == 64.0,
     }
 
 

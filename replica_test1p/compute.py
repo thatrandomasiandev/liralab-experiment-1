@@ -46,7 +46,15 @@ def configure_torch(device: torch.device) -> None:
 
 
 def _empty_random() -> dict[str, float | None]:
-    return {"alpha": None, "likelihood_drop": None, "chi_tau": None, "chi_mag": None}
+    return {
+        "alpha": None,
+        "likelihood_drop": None,
+        "chi_tau": None,
+        "chi_mag": None,
+        "xi_norm": None,
+        "perturbation_norm": None,
+        "cap_reached": None,
+    }
 
 
 def _record(

@@ -48,3 +48,7 @@ Adam is the single-tensor update (`foreach=False`, `fused=False`), with the stat
 Task ids follow the Population table from top to bottom. Inside a row, seeds are expanded in the order written. The planted row names bias 0 before bias 1, so tasks 36–38 are bias 0 seeds 30001–30003 and tasks 39–41 are bias 1 with the same seeds. That index order does not change a χ.
 
 The original software pin says CPU and no CUDA. This replica accepts `--device cuda` with TF32 off, cuDNN deterministic, benchmark off, and `torch.use_deterministic_algorithms(True)`, and it accepts CPU. It refuses MPS. The JSON records the device. Bit identity with the CPU pin is not claimed; the replication rule already says it is not.
+
+## Amendment 3
+
+`results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md` replaces the un-normalized reading above. ξ is the unit vector of the N(0, I) draw in member 0, 1, 2 `parameters()` order. α is still searched in [0, 64] with no Adam slack. The record stores α* · ‖ξ‖ and whether α* = 64.

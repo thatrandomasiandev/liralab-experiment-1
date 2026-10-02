@@ -26,6 +26,8 @@ Resolution: draw N(0, I) on the CPU generator, divide by its Euclidean norm, and
 
 The random-member inequality is the one in §c, L₀ − L ≤ ε, without the 1e-4 Adam slack. The slack sentence is only the hard check after step 400.
 
+`results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md` now fixes this reading: ξ is that unit vector, α stays in [0, 64], and the record stores α* · ‖ξ‖ and whether α* = 64.
+
 ## Where the 42-run grid runs
 
 Governing sentence:

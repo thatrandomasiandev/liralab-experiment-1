@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+import torch.nn as nn
 from scipy.stats import kendalltau
 
 from replica_test1p.compute import compute_gauge
@@ -211,6 +212,31 @@ def test_score_archive_cannot_change_selection() -> None:
         RestartRow(0, True, 0.3, 0.0, 2.0, 0.3, 2.0, 1.0),
     ]
     assert select_mag(same) == 0
+
+
+def test_xi_is_the_unit_vector_in_member_order() -> None:
+    torch.manual_seed(0)
+    from replica_test1p.search import _draw_direction
+
+    models = []
+    for _ in range(3):
+        net = nn.Sequential(nn.Linear(2, 1))
+        with torch.no_grad():
+            net[0].weight.zero_()
+            net[0].bias.zero_()
+        models.append(net)
+    drawn, xi_norm = _draw_direction(models, 11)
+    flat = torch.cat([tensor.detach().float().reshape(-1) for tensor in drawn])
+    assert xi_norm == pytest.approx(1.0)
+    assert float(torch.linalg.vector_norm(flat)) == pytest.approx(1.0)
+    pieces = []
+    generator = torch.Generator(device="cpu")
+    generator.manual_seed(11)
+    for model in models:
+        for parameter in model.parameters():
+            pieces.append(torch.randn(parameter.numel(), generator=generator))
+    raw = torch.cat(pieces)
+    assert torch.allclose(flat, raw / torch.linalg.vector_norm(raw))
 
 
 def test_alpha_search_endpoints() -> None:
