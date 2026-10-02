@@ -1,9 +1,9 @@
 # Seed registry — machine-readable single source of truth.
 # SEED_REGISTRY.md is generated from this file by tools/check_seeds.py --write-md
-# Status: used-completed | queued | reserved | retired | unknown
+# Status: used-completed | prepared | queued | reserved | retired | unknown
 
 version: 1
-updated: "2026-09-30"
+updated: "2026-10-02"
 blocks:
   - block: "12345"
     purpose: "Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline"
@@ -27,12 +27,14 @@ blocks:
     job_ids: ["12258788"]
   - block: "21031-21040"
     purpose: "Base-rate S1"
-    status: reserved
+    status: prepared
     job_ids: []
+    note: "Base-rate job prepared; CARC empty-check pending before submission."
   - block: "21041-21050"
     purpose: "Base-rate S2"
-    status: reserved
+    status: prepared
     job_ids: []
+    note: "Base-rate job prepared; CARC empty-check pending before submission."
   - block: "21051-21060"
     purpose: "Stoc teacher Arm M (Mistake)"
     status: used-completed
@@ -161,4 +163,17 @@ submissions:
       note: >
         Prepared 2026-09-29; do not sbatch until Josh confirms CARC has no
         seed21084–21088 run directories (expected ls: No such file or directory).
+    - name: nullspace_baserate
+      job_file: carc/jobs/nullspace_baserate_walker.job
+      array: "0-19"
+      seeds: "21031-21050"
+      gpu: P100
+      time_limit: "08:00:00"
+      experiments:
+        - PEBBLE_nullspace_baserate_m0.2_fb1000
+        - PEBBLE_nullspace_baserate_m0.3_fb500
+      carc_empty_check: pending
+      note: >
+        Prepared 2026-10-02; do not sbatch until Josh confirms CARC has no run
+        directory or log matching seeds 21031–21050.
 

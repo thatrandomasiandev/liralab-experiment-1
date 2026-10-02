@@ -2,7 +2,7 @@ outfile: nullspace_baserate_walker.job
 job_name: pebble_nullspace_br
 log_stem: nullspace-br
 gpu: P100
-time_limit: "10:00:00"
+time_limit: "08:00:00"
 array: "0-19"
 header_comment: |
   # O10 base-rate: PEBBLE failure rate under S1 and S2 (report only).
@@ -48,6 +48,7 @@ body: |
     teacher_eps_mistake="${EPS}" \
     teacher_eps_skip=0 \
     teacher_eps_equal=0 \
+    log_teacher_acc=true \
     enable_causal_metrics=true \
     val_fraction=0.2 \
     fixed_ref_size=256 \

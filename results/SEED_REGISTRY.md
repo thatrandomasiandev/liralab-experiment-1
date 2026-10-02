@@ -1,7 +1,7 @@
 # Seed registry — LIRALab Experiment 1
 
 **Generated from** `results/seed_registry.yaml`. Do not edit by hand.
-**Updated:** 2026-09-30
+**Updated:** 2026-10-02
 
 | Block | Purpose | Status | Job IDs |
 |-------|---------|--------|---------|
@@ -10,8 +10,8 @@
 | 12348 | Exp1 multiseed ε=0.2 fail; Phase 1 development fail | used-completed | 12454997, 12476328 |
 | 20011-20012 | Exp1 multiseed ε=0.2 ok; Phase 1 development ok | used-completed | 12454997, 12476328 |
 | 21021-21023 | Former held-out H1 — RETIRED (job 12258788) | retired | 12258788 |
-| 21031-21040 | Base-rate S1 | reserved | — |
-| 21041-21050 | Base-rate S2 | reserved | — |
+| 21031-21040 | Base-rate S1 | prepared | — |
+| 21041-21050 | Base-rate S2 | prepared | — |
 | 21051-21060 | Stoc teacher Arm M (Mistake) | used-completed | 12455001 |
 | 21061-21070 | Stoc PRIMARY A80 bt_matched | used-completed | 12455001 |
 | 21071-21080 | Stoc SECONDARY fixed β=0.25 | used-completed | 12455001 |

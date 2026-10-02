@@ -13,7 +13,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --gpus-per-task=p100:1
 #SBATCH --mem=32G
-#SBATCH --time=10:00:00
+#SBATCH --time=08:00:00
 #SBATCH --array=0-19
 #SBATCH --output=/project2/biyik_1165/jjt_373/LIRALab-Experiment-1/carc/logs/nullspace-br-%A_%a.out
 #SBATCH --error=/project2/biyik_1165/jjt_373/LIRALab-Experiment-1/carc/logs/nullspace-br-%A_%a.err
@@ -117,6 +117,7 @@ python -u train_PEBBLE.py \
   teacher_eps_mistake="${EPS}" \
   teacher_eps_skip=0 \
   teacher_eps_equal=0 \
+  log_teacher_acc=true \
   enable_causal_metrics=true \
   val_fraction=0.2 \
   fixed_ref_size=256 \
