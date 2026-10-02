@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from make_job import (  # noqa: E402
     EXIT_CUDA_SANITY,
     EXIT_NVIDIA_SMI,
+    EXIT_VERSION,
     STARTUP_WATCHDOG,
     render_spec,
 )
@@ -45,6 +46,49 @@ def test_render_nullspace_phase1_includes_watchdog():
     # Training body preserved; unbounded nvidia-smi removed.
     assert 'experiment="PEBBLE_nullspace_phase1_m0.2"' in rendered
     assert "nvidia-smi || true" not in rendered
+
+
+def test_cpu_pin_has_no_gpu_and_exits_94_on_version_mismatch():
+    rendered = render_spec(
+        {
+            "cpu": True,
+            "partition": "main",
+            "cpus": 8,
+            "mem": "8G",
+            "time_limit": "01:00:00",
+            "array": "0-41",
+            "log_stem": "gauge-test1p-stage-a",
+            "job_name": "gauge_test1p_stage_a",
+            "body": "python -u -m nsd.stage_a --task-id ${SLURM_ARRAY_TASK_ID} --device cpu\n",
+        }
+    )
+    assert "#SBATCH --partition=main" in rendered
+    assert "#SBATCH --cpus-per-task=8" in rendered
+    assert "#SBATCH --mem=8G" in rendered
+    assert "gpus-per-task" not in rendered
+    assert "nvidia-smi" not in rendered
+    assert f"exit {EXIT_VERSION}" in rendered
+    assert "torch==2.14.0" in rendered
+    assert "numpy==1.26.4" in rendered
+    assert "scipy==1.17.1" in rendered
+    assert "use_deterministic_algorithms(True)" in rendered
+    assert "--device cpu" in rendered
+
+
+def test_gauge_test1p_specs_are_cpu_partition():
+    for name in ("gauge_test1p_stage_a.yaml", "gauge_test1p_replica.yaml"):
+        spec = yaml.safe_load((ROOT / "carc" / "jobs" / "specs" / name).read_text())
+        rendered = render_spec(spec)
+        assert spec["cpu"] is True
+        assert "#SBATCH --partition=main" in rendered
+        assert "#SBATCH --cpus-per-task=8" in rendered
+        assert "#SBATCH --mem=10G" in rendered
+        assert "#SBATCH --time=08:08:00" in rendered
+        assert "#SBATCH --array=0-41" in rendered
+        assert "gpus-per-task" not in rendered
+        assert "nvidia-smi" not in rendered
+        assert "--device cpu" in rendered
+        assert f"exit {EXIT_VERSION}" in rendered
 
 
 def test_all_nullspace_specs_render_watchdog():

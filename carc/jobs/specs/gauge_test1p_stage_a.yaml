@@ -1,0 +1,21 @@
+outfile: gauge_test1p_stage_a.job
+job_name: gauge_test1p_stage_a
+log_stem: gauge-test1p-stage-a
+cpu: true
+partition: main
+cpus: 8
+mem: 10G
+time_limit: "08:08:00"
+array: "0-41"
+header_comment: |
+  # Test 1P Stage A on the CPU partition. The software pin says no CUDA.
+  # One task per population row. Do not submit until Josh reviews.
+  # Hash mismatch exits 93 before any χ is written. Version mismatch exits 94.
+  # Submit: sbatch carc/jobs/gauge_test1p_stage_a.job
+body: |
+  cd "${ROOT}"
+  python -u -m nsd.stage_a \
+    --task-id "${SLURM_ARRAY_TASK_ID}" \
+    --device cpu \
+    --manifest "${ROOT}/results/review/GAUGE_TEST1P_MANIFEST.sha256" \
+    --repo "${ROOT}"

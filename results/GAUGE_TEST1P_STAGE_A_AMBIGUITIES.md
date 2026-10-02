@@ -38,6 +38,8 @@ The stage order for this run says to benchmark one complete run on CPU, not to r
 
 Resolution: the local timing run is CPU. The array jobs request a P100 and set `CUBLAS_WORKSPACE_CONFIG=:4096:8`, `torch.use_deterministic_algorithms(True)`, and disabled TF32. MPS raises. CUDA numbers are not claimed to be the CPU pin. The replication rule already says that if two blind computations disagree on a clause, the verdict is implementation-sensitive rather than a PASS.
 
+That P100 reading is withdrawn. The governing sentence is the software pin, and it wins over the earlier instruction to use P100s. Both 42-task arrays are generated for the CPU partition `main`. Each task builds or checks an environment at torch 2.14.0, numpy 1.26.4, and scipy 1.17.1, exits 94 if those versions do not match, records the three versions in its JSON, and calls `torch.use_deterministic_algorithms(True)`. The local timing process reported scipy 1.14.1. χ does not call SciPy. Sizing and the wall-time multiple are in `carc/jobs/GAUGE_TEST1P_CPU.md`.
+
 ## M_abs lag
 
 Governing sentences:

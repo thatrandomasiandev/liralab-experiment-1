@@ -1,0 +1,21 @@
+outfile: gauge_test1p_replica.job
+job_name: gauge_test1p_replica
+log_stem: gauge-test1p-replica
+cpu: true
+partition: main
+cpus: 8
+mem: 10G
+time_limit: "08:08:00"
+array: "0-41"
+header_comment: |
+  # Test 1P blind replica on the CPU partition. Independent module.
+  # Same array order as Stage A. Do not submit until Josh reviews.
+  # Hash mismatch exits 93 before any χ is written. Version mismatch exits 94.
+  # Submit: sbatch carc/jobs/gauge_test1p_replica.job
+body: |
+  cd "${ROOT}"
+  python -u -m replica_test1p.run \
+    --task-id "${SLURM_ARRAY_TASK_ID}" \
+    --device cpu \
+    --manifest "${ROOT}/results/review/GAUGE_TEST1P_MANIFEST.sha256" \
+    --repo "${ROOT}"

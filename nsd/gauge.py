@@ -236,10 +236,10 @@ def random_member_seed(seed: int, *, bias1: bool = False) -> int:
 
 
 def configure_device(name: str) -> torch.device:
-    """CPU for the local benchmark. CUDA only with deterministic flags. Never MPS.
+    """Test 1 pins χ to CPU and says no CUDA. Never MPS.
 
-    The Test 1 software pin says "No CUDA". The stage order requires P100 jobs
-    with deterministic CUDA flags and forbids MPS. See the ambiguities file.
+    The array jobs pass ``cpu``. ``cuda`` remains accepted only with
+    deterministic flags, for a caller that names it. See the ambiguities file.
     """
     if name == "mps":
         raise SystemExit("MPS kernels are not deterministic; refusing")
