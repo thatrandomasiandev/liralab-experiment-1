@@ -190,3 +190,9 @@ documents:
     experiments: *test1p_experiments
     inputs: *gauge_inputs
     manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
+
+  - path: results/GAUGE_TEST1P_AMENDMENT5_2026-10-02.md
+    note: Pre-data conditional expansion of Test 1P with base-rate S1 only.
+    experiments:
+      - "PEBBLE_nullspace_baserate_m0.2_fb1000*"
+    inputs: *gauge_inputs
