@@ -115,3 +115,47 @@ Calls after the instruction. A glob lists names. It is not a read of file conten
 | Shell | `pytest` on `tests/test_replica_test1p.py`, then `make check`, then `git add` of those paths and `git commit` |
 
 No call reads `nsd/gauge.py`, `nsd/stage_a.py`, `nsd/permitted_loader.py`, `tests/test_gauge_test1p_stage_a.py`, or `results/GAUGE_TEST1P_STAGE_A_AMBIGUITIES.md`. The glob of `tests/test_*.py` can return that test’s filename. The log has no Read of it.
+
+## Amendment 6 launch — 2026-10-03
+
+[Replica ray repair](783f7eef-0612-4394-9ef9-84734d3d9a04) implemented the feasible-ray repair in `replica_test1p/search.py` and `tests/test_replica_test1p.py`. It did not commit. Stage A’s repair was already committed in `07bc9e9` before this launch. The instruction below is the Task prompt, without the transcript timestamp wrapper.
+
+Beyond Amendment 6, the preregs, and the replication rule, the instruction told the replica to keep its existing scope: apply the repair to every restart it already trains, and do not add a gauge, an epsilon multiple, or a comparator. It also required the two synthetic tests named at the end. It restated the amendment’s ray, the existing hard check, the 40 midpoint bisections, the no-slack rule, and the frozen reward model as the primary-gauge reference. It did not describe a Stage A numeric choice. It did not specify parameter ordering, ξ normalization, Adam hyperparameters, selection tie-breaks, or what to do when a final iterate is non-finite.
+
+### Launch instruction
+
+```
+You are the independent replicator for LIRALab gauge Test 1P. Repository: /Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1
+
+Implement Amendment 6 in the existing replica only. Read results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md and follow it. You may also read the replica's own files under replica_test1p/ and tests/test_replica_test1p.py, plus the earlier documents those files already implement: results/GAUGE_TEST1_PREREG.md, results/GAUGE_TEST1_AMENDMENT_2026-09-30.md, results/GAUGE_TEST1P_PREREG.md, results/GAUGE_TEST1P_AMENDMENT_2026-09-30.md, results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md, results/GAUGE_TEST1P_AMENDMENT4_2026-10-01.md, and results/GAUGE_TEST1P_REPLICATION_RULE_2026-10-01.md.
+
+Do not read, search, or open nsd/, tests/test_gauge_test1p_stage_a.py, tests/test_gauge_test1p_blinding.py, results/GAUGE_TEST1P_STAGE_A_AMBIGUITIES.md, results/review/FIX_LOG.md, results/gauge/, results/runs/gauge_test1p/, results/runs/gauge_test1p_replica/, carc/, or any outcome file (train.csv, eval.csv, causal_window.csv, reward_update_metrics.csv). Do not open results/STOC_TEACHER_RESULTS.md or results/GAUGE_TEST1P_RESULTS.md. Do not run the 42-run grid. Do not print a χ from a real Walker run.
+
+Apply the amendment to every restart this replica already trains. Do not add a gauge, an epsilon multiple, or a comparator this replica does not already compute.
+
+The rule, from the amendment: after the 400 Adam steps, if the final iterate passes the existing hard feasibility check, leave it unchanged. If it fails, replace it with the largest feasible point on the ray from the unperturbed reference through that final iterate, alpha in [0, 1], using 40 midpoint bisections. The reference is the frozen reward model for the primary gauge. Feasible on that ray means L0 − L ≤ epsilon times the multiple, with no slack. Then score that point. Selection on the fit archive is unchanged.
+
+Add two tests in tests/test_replica_test1p.py:
+- a synthetic case whose final iterate is infeasible and whose bisection lands on the boundary;
+- a case whose feasible final iterate is left untouched.
+
+Do not commit. Do not run git. When finished, report the files changed and the test command result.
+```
+
+### File access
+
+| Call | Target |
+| --- | --- |
+| Read | `results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md` |
+| Glob | `replica_test1p/**/*` |
+| Read | `replica_test1p/search.py`, `compute.py`, `spec.py`, `model.py`, `run.py` |
+| Read | `tests/test_replica_test1p.py` |
+| Grep | `replica_test1p/` for the restart and likelihood fields |
+| Grep | `results/GAUGE_TEST1*.md` for feasibility, bisection, slack, and ray |
+| Read | `results/GAUGE_TEST1_PREREG.md`, lines 70–169 |
+| Read | `results/GAUGE_TEST1P_REPLICATION_RULE_2026-10-01.md` |
+| Shell | Two local float32 probes of the replica’s own ray helper |
+| StrReplace | `replica_test1p/search.py` and `tests/test_replica_test1p.py` |
+| Shell | `pytest` on the two new tests, then the whole replica test module |
+
+The results grep uses the glob `GAUGE_TEST1*.md`. That glob includes `results/GAUGE_TEST1P_STAGE_A_AMBIGUITIES.md`, which the instruction forbade, and `results/review/GAUGE_TEST1P_RUN_LOG.md`. Both files contain lines matching `feasible` or `slack`. The transcript stores the call and not the returned lines, so this log does not claim which of those lines came back. There is no Read of `nsd/`, `tests/test_gauge_test1p_stage_a.py`, `results/review/FIX_LOG.md`, `results/gauge/`, or the copied run JSON.
