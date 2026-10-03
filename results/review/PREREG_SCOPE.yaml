@@ -196,3 +196,9 @@ documents:
     experiments:
       - "PEBBLE_nullspace_baserate_m0.2_fb1000*"
     inputs: *gauge_inputs
+
+  - path: results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md
+    note: Project every infeasible final iterate onto the largest feasible point on its reference ray.
+    experiments: *test1p_experiments
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
