@@ -50,6 +50,8 @@ class SACAgent(Agent):
         self.critic_betas = critic_betas
         self.s_ent_stats = utils.TorchRunningMeanStd(shape=[1], device=device)
         self.normalize_state_entropy = normalize_state_entropy
+        self.rime_intrinsic = False
+        self.rime_state = None
         self.init_temperature = init_temperature
         self.alpha_lr = alpha_lr
         self.alpha_betas = alpha_betas
@@ -173,17 +175,30 @@ class SACAgent(Agent):
             logger.log("train_critic/entropy", state_entropy.mean(), step)
             logger.log("train_critic/entropy_max", state_entropy.max(), step)
             logger.log("train_critic/entropy_min", state_entropy.min(), step)
-        
-        self.s_ent_stats.update(state_entropy)
-        norm_state_entropy = state_entropy / self.s_ent_stats.std
-        
+
+        if self.rime_intrinsic:
+            # sac_RIME.py 180–197. Does not touch s_ent_stats, so rime=false is unchanged.
+            from nsd.rime import critic_intrinsic_target
+
+            ent_np = state_entropy.detach().reshape(-1).cpu().numpy()
+            self.rime_state.update(ent_np)
+            norm_np = critic_intrinsic_target(
+                ent_np, self.rime_state.mean, self.rime_state.std
+            )
+            norm_state_entropy = torch.as_tensor(
+                norm_np, dtype=state_entropy.dtype, device=state_entropy.device
+            ).reshape_as(state_entropy)
+            state_entropy = norm_state_entropy
+        else:
+            self.s_ent_stats.update(state_entropy)
+            norm_state_entropy = state_entropy / self.s_ent_stats.std
+            if self.normalize_state_entropy:
+                state_entropy = norm_state_entropy
+
         if print_flag:
             logger.log("train_critic/norm_entropy", norm_state_entropy.mean(), step)
             logger.log("train_critic/norm_entropy_max", norm_state_entropy.max(), step)
             logger.log("train_critic/norm_entropy_min", norm_state_entropy.min(), step)
-        
-        if self.normalize_state_entropy:
-            state_entropy = norm_state_entropy
         
         target_Q = state_entropy + (not_done * self.discount * target_V)
         target_Q = target_Q.detach()

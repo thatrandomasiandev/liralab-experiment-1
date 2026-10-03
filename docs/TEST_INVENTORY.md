@@ -38,6 +38,7 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | C6 / pre-C6 baselines | `results/theory/...` | | | | | ✓ | `test_golden_c6_summary_exists`; `test_golden_legacy_baselines_exist` |
 | Pass rules (mono / AUROC≥0.8) | prereg | | | | ✓ | | all-zero fail; constant AUROC fail; planted pass |
 | Probe secondary helpers | `results/probe_*` | | | | | | `test_nullspace_*` (amendment5, per_member, secondary, toy) |
+| RIME thresholds, β, warmup, KL stats, warm-start loss | `nsd.rime` | ✓ | | | ✓ | | `test_rime` (hand values; planted flips fire; clean buffer does not) |
 
 ## Counts
 

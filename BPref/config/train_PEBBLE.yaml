@@ -71,6 +71,18 @@ seed: 1
 env: dog_stand
 gradient_update: 1
 
+# RIME (Cheng et al., ICML 2024). false leaves the PEBBLE update unchanged.
+# Defaults are the DMControl locomotion launch in CJReinforce/RIME_ICML2024.
+# See docs/RIME_SPEC.md. Meta-World uses rime_k=600 inside train_PEBBLE.
+rime: false
+rime_threshold_variance: kl
+rime_threshold_alpha: 0.5
+rime_threshold_beta_init: 3.0
+rime_threshold_beta_min: 1.0
+rime_k: 60
+rime_flipping_tau: 0.001
+rime_least_reward_update: 15
+
 # hydra configuration
 hydra:
     name: ${env}

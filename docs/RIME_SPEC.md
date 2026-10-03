@@ -115,6 +115,8 @@ Selection (`reward_model_RIME.py` 104–115), with both `trust_sample` and `labe
 
 **Discrepancy D5.** Algorithm 1 lines 19–22 apply the thresholds once per query session. The code applies them on every call to `train_reward`, and `learn_reward` calls that up to `reward_update` times per session (`train_RIME.py` 174–179). We do the same: one discriminator pass per reward-model update.
 
+On the first update, `τ_lower ≈ 21.42` sits above `τ_upper ≈ 6.91`, so the excluded band is empty. A score between those two numbers is overlap: trusted and flipped. Exclusion appears only after `τ_lower` falls to or below `τ_upper`.
+
 Empty training set: the official loop divides accuracy by `total` (line 180) and would hit division by zero. We skip the optimizer step, record kept/flipped/excluded, and still advance the schedule and `update_step`. That guard is not in the official file.
 
 Empty trust set: `RunningMeanStd.update` on a length-0 array is `np.mean` of an empty slice. We skip the statistics update in that case. That guard is not in the official file.

@@ -101,7 +101,14 @@ class RewardModel:
                  rm_init_bias=0.0,
                  log_teacher_acc=False,
                  teacher_mode='default',
-                 target_acc=0.8):
+                 target_acc=0.8,
+                 rime=False,
+                 rime_threshold_variance='kl',
+                 rime_threshold_alpha=0.5,
+                 rime_threshold_beta_init=3.0,
+                 rime_threshold_beta_min=1.0,
+                 rime_k=60,
+                 rime_flipping_tau=0.001):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -180,6 +187,20 @@ class RewardModel:
         
         self.label_margin = label_margin
         self.label_target = 1 - 2*self.label_margin
+        self.rime = bool(rime)
+        self.rime_threshold_variance = str(rime_threshold_variance)
+        self.rime_alpha = float(rime_threshold_alpha)
+        self.rime_beta_init = float(rime_threshold_beta_init)
+        self.rime_beta_min = float(rime_threshold_beta_min)
+        self.rime_k = float(rime_k)
+        self.rime_flipping_tau = float(rime_flipping_tau)
+        self.rime_update_step = 0
+        self.rime_lr_schedule = None
+        self.rime_kl = None
+        self.last_rime_log = None
+        if self.rime:
+            from nsd.rime import KLRunningStats
+            self.rime_kl = KLRunningStats()
 
     def _reset_teacher_acc_batch(self):
         self._teacher_batch_n = 0
@@ -992,6 +1013,8 @@ class RewardModel:
         return len(labels)
     
     def train_reward(self):
+        if self.rime:
+            return self._train_reward_rime()
         ensemble_losses = [[] for _ in range(self.de)]
         ensemble_acc = np.array([0 for _ in range(self.de)])
         
@@ -1113,4 +1136,147 @@ class RewardModel:
         
         ensemble_acc = ensemble_acc / total
         
+        return ensemble_acc
+
+    def set_rime_lr_schedule(self, num_warmup_steps):
+        """transformers 4.32.0 constant warmup. LambdaLR applies step 0 at init."""
+        from torch.optim.lr_scheduler import LambdaLR
+        from nsd.rime import warmup_multiplier
+
+        warmup = int(num_warmup_steps)
+
+        def _lr_lambda(current_step, warmup_steps=warmup):
+            return warmup_multiplier(int(current_step), warmup_steps)
+
+        self.rime_lr_schedule = LambdaLR(self.opt, _lr_lambda)
+
+    def _train_reward_rime(self):
+        """One reward-model update with the official selection rule.
+
+        Flipped labels are restored before return. Precision and recall are
+        stored on last_rime_log and are not used as an index.
+        """
+        import nsd.rime as rime
+
+        ensemble_acc = np.zeros(self.de, dtype=np.float64)
+        max_len = self.capacity if self.buffer_full else self.buffer_index
+        if max_len == 0:
+            self.last_rime_log = None
+            return ensemble_acc
+
+        p_hat_all = []
+        with torch.no_grad():
+            for member in range(self.de):
+                r1 = self.r_hat_member(self.buffer_seg1[:max_len], member=member)
+                r2 = self.r_hat_member(self.buffer_seg2[:max_len], member=member)
+                r_hat = torch.cat([r1.sum(axis=1), r2.sum(axis=1)], dim=-1)
+                p_hat_all.append(F.softmax(r_hat, dim=-1).detach().cpu())
+        predict = torch.stack(p_hat_all).mean(0).numpy()
+        labels_np = np.array(self.buffer_label[:max_len], copy=True).reshape(-1)
+        target = rime.targets_from_labels(
+            labels_np, self.label_margin, self.teacher_eps_equal
+        )
+        scores = rime.preference_cross_entropy(predict, target)
+        beta = rime.beta_schedule(
+            self.rime_update_step, self.rime_beta_init, self.rime_beta_min, self.rime_k
+        )
+        prob_std = 0.0
+        if self.rime_threshold_variance.lower() == 'prob':
+            prob_std = rime.buffer_prob_std(predict[:, 0])
+        rho_used = float(self.rime_kl.max)
+        var_used = float(self.rime_kl.var)
+        tau_lower, _base, uncertainty = rime.lower_threshold(
+            rho_used,
+            self.rime_alpha,
+            beta,
+            var_used,
+            variance_mode=self.rime_threshold_variance,
+            prob_std=prob_std,
+        )
+        tau_upper = rime.upper_threshold(self.rime_flipping_tau)
+        kept, flip, excluded, overlap, trust = rime.selection_masks(
+            scores, tau_lower, tau_upper
+        )
+        precision, recall = rime.discriminator_precision_recall(
+            labels_np,
+            self.buffer_r_seg1[:max_len],
+            self.buffer_r_seg2[:max_len],
+            kept,
+        )
+        self.rime_kl.update(scores[trust])
+        train_index, flip_index = rime.training_indices(trust, flip)
+        self.last_rime_log = {
+            'rime_update_step': int(self.rime_update_step),
+            'n_kept': int(np.sum(kept)),
+            'n_flipped': int(np.sum(flip)),
+            'n_excluded': int(np.sum(excluded)),
+            'n_overlap': int(np.sum(overlap)),
+            'tau_lower': float(tau_lower),
+            'tau_upper': float(tau_upper),
+            'beta': float(beta),
+            'rho_max': rho_used,
+            'kl_var': var_used,
+            'uncertainty': float(uncertainty),
+            'precision': float(precision),
+            'recall': float(recall),
+        }
+
+        saved_labels = np.array(self.buffer_label[:max_len], copy=True)
+        if flip_index.size:
+            self.buffer_label[flip_index, 0] = 1.0 - self.buffer_label[flip_index, 0]
+        total = 0
+        try:
+            n_train = int(train_index.size)
+            if n_train > 0:
+                num_batches = int(np.ceil(n_train / self.train_batch_size))
+                permutations = [
+                    np.random.permutation(train_index) for _ in range(self.de)
+                ]
+                for epoch in range(num_batches):
+                    self.opt.zero_grad()
+                    loss = 0.0
+                    last_index = (epoch + 1) * self.train_batch_size
+                    if last_index > n_train:
+                        last_index = n_train
+                    for member in range(self.de):
+                        idxs = permutations[member][
+                            epoch * self.train_batch_size:last_index
+                        ]
+                        sa_t_1 = self.buffer_seg1[idxs]
+                        sa_t_2 = self.buffer_seg2[idxs]
+                        labels = torch.from_numpy(
+                            self.buffer_label[idxs].flatten()
+                        ).long().to(device)
+                        if member == 0:
+                            total += int(labels.size(0))
+                        r1 = self.r_hat_member(sa_t_1, member=member)
+                        r2 = self.r_hat_member(sa_t_2, member=member)
+                        r_hat = torch.cat([r1.sum(axis=1), r2.sum(axis=1)], dim=-1)
+                        soft = self.label_margin > 0 or self.teacher_eps_equal > 0
+                        if soft:
+                            uniform_index = labels == -1
+                            labels = labels.clone()
+                            labels[uniform_index] = 0
+                            target_onehot = torch.zeros_like(r_hat).scatter(
+                                1, labels.unsqueeze(1), self.label_target
+                            )
+                            target_onehot += self.label_margin
+                            if int(uniform_index.sum().item()) > 0:
+                                target_onehot[uniform_index] = 0.5
+                            curr_loss = self.softXEnt_loss(r_hat, target_onehot)
+                        else:
+                            curr_loss = self.CEloss(r_hat, labels)
+                        loss += curr_loss
+                        _, predicted = torch.max(r_hat.data, 1)
+                        ensemble_acc[member] += (predicted == labels).sum().item()
+                    loss.backward()
+                    self.opt.step()
+        finally:
+            self.buffer_label[:max_len] = saved_labels
+
+        if self.rime_lr_schedule is not None:
+            self.rime_lr_schedule.step()
+        if total > 0:
+            ensemble_acc = ensemble_acc / total
+        self.rime_update_step += 1
         return ensemble_acc

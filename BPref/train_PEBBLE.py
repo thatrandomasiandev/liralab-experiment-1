@@ -158,6 +158,23 @@ class Workspace(object):
             else:
                 self.metric_env = utils.make_env(cfg)
 
+        self.rime = bool(getattr(cfg, "rime", False))
+        self.rime_warmup_steps = 0
+        self.rime_k = int(getattr(cfg, "rime_k", 60))
+        if self.rime:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if root not in sys.path:
+                sys.path.insert(0, root)
+            from nsd.rime import K_METAWORLD, StateEntStats, num_warmup_steps
+
+            if "metaworld" in cfg.env:
+                self.rime_k = K_METAWORLD
+            self.rime_warmup_steps = num_warmup_steps(
+                cfg.max_feedback, cfg.reward_batch, cfg.rime_least_reward_update
+            )
+            self.agent.rime_intrinsic = True
+            self.agent.rime_state = StateEntStats()
+
         # instantiating the reward model
         self.reward_model = RewardModel(
             self.env.observation_space.shape[0],
@@ -179,7 +196,14 @@ class Workspace(object):
             rm_init_bias=float(getattr(cfg, "rm_init_bias", 0.0)),
             log_teacher_acc=bool(getattr(cfg, "log_teacher_acc", False)),
             teacher_mode=str(getattr(cfg, "teacher_mode", "default")),
-            target_acc=float(getattr(cfg, "target_acc", 0.8)))
+            target_acc=float(getattr(cfg, "target_acc", 0.8)),
+            rime=self.rime,
+            rime_threshold_variance=str(getattr(cfg, "rime_threshold_variance", "kl")),
+            rime_threshold_alpha=float(getattr(cfg, "rime_threshold_alpha", 0.5)),
+            rime_threshold_beta_init=float(getattr(cfg, "rime_threshold_beta_init", 3.0)),
+            rime_threshold_beta_min=float(getattr(cfg, "rime_threshold_beta_min", 1.0)),
+            rime_k=self.rime_k,
+            rime_flipping_tau=float(getattr(cfg, "rime_flipping_tau", 0.001)))
         
     def _init_causal_csvs(self):
         self.window_csv_path = os.path.join(self.work_dir, 'causal_window.csv')
@@ -464,17 +488,79 @@ class Workspace(object):
         if self.labeled_feedback > 0:
             # update reward
             for epoch in range(self.cfg.reward_update):
-                if self.cfg.label_margin > 0 or self.cfg.teacher_eps_equal > 0:
+                if self.rime:
+                    train_acc = self.reward_model.train_reward()
+                    self._append_rime_update_row(epoch)
+                elif self.cfg.label_margin > 0 or self.cfg.teacher_eps_equal > 0:
                     train_acc = self.reward_model.train_soft_reward()
                 else:
                     train_acc = self.reward_model.train_reward()
                 total_acc = np.mean(train_acc)
-                
-                if total_acc > 0.97:
+
+                if self.rime:
+                    least = int(getattr(self.cfg, "rime_least_reward_update", 15))
+                    if total_acc > 0.98 and epoch > least:
+                        break
+                elif total_acc > 0.97:
                     break
                     
         print("Reward function is updated!! ACC: " + str(total_acc))
         self.log_reward_update_metrics(total_acc)
+
+    def _append_rime_update_row(self, epoch):
+        row = self.reward_model.last_rime_log
+        if not row:
+            return
+        path = os.path.join(self.work_dir, "rime_update_metrics.csv")
+        fields = [
+            "step", "reward_epoch", "rime_update_step",
+            "n_kept", "n_flipped", "n_excluded", "n_overlap",
+            "tau_lower", "tau_upper", "beta", "rho_max", "kl_var", "uncertainty",
+            "precision", "recall",
+        ]
+        out = {"step": self.step, "reward_epoch": int(epoch)}
+        out.update(row)
+        write_header = not os.path.exists(path)
+        with open(path, "a", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            if write_header:
+                writer.writeheader()
+            writer.writerow({key: out.get(key, "") for key in fields})
+        print(
+            f"[rime] step={self.step} epoch={epoch} "
+            f"kept={row['n_kept']} flipped={row['n_flipped']} excluded={row['n_excluded']} "
+            f"tau_lower={row['tau_lower']:.6f} tau_upper={row['tau_upper']:.6f} "
+            f"precision={row['precision']} recall={row['recall']}"
+        )
+
+    def _rime_warm_start(self):
+        """Five MSE steps per env step. train_RIME.py 320–336."""
+        from agent.sac import compute_state_entropy
+        from nsd.rime import WARM_START_STEPS, reward_model_warm_target
+
+        stats = self.agent.rime_state
+        dev = next(self.reward_model.ensemble[0].parameters()).device
+        for _ in range(WARM_START_STEPS):
+            unsup_obs, full_obs, unsup_act, _, _, _, _ = self.replay_buffer.sample_state_ent(
+                self.agent.batch_size
+            )
+            state_entropy = compute_state_entropy(unsup_obs, full_obs, k=self.cfg.topK)
+            target_np = reward_model_warm_target(
+                state_entropy.detach().reshape(-1).cpu().numpy(),
+                stats.mean,
+                stats.std,
+                stats.ent_min,
+                stats.ent_max,
+            )
+            target = torch.as_tensor(target_np, dtype=torch.float32, device=dev).reshape(-1, 1)
+            sa = torch.cat([unsup_obs, unsup_act], dim=-1).to(dev)
+            self.reward_model.opt.zero_grad()
+            loss = 0.0
+            for member in range(self.reward_model.de):
+                rew_hat = self.reward_model.ensemble[member](sa)
+                loss = loss + F.mse_loss(rew_hat, target)
+            loss.backward()
+            self.reward_model.opt.step()
 
     def run(self):
         episode, episode_reward, done = 0, 0, True
@@ -562,20 +648,32 @@ class Workspace(object):
                 self.reward_model.set_teacher_thres_skip(new_margin)
                 self.reward_model.set_teacher_thres_equal(new_margin)
                 
-                # first learn reward
-                self.learn_reward(first_flag=1)
-                
-                # relabel buffer
-                self.replay_buffer.relabel_with_predictor(self.reward_model)
-                
-                # reset Q due to unsuperivsed exploration
-                self.agent.reset_critic()
-                
-                # update agent
-                self.agent.update_after_reset(
-                    self.replay_buffer, self.logger, self.step, 
-                    gradient_update=self.cfg.reset_update, 
-                    policy_update=True)
+                if self.rime:
+                    # train_RIME.py 264–278: relabel the warm-started model, then
+                    # preferences, and do not reset the critic.
+                    self.replay_buffer.relabel_with_predictor(self.reward_model)
+                    self.reward_model.set_rime_lr_schedule(self.rime_warmup_steps)
+                    self.learn_reward(first_flag=1)
+                    self.replay_buffer.relabel_with_predictor(self.reward_model)
+                    self.agent.update_after_reset(
+                        self.replay_buffer, self.logger, self.step,
+                        gradient_update=self.cfg.reset_update,
+                        policy_update=True)
+                else:
+                    # first learn reward
+                    self.learn_reward(first_flag=1)
+
+                    # relabel buffer
+                    self.replay_buffer.relabel_with_predictor(self.reward_model)
+
+                    # reset Q due to unsuperivsed exploration
+                    self.agent.reset_critic()
+
+                    # update agent
+                    self.agent.update_after_reset(
+                        self.replay_buffer, self.logger, self.step,
+                        gradient_update=self.cfg.reset_update,
+                        policy_update=True)
                 
                 # reset interact_count
                 interact_count = 0
@@ -613,6 +711,8 @@ class Workspace(object):
             elif self.step > self.cfg.num_seed_steps:
                 self.agent.update_state_ent(self.replay_buffer, self.logger, self.step, 
                                             gradient_update=1, K=self.cfg.topK)
+                if self.rime:
+                    self._rime_warm_start()
                 
             next_obs, reward, done, extra = self.env.step(action)
             reward_hat = self.reward_model.r_hat(np.concatenate([obs, action], axis=-1))
