@@ -1,0 +1,879 @@
+% Gauge-neutral proposal: four linear results.
+% Compile: latexmk -pdf -interaction=nonstopmode gauge.tex
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\SigD}{\Sigma_{\mathcal{D}}}
+\newcommand{\UNVERIFIED}{\textbf{UNVERIFIED}}
+
+\title{Gauge neutrality: common mode, label noise, and what $\chi$ is}
+\author{LIRALab Experiment 1 --- Theory}
+\date{2026-10-03}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Four linear statements about the gauge-neutral proposal.
+The noise gap is the one that matters, and it is only partly a theorem.
+In the exact kernel of the pair Gram, no label-dependent loss injects an
+$\varepsilon$-growing component: the kernel coordinate stays at initialization,
+or shrinks under a quadratic penalty, independently of the flip rate.
+In a clamped ridgeless least-squares model whose observed margins are
+symmetrically negated, the weak coefficient is symmetric in sign, its
+conditional variance equals $4\varepsilon(1-\varepsilon)\norm{z\circ x}^2/(\norm{z}^2+\lambda)^2$,
+and an explicit two-point design has collapse probability $\varepsilon(1-\varepsilon)$
+on one side of a ridge threshold and $0$ on the other.
+A direction-neutral column of unit scale, fit to the same residuals, is
+not amplified.
+That is the proved noise gap.
+It is not a theorem about Bradley--Terry maximum likelihood, about a
+neural reward model that interpolates binary Mistake labels, or about
+which Walker seed collapses.
+A forty-seed Bradley--Terry check goes the other way on absolute magnitude
+under a small prior: the median absolute weak coefficient falls from
+$2.426$ at $\varepsilon=0$ to $0.662$ at $\varepsilon=0.2$, while the median
+ratio of weak to identified coefficients rises from $0.0659$ to $0.511$.
+The common-mode bound, the exact neutrality identity, the whack-a-mole
+remainder, and the separation between $\chi$ and training-label
+multiplicity are proved below.
+Steps that are not proved are marked \UNVERIFIED.
+\end{abstract}
+
+\tableofcontents
+
+\section{Status}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+Result & Status & What is proved \\
+\midrule
+2 Noise gap &
+Weaker version proved. Walker claim \UNVERIFIED. &
+The exact kernel is blind to $\varepsilon$.
+Clamped ridgeless least squares amplifies a weak column and separates a unit-scale null.
+Absolute BT magnitude does not grow under the small-prior check. \\
+1 Common mode &
+Proved for linear i.i.d.\ windows. &
+Fisher along $\hat m$ is at most half the within-window variance.
+The buffer identifies $\hat m$ if and only if some window has variance along it. \\
+3 Neutrality &
+Proved for an exact kernel. &
+Full neutrality: true-return change equals the identified component.
+Neutralizing $k<\dim K$ directions leaves residual $\rho\norm{P_{K\ominus N}\theta^\star}$. \\
+4 Known quantities &
+Proved as a separation. &
+Linear exposure on the Zhu ellipsoid equals the Zhu width.
+$\chi_\tau=1$ is compatible with zero training-label multiplicity. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Zhu, Jordan and Jiao (ICML 2023, Lemma~3.1) are cited for the
+$\SigD^{-1}$ confidence set under a correctly specified Bradley--Terry--Luce
+model.
+That lemma is not re-proved.
+Under a deterministic teacher with symmetric flips it remains \UNVERIFIED{}
+as an instance of their theorem, as already recorded for T1.
+
+\section{Assumptions used throughout}
+\begin{assumption}[Linear reward]\label{ass:linear}
+A segment carries a feature $\Phi\in\R^d$.
+The reward parameter $\theta$ scores the segment by $\inner{\theta}{\Phi}$.
+\end{assumption}
+
+\begin{assumption}[Windowed pairs]\label{ass:window}
+At snapshot $t$ both segments of a pair are drawn i.i.d.\ from a law with
+mean $\mu_t$ and covariance $\Sigma_t\succeq 0$.
+The between-snapshot shift is $m_t=\mu_t-\mu_{t-\Delta}$, and
+$\hat m_t=m_t/\norm{m_t}$ when $\norm{m_t}>0$.
+If $\norm{m_t}=0$ the direction is undefined and no claim about it is made.
+\end{assumption}
+
+\begin{assumption}[Buffer without straddling pairs]\label{ass:buffer}
+The buffer is a disjoint union of windows.
+Every pair uses two segments from one window.
+A pair with one segment from window $t$ and one from window $s\neq t$ is
+excluded by assumption, not by a derived claim.
+\end{assumption}
+
+\begin{assumption}[Bradley--Terry weights]\label{ass:bt}
+At parameter $\theta$ the model weight of a difference $\Delta$ is
+$w_\theta(\Delta)=\sigma(\inner{\theta}{\Delta})\bigl(1-\sigma(\inner{\theta}{\Delta})\bigr)\in(0,1/4]$,
+with $\sigma$ the logistic function.
+These weights depend on $\theta$ and $\Delta$.
+They do not depend on the label.
+\end{assumption}
+
+\begin{assumption}[Mistake labels, when used]\label{ass:mistake}
+The clean margin is real-valued or is the sign of a real margin, as stated
+in each result.
+A symmetric flip negates that margin, or flips a binary label, independently
+with probability $\varepsilon\in[0,1/2]$.
+The two operations are not interchangeable, and theorems that use one do not
+apply to the other.
+\end{assumption}
+
+\section{Result 2: the noise gap}
+The common-mode bound in the next section does not contain $\varepsilon$.
+The runs do.
+Every $\varepsilon=0$ reward model in the memorization table had no flips to
+reproduce.
+Every $\varepsilon=0.2$ model reproduced $0.9737$, $0.9630$, and $0.9474$ of
+its flipped labels on seeds 12348, 20011, and 20012, with mean projections of
+those reproduced flips onto $\hat m$ equal to $20.859$, $13.854$, and
+$-1.029$ \cite{memorization}.
+Collapse is not uniform across those seeds, and it is not stable under
+numerics: in the original Experiment~1 triple, seed 12348 collapsed and
+seeds 20011 and 20012 did not; on the deterministic Phase~1 re-run, seed
+12348 did not collapse and seed 20011 collapsed at train step $194000$
+\cite{phase1}.
+This section proves a linear mechanism that can produce a random sign, an
+$\varepsilon$-growing variance, a collapse probability strictly between $0$
+and $1$, and a ridge threshold that flips the bit.
+It does not prove that this mechanism is what those Walker runs did.
+
+\subsection{\texorpdfstring{What is $\varepsilon$-blind}{What is epsilon-blind}}
+\begin{proposition}[Hessian does not see $\varepsilon$]\label{prop:hessian}
+At any $\theta$, the Bradley--Terry negative Hessian of a pair with
+difference $\Delta$ is $w_\theta(\Delta)\,\Delta\Delta^\top$.
+A sum of such terms is unchanged if the labels are resampled.
+The common-mode upper bound proved in Lemma~\ref{lem:fisher} is therefore
+uniform in $\varepsilon$.
+\end{proposition}
+\begin{proof}
+The negative log-likelihood of a label $y\in\{0,1\}$ is
+$\log\bigl(1+e^{-(2y-1)\inner{\theta}{\Delta}}\bigr)$ up to the usual
+softplus rearrangement.
+Differentiating twice in $\theta$ produces
+$w_\theta(\Delta)\,\Delta\Delta^\top$.
+The label $y$ is absent from the second derivative.
+\end{proof}
+
+\begin{proposition}[Exact kernel]\label{prop:kernel}
+Suppose $\inner{\hat m}{\Delta_i}=0$ for every training pair.
+Let the training loss be $\sum_i \ell(\inner{\theta}{\Delta_i}, y_i)$ plus
+$(\pi_0/2)\norm{\theta}^2$ with $\pi_0\ge 0$.
+Gradient flow on the scalar $\alpha(t)=\inner{\theta(t)}{\hat m}$ solves
+$\dot\alpha=-\pi_0\alpha$, hence
+$\alpha(t)=e^{-\pi_0 t}\alpha(0)$.
+The path does not depend on $(y_i)$ and does not depend on $\varepsilon$.
+In particular $\alpha(t)$ does not grow with $\varepsilon$.
+Its sign is the sign of $\alpha(0)$ for all finite $t$.
+\end{proposition}
+\begin{proof}
+The partial derivative of $\ell(\inner{\theta}{\Delta_i}, y_i)$ with respect to
+$\theta$ is a scalar times $\Delta_i$, so the likelihood gradient lies in
+$\mathrm{span}\{\Delta_i\}$ and is orthogonal to $\hat m$.
+The penalty contributes $\pi_0\theta$.
+Taking the inner product with $\hat m$ gives the scalar ODE.
+\end{proof}
+
+Proposition~\ref{prop:kernel} is the negative answer for an exact null.
+Interpolation of flipped labels cannot move a coordinate the pairs do not
+see.
+Whatever magnitude sits on that coordinate was put there by initialization,
+and a quadratic penalty only shrinks it.
+A conjecture that needs the magnitude to grow with $\varepsilon$ needs a
+direction that is weak rather than absent, and an estimator that is willing
+to use it.
+
+\subsection{Clamped ridgeless residual}
+\begin{assumption}[Clamped identified margin]\label{ass:clamp}
+The clean margin on pair $i$ is a scalar $x_i$, realized by an identified
+coefficient clamped at $1$.
+The observed margin equals $x_i$ with probability $1-\varepsilon$ and equals
+$-x_i$ with probability $\varepsilon$, independently across pairs.
+The residual is $r_i=-2x_i$ on flipped pairs and $r_i=0$ otherwise.
+A weak column $z\in\R^n$ is scored by least squares,
+\[
+b=\frac{z^\top r}{\norm{z}^2+\lambda},\qquad \lambda\ge 0,
+\]
+and the denominator is assumed positive.
+This is squared loss on a negated real margin.
+It is not Bradley--Terry maximum likelihood, and it is not a binary label.
+\end{assumption}
+
+The model can be read as minimum-norm interpolation with a private slack
+$\alpha_i$ on each pair, prediction $x_i+b z_i+\alpha_i$, and penalty
+$\lambda b^2+\norm{\alpha}^2$.
+The optimal slack absorbs whatever $b$ does not fit, so every label pattern
+is interpolated, and the optimal $b$ is the display above.
+Private slacks are what make interpolation possible in a one-column model.
+They are penalized, so a weak column that explains residual is used.
+
+\begin{theorem}[Variance grows with $\varepsilon$; sign is symmetric]\label{thm:var}
+Under Assumption~\ref{ass:clamp}, write $c_i=z_i x_i$ and
+$D=\norm{z}^2+\lambda$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\varepsilon=0$, then $r=0$ and $b=0$.
+\item $\E[b\mid x,z]=-2\varepsilon(z^\top x)/D$.
+If $z\perp x$, the conditional mean is $0$.
+\item $\mathrm{Var}(b\mid x,z)=4\varepsilon(1-\varepsilon)\norm{c}^2/D^2$.
+On $\varepsilon\in[0,1/2]$ this is strictly increasing in $\varepsilon$ whenever
+$\norm{c}>0$.
+\item If, given $x$, the law of $z$ is symmetric under $z\mapsto -z$, then
+the law of $b$ is symmetric under $b\mapsto -b$.
+Neither sign is preferred.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) is the definition of $r$.
+For (ii) and (iii), $r_i=-2x_i F_i$ with $F_i$ independent Bernoulli($\varepsilon$),
+so $b=-2\sum_i c_i F_i/D$.
+Independence gives the mean and the variance
+$\sum_i c_i^2\varepsilon(1-\varepsilon)$, multiplied by $4/D^2$.
+For $0\le\varepsilon_1<\varepsilon_2\le 1/2$,
+$\varepsilon_2(1-\varepsilon_2)-\varepsilon_1(1-\varepsilon_1)
+=(\varepsilon_2-\varepsilon_1)(1-\varepsilon_1-\varepsilon_2)>0$,
+since $\varepsilon_1+\varepsilon_2<1$.
+For (iv), $b$ is linear in $z$ at fixed flips and fixed $x$.
+Symmetry of $z$ sends $b$ to $-b$ and preserves the joint law.
+\end{proof}
+
+\begin{remark}[Fixed ridge kills the blow-up]
+Let $z=\sigma g$ with $\sigma\to 0$ and $g$ fixed, $\norm{g}>0$.
+If $\lambda>0$ is fixed, then $b=O(\sigma/\lambda)\to 0$.
+If $\lambda=0$, then $b=-2\sum g_i x_i F_i/(\sigma\norm{g}^2)$, which is of order
+$1/\sigma$.
+Amplification of a weak column is a ridgeless statement.
+A non-vanishing penalty on that coefficient does the opposite.
+Whether a neural reward model is in the ridgeless regime along $\hat m$ is
+\UNVERIFIED.
+\end{remark}
+
+\begin{theorem}[Explicit collapse probability and ridge sensitivity]\label{thm:explicit}
+Take $n=2$, $x=(1,-1)$, $z=(\sigma,\sigma)$ with $\sigma\neq 0$, and $\lambda=0$.
+Then $z\perp x$ and the four flip patterns produce
+\[
+b\in\Bigl\{0,\;-\frac1\sigma,\;\frac1\sigma,\;0\Bigr\}.
+\]
+Greedy regret on the two-action problem of
+Definition~\ref{def:regret}, with identified coefficient $1$, is the positive
+constant $\alpha$ when $b>\alpha$ and is $0$ otherwise.
+If $1/\sigma>\alpha>0$, collapse occurs for exactly one of the four patterns,
+the pattern that flips only the second coordinate, and
+\[
+\Prob(\mathrm{collapse})=\varepsilon(1-\varepsilon)\in(0,1/4]
+\quad\text{for }\varepsilon\in(0,1).
+\]
+At $\varepsilon=0$ the probability is $0$.
+The same pattern at ridge $\lambda$ has
+$b(\lambda)=2\sigma/(2\sigma^2+\lambda)$.
+This equals $\alpha$ at $\lambda_\star=2\sigma/\alpha-2\sigma^2$ when that number
+is positive, lies strictly above $\alpha$ for every smaller nonnegative ridge,
+and lies strictly below $\alpha$ for every larger ridge.
+The oracle $\theta^\star=(1,0)$ has $b=0$ and regret $0$ at every $\alpha>0$.
+\end{theorem}
+\begin{proof}
+The residual is $(0,0)$ with no flips, $(0,2)$ when only the second
+coordinate flips, $(-2,0)$ when only the first flips, and $(-2,2)$ when both
+flip.
+Dividing $z^\top r$ by $\norm{z}^2=2\sigma^2$ produces the four values.
+Only $b=1/\sigma$ exceeds $\alpha$ under the hypothesis $1/\sigma>\alpha$, and
+that pattern has probability $\varepsilon(1-\varepsilon)$.
+The no-flip pattern has probability $(1-\varepsilon)^2>0$ and does not
+collapse, so the probability is strictly less than $1$.
+The ridge formula is the same inner product over $2\sigma^2+\lambda$.
+It is strictly decreasing in $\lambda$.
+The oracle evaluation is Definition~\ref{def:regret}.
+\end{proof}
+
+\begin{definition}[Two-action regret]\label{def:regret}
+Actions have features $\phi_{\mathrm{clean}}=(1,0)$ and
+$\phi_{\mathrm{quirk}}=(1-\alpha,1)$ with $\alpha>0$.
+The true parameter is $\theta^\star=(1,0)$, so the true values are $1$ and
+$1-\alpha$.
+A fitted $(a,b)$ prefers the quirk when $(1-\alpha)a+b>a$, that is when
+$b>\alpha a$ if one compares the scores directly.
+Greedy regret is $\alpha$ in that case and $0$ otherwise.
+In the clamped model $a=1$, so the event is $b>\alpha$.
+The same definition at $(a,b)=(1,0)$ returns $0$.
+Replacing $(a,b)$ by $c(a,b)$ for $c>0$ does not change the comparison.
+\end{definition}
+
+Theorem~\ref{thm:explicit} is the sense in which the proved model has a
+collapse rate in $(0,1)$ and is sensitive to a small numerical change:
+the change is a ridge crossing $\lambda_\star$, on a fixed design.
+It does not identify the Phase~1 swap of seeds 12348 and 20011 with that
+crossing.
+That identification is \UNVERIFIED.
+
+\subsection{Direction-neutral null}
+The null in view is not ``memorization does nothing.''
+It is that fitting the residual treats directions exchangeably, up to their
+column scale: a weak column should not carry more coefficient energy than a
+unit-scale column fit to the same residual.
+
+On each draw, $x\in\R^{n}$ is standard normal, $z$ is $\sigma$ times a
+standard normal vector residualized against $x$, and $u$ is a standard
+normal vector residualized against $(x,z)$.
+Both coefficients use $\lambda=0$ and the same flips.
+The gauge coefficient is $b_z$.
+The neutral coefficient is $b_u$.
+Collapse of either is the event that the coefficient exceeds $\alpha$, since
+the identified coefficient is clamped at $1$.
+
+Theorem~\ref{thm:var} implies $\E[b_z^2\mid x,z]$ scales like $1/\sigma^2$
+relative to a column of scale $1$, in the orthogonal $\lambda=0$ calculation.
+The simulation is the finite-sample check that this gap appears and that it
+changes collapse counts.
+It uses $n=128$ pairs, $\sigma=0.25$, $\lambda=0$, $40$ seeds with base
+$20261003$, and $\varepsilon\in\{0,0.05,0.1,0.2,0.4\}$.
+Records are \texttt{results/theory/gauge\_noise\_records.npz}.
+The oracle column is identically $0$ regret on every seed.
+At $\varepsilon=0$, both coefficients are $0$ and every collapse rate below is
+$0$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$\varepsilon$ & $\E[b_z^2]/\E[b_u^2]$ & median $|b_z|$ & gauge rate at $0.15$ & neutral rate at $0.15$ \\
+\midrule
+$0.05$ & $8.766$ & $0.0859$ & $9/40$ & $0/40$ \\
+$0.10$ & $12.367$ & $0.1646$ & $16/40$ & $0/40$ \\
+$0.20$ & $13.089$ & $0.1931$ & $12/40$ & $0/40$ \\
+$0.40$ & $15.981$ & $0.2319$ & $13/40$ & $3/40$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The orthogonal scale $1/\sigma^2=16$ is the comparison for the ratio column,
+not a fitted target.
+At $\varepsilon=0.2$ the ratio is $13.089$, against $1$ under a null that
+assigns the two columns equal second moments.
+The same $b_z$ values at $\varepsilon=0.2$ collapse on $2/40$ seeds if the
+threshold is $0.5$ and on $0/40$ seeds if the threshold is $1$.
+The rate $12/40$ is the rate at threshold $0.15$.
+It is not an estimate of the Walker one-in-three, and the threshold was a
+property of this two-action gap, not a match to that fraction.
+Both signs of $b_z$ occur at every $\varepsilon>0$ in the file.
+
+\subsection{Bradley--Terry numerical check}
+\UNVERIFIED{} as a theorem.
+Forty seeds, $n=80$, $\sigma=0.25$, $z$ residualized against $x$, labels
+$1\{x>0\}$ flipped with probability $\varepsilon$, fit by the converged
+Bradley--Terry MLE in \texttt{nsd.bt.fit\_bt\_exact}.
+Two priors.
+
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Prior & $\varepsilon$ & median $|a|$ & median $|b|$ & median $|b/a|$ \\
+\midrule
+$10^{-3}$ & $0$ & $36.894$ & $2.426$ & $0.0659$ \\
+$10^{-3}$ & $0.2$ & $1.382$ & $0.662$ & $0.511$ \\
+$1$ & $0$ & $3.506$ & $0.265$ & $0.0762$ \\
+$1$ & $0.2$ & $1.099$ & $0.331$ & $0.307$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Under the small prior the absolute weak coefficient is larger at
+$\varepsilon=0$ than at $\varepsilon=0.2$.
+The labels at $\varepsilon=0$ are the signs of $x$, hence linearly separable,
+and the small-prior fit is large in norm.
+The ratio $|b/a|$, which is what Definition~\ref{def:regret} uses when the
+identified coefficient is free to scale, rises under both priors.
+Fractions of positive $b$ at $\varepsilon=0.2$ are $0.525$ under both priors.
+This check does not establish symmetry, and it does not establish that
+absolute magnitude grows with $\varepsilon$.
+The proved growth statement remains Theorem~\ref{thm:var}, for squared loss
+with a clamped identified coefficient.
+
+\subsection{Conjecture, stated as a conjecture}
+\begin{conjecture}[Walker interpolation]\label{conj:walker}
+A reward model flexible enough to interpolate binary Mistake labels at freeze
+acquires, along the policy-progress direction, a component whose sign is
+random across seeds and whose decision-relevant size grows with $\varepsilon$.
+Soft actor-critic on the frozen model then collapses with probability
+strictly between $0$ and $1$, and that probability is sensitive to numerical
+perturbations of the sort that swapped seeds 12348 and 20011 between
+Experiment~1 and Phase~1.
+\end{conjecture}
+
+The conjecture is not Theorem~\ref{thm:var}.
+It adds binary labels, a neural parameterization, an implicit bias
+comparable to $\lambda=o(\sigma^2)$ on the progress direction rather than on
+every small-variance direction, and a policy optimizer that converts the bad
+sign into the collapse definition used on Walker.
+Each of those additions is \UNVERIFIED.
+Proposition~\ref{prop:kernel} is the reason the exact-null version of the
+conjecture is false.
+The memorization projections and the Phase~1 swap are the observations the
+conjecture is aimed at.
+They are not a verification of it.
+
+\section{Result 1: common mode}
+\begin{lemma}[Mean cancellation]\label{lem:cancel}
+Under Assumption~\ref{ass:window}, the pair difference
+$\Delta=(\Phi^1-\mu_t)-(\Phi^0-\mu_t)$ satisfies $\E[\Delta]=0$ and
+$\E[\Delta\Delta^\top]=2\Sigma_t$.
+The law of $\Delta$ does not depend on $\mu_t$ and does not depend on $m_t$.
+\end{lemma}
+\begin{proof}
+Independence of the two segments gives
+$\mathrm{Cov}(\Phi^1-\Phi^0)=\Sigma_t+\Sigma_t$.
+Subtracting the same mean from both segments does not change $\Delta$.
+\end{proof}
+
+\begin{lemma}[Fisher bound along $\hat m_t$]\label{lem:fisher}
+Let $F(\theta)=\E\bigl[w_\theta(\Delta)\,\Delta\Delta^\top\bigr]$ be the expected
+negative Hessian of one within-window pair, and let $\hat m=\hat m_t$.
+Then
+\[
+\hat m^\top F(\theta)\,\hat m
+\le \tfrac14\,\E[(\hat m^\top\Delta)^2]
+= \tfrac12\,\hat m^\top\Sigma_t\hat m.
+\]
+The empirical Hessian $\sum_i w_i(\hat m^\top\Delta_i)^2$ is at most
+$(1/4)\sum_i(\hat m^\top\Delta_i)^2$.
+Neither bound contains $\norm{m_t}$ or $\varepsilon$.
+\end{lemma}
+\begin{proof}
+Assumption~\ref{ass:bt} gives $w\le 1/4$.
+Lemma~\ref{lem:cancel} gives the second-moment identity.
+Proposition~\ref{prop:hessian} gives independence of the labels.
+\end{proof}
+
+The bound is the within-window variance along $\hat m$, up to the factor
+$1/2$.
+It is small when the window is concentrated along $\hat m$.
+It is not automatically the smallest directional variance in the window.
+If $\Sigma_t$ is a multiple of the identity, every unit direction has the
+same bound.
+
+\subsection{Confidence width in the sense of Zhu, Jordan and Jiao}
+\begin{definition}[Cited width]\label{def:width}
+Let
+\[
+\SigD=\frac1n\sum_{i=1}^n\Delta_i\Delta_i^\top
+\]
+be the unweighted pair Gram of Zhu, Jordan and Jiao (ICML 2023,
+Lemma~3.1), and let $G=\SigD+\lambda I$ with $\lambda>0$.
+The width along a unit vector $v$ is
+$W(v)=\bigl(v^\top G^{-1}v\bigr)^{1/2}$.
+\end{definition}
+
+Their Lemma~3.1 states that, for a correctly specified linear
+Bradley--Terry--Luce model, with $\norm{\phi}\le L$ and $\norm{\theta}\le B$,
+any $\lambda>0$, and a universal constant $C$,
+\[
+\norm{\hat\theta_{\mathrm{MLE}}-\theta^\star}_{G}
+\le C\sqrt{\frac{d+\log(1/\delta)}{\gamma^2 n}+\lambda B^2}
+\]
+with probability at least $1-\delta$, where
+$\gamma=1/(2+\exp(-LB)+\exp(LB))$.
+The proof is theirs.
+We use only the following one-line consequence of the seminorm, which is
+Cauchy--Schwarz and not a concentration argument.
+If their bound applies, then for every $v$
+\[
+\bigl|\inner{\hat\theta_{\mathrm{MLE}}-\theta^\star}{v}\bigr|
+\le \norm{\hat\theta_{\mathrm{MLE}}-\theta^\star}_{G}\,W(v).
+\]
+Under Assumption~\ref{ass:mistake} the hypothesis of their lemma is false,
+and the display is \UNVERIFIED{} as a confidence statement.
+$W(v)$ itself is well-defined as a function of the Gram with no probability
+attached.
+
+\begin{lemma}[Width against an average eigenvalue]\label{lem:width}
+Let $G\succ 0$ and $\norm{v}=1$.
+Then $W(v)^2\ge 1/(v^\top G v)$, with equality if and only if $v$ is an
+eigenvector of $G$.
+Let $\bar\tau=\mathrm{Tr}(G)/d$.
+If $v^\top G v<\bar\tau$, then
+$W(v)>\bar\tau^{-1/2}$.
+The comparison value $\bar\tau^{-1/2}$ is the width of every unit
+eigenvector belonging to $\bar\tau$, and it is the width of every direction
+when $G=\bar\tau I$.
+\end{lemma}
+\begin{proof}
+Cauchy--Schwarz in the form
+$1=(v^\top v)^2=(v^\top G^{1/2}G^{-1/2}v)^2\le (v^\top G v)(v^\top G^{-1}v)$.
+Equality holds when $G^{1/2}v$ and $G^{-1/2}v$ are parallel, that is when
+$Gv$ is parallel to $v$.
+If the Rayleigh quotient is strictly below $\bar\tau$, the lower bound
+$1/(v^\top G v)$ is already strictly above $\bar\tau^{-1}$, and $W(v)^2$ is
+at least that lower bound.
+\end{proof}
+
+\begin{corollary}[When $\hat m$ is wider than the mean-eigenvalue direction]\label{cor:when}
+For a single window, $\E[\SigD]=2\Sigma_t$ by Lemma~\ref{lem:cancel}.
+On $G=\E[\SigD]+\lambda I$,
+\[
+\hat m^\top G\hat m=2\hat m^\top\Sigma_t\hat m+\lambda,
+\qquad
+\bar\tau=2\mathrm{Tr}(\Sigma_t)/d+\lambda.
+\]
+Lemma~\ref{lem:width} fires if and only if
+$\hat m^\top\Sigma_t\hat m<\mathrm{Tr}(\Sigma_t)/d$.
+The shift $\norm{m_t}$ does not appear.
+If $\Sigma_t$ is isotropic the inequality does not fire.
+\end{corollary}
+
+The width comparison is a statement about residual within-window variance.
+Common-mode cancellation is a separate statement: the between-snapshot shift
+is absent from $\SigD$ whether or not the variance along $\hat m$ is small.
+
+\subsection{The buffer}
+\begin{lemma}[Pooled Gram]\label{lem:pool}
+Under Assumptions~\ref{ass:window} and~\ref{ass:buffer}, with $n_t$ pairs in
+window $t$ and $n=\sum_t n_t$,
+\[
+\E[\SigD^{\mathrm{buf}}]
+=\sum_t\frac{n_t}{n}\,2\Sigma_t.
+\]
+For any unit $v$,
+$v^\top\E[\SigD^{\mathrm{buf}}]\,v
+=2\sum_t(n_t/n)\,v^\top\Sigma_t v$.
+The right-hand side is zero if and only if $v^\top\Sigma_t v=0$ for every
+window with $n_t>0$.
+No mean $\mu_t$ enters the expression.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:cancel} applied window-wise, then the size-weighted average.
+Each summand $v^\top\Sigma_t v$ is nonnegative, so the sum vanishes exactly
+when every summand does.
+\end{proof}
+
+\begin{proposition}[Differing covariances are not sufficient]\label{prop:notsuff}
+Let $\Sigma_1=\mathrm{diag}(1,0)$, $\Sigma_2=\mathrm{diag}(2,0)$, and
+$\hat m=e_2$.
+Then $\Sigma_1\neq\Sigma_2$, both quadratic forms on $\hat m$ are zero, and
+the pooled expectation of Lemma~\ref{lem:pool} is zero on $\hat m$, for any
+positive counts and any mean shift along $e_2$.
+\end{proposition}
+\begin{proof}
+Substitute into Lemma~\ref{lem:pool}.
+The means are not arguments of that expression.
+\end{proof}
+
+\begin{proposition}[When an earlier window identifies the current null]\label{prop:past}
+Let $\Sigma_{\mathrm{now}}=\mathrm{diag}(1,0)$ and
+$\Sigma_{\mathrm{past}}=\mathrm{diag}(0,1)$, with $\hat m=e_2$.
+Then $\hat m$ is in the kernel of the current window and
+$\hat m^\top\E[\SigD^{\mathrm{buf}}]\hat m>0$ as soon as the past window has
+positive count.
+\end{proposition}
+
+The plain statement is the following.
+Cross-window structure identifies $\hat m$ if and only if at least one
+stored window has positive within-window variance along $\hat m$.
+It identifies $\hat m$ by pooling those variances.
+It does not identify $\hat m$ from the gaps $\mu_t-\mu_s$.
+Covariances may differ on the orthogonal complement and still leave $\hat m$
+unidentified, which is Proposition~\ref{prop:notsuff}.
+They identify a direction the current window cannot see precisely when some
+other window is not flat along that direction, which is
+Lemma~\ref{lem:pool} together with Proposition~\ref{prop:past}.
+
+\begin{remark}[Straddling pairs]
+If the two segments were drawn from $\mu_t$ and $\mu_s$ with $s\neq t$, then
+$\E[\Delta]=\mu_t-\mu_s$, and the mean shift would enter the pair.
+Assumption~\ref{ass:buffer} is what keeps it out.
+The assumption is not a conclusion.
+\end{remark}
+
+\section{Result 3: neutrality}
+This is the linear case of the essay's Section~7.
+The gauge tolerance in that essay is a likelihood slack.
+Here the exact-kernel statement has remainder zero, and a coordinate slack
+$\eta$ produces a remainder controlled by $\eta$.
+Identifying $\eta$ with a Bradley--Terry likelihood tolerance is
+\UNVERIFIED.
+
+\begin{definition}[Exact gauge kernel]
+$K=\ker(\SigD)$, with orthonormal basis collected as the columns of a matrix
+$Q$.
+Write $P_K=QQ^\top$ and $P_\parallel=I-P_K$.
+A displacement $\delta\mu\in\R^d$ is exactly neutral when $\delta\mu\perp K$.
+\end{definition}
+
+\begin{proposition}[Exact neutrality]\label{prop:neutral}
+Under Assumption~\ref{ass:linear}, if $\delta\mu\perp K$, then
+\[
+\inner{\theta^\star}{\delta\mu}
+=\inner{P_\parallel\theta^\star}{\delta\mu}.
+\]
+The remainder $\inner{P_K\theta^\star}{\delta\mu}$ is $0$.
+\end{proposition}
+\begin{proof}
+$\inner{\theta^\star}{\delta\mu}
+=\inner{P_\parallel\theta^\star}{\delta\mu}+\inner{\theta^\star}{P_K\delta\mu}$,
+and $P_K\delta\mu=0$.
+\end{proof}
+
+The identified component in the identity is the true parameter's projection
+onto the row space of the pair matrix.
+It is not the learned reward.
+If $P_\parallel\hat\theta\neq P_\parallel\theta^\star$, that error remains in the
+update.
+Neutrality removes the kernel component of the true-return change.
+It does not certify the identified component.
+
+\begin{proposition}[Slack on a full kernel basis]\label{prop:slack}
+Let $n_1,\ldots,n_q$ be an orthonormal basis of $K$, and suppose
+$|\inner{n_j}{\delta\mu}|\le\eta$ for each $j$.
+Then
+\[
+\bigl|\inner{\theta^\star}{\delta\mu}-\inner{P_\parallel\theta^\star}{\delta\mu}\bigr|
+\le\eta\sum_{j=1}^q\bigl|\inner{\theta^\star}{n_j}\bigr|
+\le\eta\sqrt{q}\,\norm{P_K\theta^\star}.
+\]
+\end{proposition}
+\begin{proof}
+The difference of the two inner products is
+$\sum_j\inner{\theta^\star}{n_j}\inner{n_j}{\delta\mu}$.
+Bound each factor $\inner{n_j}{\delta\mu}$ by $\eta$ and apply Cauchy--Schwarz
+to the sum of absolute inner products.
+\end{proof}
+
+\begin{proposition}[Whack-a-mole]\label{prop:mole}
+Let $N\subset K$ be the span of $k$ orthonormal directions $n_1,\ldots,n_k$,
+and let $P_L$ be the orthogonal projector onto $K\cap N^\perp$.
+Suppose $|\inner{n_j}{\delta\mu}|\le\eta$ and $\norm{\delta\mu}\le\rho$.
+Then
+\[
+\bigl|\inner{P_K\theta^\star}{\delta\mu}\bigr|
+\le\eta\sum_{j=1}^k\bigl|\inner{\theta^\star}{n_j}\bigr|
++\rho\norm{P_L\theta^\star}.
+\]
+If $\eta=0$ and $P_L\theta^\star\neq 0$, the bound is attained by
+$\delta\mu=\rho\,P_L\theta^\star/\norm{P_L\theta^\star}$, which lies in the
+leftover kernel.
+If $k<\dim K$ and $P_L\theta^\star\neq 0$, the second term does not vanish.
+\end{proposition}
+\begin{proof}
+Decompose $P_K\theta^\star$ into its $N$ piece and its leftover piece.
+The $N$ piece contributes the slack sum, as in Proposition~\ref{prop:slack}.
+The leftover piece satisfies
+$|\inner{P_L\theta^\star}{\delta\mu}|
+=|\inner{P_L\theta^\star}{P_L\delta\mu}|
+\le\norm{P_L\theta^\star}\,\norm{\delta\mu}$.
+The stated vector has norm $\rho$, is orthogonal to $N$, and aligns with
+$P_L\theta^\star$, so the inner product equals $\rho\norm{P_L\theta^\star}$.
+\end{proof}
+
+Neutralizing $k$ directions inside a larger exact kernel leaves exposure
+$\rho\norm{P_L\theta^\star}$ along whatever true-reward mass sits in the
+leftover kernel.
+The bound is the objection, not a removal of it.
+Choosing the neutralized directions to be the top-$k$ components of
+$P_K\theta^\star$ minimizes the leftover among $k$-dimensional subspaces, and
+the tail remains.
+Nothing here forces that tail to be small.
+Extending the same bound from the exact kernel to a likelihood sublevel set
+$\{h:h^\top F h\le\varepsilon_g\}$ is \UNVERIFIED.
+
+\section{\texorpdfstring{Result 4: $\chi$, Rashomon sets, and the Zhu width}{Result 4: chi, Rashomon sets, and the Zhu width}}
+The definitions are the ones locked in the Test~1 pre-registration, not a
+restatement invented here.
+Episode returns $v(r)$ are sums of per-step reward on an archive.
+Population standard deviation divides by $n$, not by $n-1$.
+Kendall $\tau_b$ skips pairs tied in both arguments and otherwise counts
+concordant pairs, discordant pairs, and one-sided ties, with the usual
+denominator.
+$\chi_\tau=(1-\tau_b)/2$ between $v(\hat r)$ and $v(\theta^\star)$ on the score
+archive, where $\theta^\star$ here denotes the selected feasible restart, not
+the environment reward.
+Agreement gives $0$ and reversal gives $1$.
+$\chi_{\mathrm{mag}}=\sigma(v(\theta^\star))-\sigma(v(\hat r))$ on the score
+archive.
+Feasibility is a cap on the drop in Bradley--Terry log-likelihood.
+The search for $\chi_\tau$ minimizes Pearson correlation of episode returns
+on the fit archive.
+The search for $\chi_{\mathrm{mag}}$ maximizes their population standard
+deviation on the fit archive.
+
+\subsection{Level sets}
+Marx, Calmon and Ustun (ICML 2020) define predictive multiplicity over an
+$\varepsilon$-level set of empirical risk around a baseline model: competing
+models whose loss is within $\varepsilon$ of the baseline and which assign
+conflicting predictions.
+Ambiguity is the fraction of training points that at least one model in the
+level set labels differently from the baseline.
+Discrepancy is the maximum fraction of training-label conflicts attained by
+any single competing model.
+Both are counts of hard label disagreements on the training points
+\cite{marx2020}.
+
+The gauge set $\{\theta: L(\hat\theta)-L(\theta)\le\varepsilon_g\}$ is that
+level-set definition with the loss equal to empirical Bradley--Terry
+negative log-likelihood.
+The shape of the definition is theirs.
+The loss is not the $0$-$1$ loss in their experiments.
+Applying their definition to a different loss is not a theorem of their
+paper.
+
+\begin{proposition}[$\chi_\tau$ is not training-label discrepancy]\label{prop:notmarx}
+There exist episode-return vectors with $\chi_\tau=1$, and a nonzero step
+$h$ orthogonal to a training difference $\Delta$, so that the
+Bradley--Terry probability of that pair does not change.
+Any training difference in the orthogonal complement of $h$ is likewise
+unchanged.
+On those pairs, a non-tie baseline label is a non-tie under $\hat r+h$, so
+the training-label ambiguity and discrepancy contributed by those pairs are
+$0$, and the Rashomon capacity of each such pair sits at its minimum.
+\end{proposition}
+\begin{proof}
+Take reference returns $(1,2,3)$ and perturbed returns $(3,2,1)$.
+Every pair of positions is discordant, so $\tau_b=-1$ and
+$\chi_\tau=(1-(-1))/2=1$.
+Take a training difference $\Delta=(0.4,0)$ and a step $h=(0,1)$.
+Then $\inner{h}{\Delta}=0$, so every Bradley--Terry probability on that pair
+is unchanged.
+A label that was not a tie stays the same label.
+A singleton set of predictive distributions has channel capacity $0$, so
+the capacity defined by Hsu and Calmon is $2^0=1$.
+\end{proof}
+
+The quantifiers line up with discrepancy rather than with ambiguity:
+$\chi_\tau$ and $\chi_{\mathrm{mag}}$ are each realized by one selected
+model, as discrepancy is realized by one competing model, whereas ambiguity
+allows a different model at each point.
+That is an analogy of quantifiers.
+It is not an equality of the two statistics.
+The disagreement function for discrepancy is a $0$-$1$ conflict on training
+points.
+The disagreement function for $\chi_\tau$ is Kendall $\tau_b$ of episode sums,
+and for $\chi_{\mathrm{mag}}$ it is a difference of population standard
+deviations.
+Proposition~\ref{prop:notmarx} is the separation.
+
+\subsection{Rashomon capacity}
+Hsu and Calmon (NeurIPS 2022) measure predictive multiplicity of
+probabilistic classifiers by the Rashomon capacity of a sample $x$,
+\[
+m_C(x)=2^{C(\mathcal{M}_\varepsilon(x))},
+\qquad
+C(\mathcal{M}_\varepsilon(x))
+=\sup_{P}\inf_{q\in\Delta_c}
+\E_{h\sim P} D_{\mathrm{KL}}\bigl(h(x)\,\|\,q\bigr),
+\]
+where $\mathcal{M}_\varepsilon(x)$ is the set of predictive distributions at
+$x$ produced by models in an $\varepsilon$-level set \cite{hsu2022}.
+The exponent is the channel capacity of that set of distributions.
+When the set contains one distribution, $C=0$ and $m_C=1$, which is the
+bottom of their scale.
+Proposition~\ref{prop:notmarx} puts every training pair in that case while
+$\chi_\tau=1$.
+Capacity is a function of class probabilities at one sample.
+$\chi_\tau$ is a function of a ranking of episode sums.
+Neither number is a special case of the other.
+Both are ways of reading variation inside a level set, on different
+domains.
+
+\subsection{The width along a linear functional}
+\begin{proposition}[Support of the Zhu ellipsoid]\label{prop:support}
+For $G\succ 0$ and any $u$,
+\[
+\max\bigl\{\inner{h}{u}: h^\top G h\le 1\bigr\}
+=W(u/\norm{u})\cdot\norm{u}
+=\bigl(u^\top G^{-1}u\bigr)^{1/2},
+\]
+with the maximum attained at $h\propto G^{-1}u$.
+\end{proposition}
+\begin{proof}
+Cauchy--Schwarz:
+$\inner{h}{u}=\inner{G^{1/2}h}{G^{-1/2}u}
+\le\norm{h}_G\,\norm{u}_{G^{-1}}$.
+The constraint sets $\norm{h}_G\le 1$.
+Equality holds when $G^{1/2}h$ is parallel to $G^{-1/2}u$.
+\end{proof}
+
+Proposition~\ref{prop:support} is the support function of the ellipsoid
+$\{h:h^\top G h\le 1\}$.
+On that ellipsoid, the largest change in a linear functional $u$ is the Zhu
+width of $u$ in Definition~\ref{def:width}.
+This is geometry of their Gram.
+It is not a new proof that $\theta^\star$ lies in a confidence set, and under
+Mistake that membership remains \UNVERIFIED.
+
+$\chi_\tau$ and $\chi_{\mathrm{mag}}$ are not this support function.
+Kendall $\tau_b$ and a difference of standard deviations are nonlinear
+functions of the episode-return vector.
+If episode returns move by $\inner{h}{g(e)}$ and $u$ is a linear summary of
+those features, the first-order change in that summary is the support
+function above.
+The step from that summary to $\chi_\tau$ or to $\chi_{\mathrm{mag}}$ is a
+different statistic.
+Claiming equality is \UNVERIFIED, and Proposition~\ref{prop:notmarx} shows
+that a ranking can reverse under a step that training pairs do not see,
+which is a property of $\chi_\tau$ and not a restatement of $W(u)$.
+
+\subsection{What is a special case, in one place}
+The gauge set is Marx, Calmon and Ustun's $\varepsilon$-level set, with
+Bradley--Terry negative log-likelihood as the loss.
+Training-label ambiguity, training-label discrepancy, and Rashomon capacity
+on training pairs are not $\chi_\tau$ or $\chi_{\mathrm{mag}}$: they can sit
+at zero or at the capacity minimum while $\chi_\tau=1$.
+The maximum of a linear functional over the Zhu ellipsoid is the Zhu width
+along that functional.
+$\chi_\tau$ and $\chi_{\mathrm{mag}}$, as locked in the pre-registration, are
+not that width.
+
+\section{What this note does not prove}
+Neural reward models, soft actor-critic, and the Walker collapse rule are
+outside every theorem above.
+Conjecture~\ref{conj:walker} is the statement that would connect them, and
+it is open.
+The Bradley--Terry numbers in the noise-gap section are a forty-seed check
+with a clamped design of dimension two.
+They are not Lemma~3.1 and they are not Theorem~\ref{thm:var}.
+A likelihood-ball version of Proposition~\ref{prop:mole} is not proved.
+Equality of $\chi$ with any of the cited multiplicity statistics is not
+proved; the proved relation is the separation.
+
+\begin{thebibliography}{9}
+\bibitem{zhu2023}
+Banghua Zhu, Michael~I.\ Jordan, and Jiantao Jiao.
+\newblock Principled reinforcement learning with human feedback from pairwise or $K$-wise comparisons.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning}, PMLR 202, 2023.
+\newblock arXiv:2301.11270.
+Lemma~3.1.
+
+\bibitem{marx2020}
+Charles~T.\ Marx, Flavio du Pin Calmon, and Berk Ustun.
+\newblock Predictive multiplicity in classification.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine Learning}, PMLR 119, 2020.
+
+\bibitem{hsu2022}
+Hsiang Hsu and Flavio du Pin Calmon.
+\newblock Rashomon capacity: a metric for predictive multiplicity in classification.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2022.
+
+\bibitem{memorization}
+LIRALab.
+\newblock \texttt{results/GAUGE\_MEMORIZATION\_RESULTS.md}.
+\newblock Reproduction fractions and $\hat m$ projections quoted in the noise-gap section.
+
+\bibitem{phase1}
+LIRALab.
+\newblock \texttt{results/NULLSPACE\_PHASE1\_RESULTS.md}.
+\newblock Phase~1 is void: seed 12348 does not collapse; seed 20011 collapses at train step 194000.
+\end{thebibliography}
+
+\end{document}
