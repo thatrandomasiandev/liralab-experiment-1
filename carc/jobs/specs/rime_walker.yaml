@@ -7,7 +7,9 @@ header_comment: |
   # RIME arm (Cheng et al., ICML 2024), wired as rime=true in B-Pref PEBBLE.
   # Walker-walk, Mistake eps=0.2, max_feedback=1000, 500000 steps.
   # dump_nullspace, deterministic, log_teacher_acc.
-  # feed_type=1 is the official DMControl launch (disagreement), not this repo's PEBBLE default of 0.
+  # feed_type=0 matches the PEBBLE Walker arms. Deliberate deviation from RIME's
+  # disagreement sampling (spec D14): the comparison should change only the label filter.
+  # The disagreement variant is carc/jobs/specs/rime_walker_disagreement.yaml.
   # Seeds are NOT assigned. Plan B or Test 4 must pre-register them before any sbatch.
   # Do not submit this job from the implementation session.
 body: |
@@ -34,7 +36,7 @@ body: |
     max_feedback=1000 \
     reward_batch=100 \
     reward_update=50 \
-    feed_type=1 \
+    feed_type=0 \
     teacher_beta=-1 \
     teacher_gamma=1 \
     teacher_eps_mistake=0.2 \

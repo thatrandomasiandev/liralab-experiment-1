@@ -1,0 +1,60 @@
+outfile: rime_walker_disagreement.job
+job_name: pebble_rime_walker_disagree
+log_stem: rime-walker-disagree
+gpu: P100
+time_limit: "08:00:00"
+header_comment: |
+  # Optional RIME variant. Not the comparison arm.
+  # Same Walker protocol as rime_walker.yaml except feed_type=1 (disagreement),
+  # which is the official DMControl launch in CJReinforce/RIME_ICML2024.
+  # The comparison arm stays at feed_type=0 so RIME is the only difference (spec D14).
+  # Seeds are NOT assigned. Do not submit until Plan B or Test 4 pre-registers them.
+body: |
+  if [[ -z "${SEED:-}" ]]; then
+    echo "SEED is unset. Assign seeds only when Plan B or Test 4 is pre-registered."
+    exit 1
+  fi
+
+  cd "${ROOT}/BPref"
+
+  echo "RIME Walker disagreement variant: seed=${SEED} eps=0.2 max_feedback=1000 steps=500000 feed_type=1"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=500000 \
+    num_interact=20000 \
+    max_feedback=1000 \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=1 \
+    teacher_beta=-1 \
+    teacher_gamma=1 \
+    teacher_eps_mistake=0.2 \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    rime=true \
+    rime_threshold_variance=kl \
+    rime_threshold_alpha=0.5 \
+    rime_threshold_beta_init=3.0 \
+    rime_threshold_beta_min=1.0 \
+    rime_k=60 \
+    rime_flipping_tau=0.001 \
+    rime_least_reward_update=15 \
+    log_teacher_acc=true \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    eval_frequency=20000 \
+    experiment="PEBBLE_rime_walker_m0.2_fb1000_disagree"
