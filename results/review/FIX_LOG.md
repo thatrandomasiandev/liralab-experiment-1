@@ -94,3 +94,40 @@ Artifacts: `C9_PLAN.md`, `C9_RESULTS.md`, `sim_c9_summary.json`, `c9_tables.json
 | ID | Failure | Cause | Fix | Dev result | Status |
 |----|---------|-------|-----|------------|--------|
 | RIME-inert | `rime=false` was claimed not to change PEBBLE because a 6,000-step probe did not match `cf3115da…`, and that mismatch was then blamed on the flag. The smoke used `reward_batch=128` and left the reward model on MPS. | **A default-off flag that was not proven inert.** The committed Walker golden is a probe of a non-deterministic run (`deterministic` was false; the reward model selects MPS when that backend exists). MPS is not a bit-stable device. The golden row is also aligned at reward-model step 4000, which the fixture README's recipe does not produce: the yaml default `reward_batch` is 128, already above `max_feedback=40`, so the only query session is step 2000. | No training-path edit. The diff `4d5ba58..HEAD` that the default reaches is the `if self.rime` branches, and those branches are skipped when the flag is false. Guard: `tools/rime_false_differential.py` plus `tests/test_rime_false_inert.py`. Both processes force `reward_model.device = cpu` after import, one thread, `deterministic=true`. The pytest is the same pair with the step counts cut down. `train.csv` column `duration` is wall-clock and is the only field excluded. | Full smoke, Walker, seed 99999, 6000 steps, `reward_batch=10`, `rime=false` on HEAD vs `4d5ba58`: 24 artifacts, final actor/critic/critic-target and all three reward models, every prefbuf and archive, and `reward_update_metrics.csv` are byte-identical. `train.csv` differs only in `duration` (four rows, e.g. row 0 `88.629…` vs `82.951…`). Short pytest: identical. Golden recipe on CPU at both commits: probe SHA-256 `b1d2e5e212655351b5160d9ea45fc664ec391756910cfc8cfdbdc3e4d35f37d7`, not `cf3115da…`. Swapping the tag to `smoke_delta2k` still does not match. The stored golden is not reproducible. The parent-vs-HEAD differential is the guard. | closed (class guarded) |
+
+## A constrained search that never lands in its feasible set — 2026-10-03
+
+No outcome file was opened for this diagnosis. The counts below come only from
+the 42 committed blind Stage A records in `c1ae188`; the aggregate containing
+them is `90da4e7`.
+
+| Gauge | Objective | Feasible / restarts | Median final likelihood drop | Median allowed drop | Median excess | Median final surrogate penalty |
+|---|---|---:|---:|---:|---:|---:|
+| Primary ensemble | χ_tau | 1,305 / 1,344 | 10.642 | 11.674 | -0.696 | 0.000 |
+| Primary ensemble | χ_mag | 0 / 1,344 | 124.427 | 11.674 | 108.000 | 1.822 |
+| Secondary h, width 32 | χ_tau | 169 / 1,344 | 35.366 | 11.674 | 20.804 | 0.068 |
+| Secondary h, width 32 | χ_mag | 168 / 1,344 | 290.765 | 11.674 | 274.898 | 11.808 |
+| Secondary h, width 64 | χ_tau | 405 / 1,344 | 16.238 | 11.674 | 2.077 | 0.001 |
+| Secondary h, width 64 | χ_mag | 168 / 1,344 | 423.493 | 11.674 | 409.458 | 26.196 |
+| Secondary h, width 128 | χ_tau | 892 / 1,344 | 11.132 | 11.674 | -0.046 | 0.000 |
+| Secondary h, width 128 | χ_mag | 168 / 1,344 | 612.309 | 11.674 | 599.215 | 56.103 |
+
+Each row pools all 42 runs, four epsilon multiples, and eight restarts. Every
+record has `n_valid_pairs = 800`. “Allowed drop” is epsilon times that
+restart's multiple. The final penalty is
+`100 * (max(0, likelihood_drop - allowed_drop) / 800)^2`; it is diagnostic
+only and is not the hard feasibility rule.
+
+At the primary gauge, χ_mag was infeasible at every multiple: 0/336 at 0.5,
+1, 2, and 4 times epsilon. At 1×epsilon, its median final drop was 118.588
+nats against a median allowance of 8.513, and its median penalty was only
+1.905. In contrast, primary χ_tau was feasible for 315/336, 321/336, 333/336,
+and 336/336 restarts at the four multiples. All 42 Stage A records therefore
+ended INCOMPLETE because primary χ_mag was undefined. All 42 independently
+implemented replica records also ended with `chi_mag_undefined`. This is a
+failure of the locked constrained-search procedure, not evidence of an
+implementation-specific failure.
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|---|---|---|---|---|---|
+| TEST1P-feasible-set | **A constrained search that never lands in its feasible set.** The objective-only χ_mag gradient drove all 1,344 primary final iterates outside the hard likelihood constraint. | The locked surrogate divides the violation by 800 before squaring and multiplies by only 100. At the observed primary overshoot, its median contribution was about 1.8, too small relative to the scale-seeking objective. Feasibility was checked only after Adam step 400, so there was no mechanism that returned an infeasible trajectory to the constraint boundary. | Amendment 6 projects each infeasible final iterate back along the ray from the frozen reference to the final iterate, using a 40-step largest-feasible-alpha bisection. **Guard 1:** before an array can be generated, a full local real-run procedure must finish with defined χ_tau and χ_mag; generation refuses otherwise. **Guard 2:** a real-scale fixture must fail if any objective has no feasible restart. Boundary-projection and feasible-final-iterate tests separately guard the repair. | Pre-fix committed records: primary χ_mag 0/1,344 feasible; primary χ_tau 1,305/1,344 feasible. The independent replica failed identically at the record level. The local timing run would have tripped Guard 1 before array generation. | open pending Amendment 6 implementation and full pre-launch smoke |
