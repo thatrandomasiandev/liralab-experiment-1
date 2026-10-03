@@ -39,6 +39,7 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | Pass rules (mono / AUROC≥0.8) | prereg | | | | ✓ | | all-zero fail; constant AUROC fail; planted pass |
 | Probe secondary helpers | `results/probe_*` | | | | | | `test_nullspace_*` (amendment5, per_member, secondary, toy) |
 | RIME thresholds, β, warmup, KL stats, warm-start loss | `nsd.rime` | ✓ | | | ✓ | | `test_rime` (hand values; planted flips fire; clean buffer does not) |
+| `rime=false` vs PEBBLE at 4d5ba58 | `tools/rime_false_differential.py` | | ✓ | | | | short CPU pair; `duration` is wall-clock and excluded |
 
 ## Counts
 

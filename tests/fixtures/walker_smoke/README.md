@@ -38,7 +38,20 @@ SHA-256(nullspace_drift_smoke_delta2k.csv) =
 ```
 
 `tests/test_nsd_foundation.py::test_golden_smoke_csv_hash` reads **only** this
-directory (never `BPref/exp/`).
+directory (never `BPref/exp/`). It checks that this file was not edited.
+It does not check that a new training run reproduces it.
+
+## Reproduction attempt (2026-10-02)
+
+The README recipe above, on CPU, at `4d5ba58` and at HEAD with `rime=false`,
+both produced probe SHA-256
+`b1d2e5e212655351b5160d9ea45fc664ec391756910cfc8cfdbdc3e4d35f37d7`.
+That row is aligned at reward-model step 2000, because the yaml default
+`reward_batch` is 128 and `max_feedback` is 40. The committed row is aligned
+at step 4000. Replacing the probe tag with `smoke_delta2k` still does not
+match `cf3115da…`. This golden was made non-deterministically. The guard that
+`rime=false` leaves PEBBLE unchanged is
+`tools/rime_false_differential.py` (see `results/review/FIX_LOG.md`).
 
 ## Size
 

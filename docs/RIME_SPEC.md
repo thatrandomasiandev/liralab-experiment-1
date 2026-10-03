@@ -347,7 +347,7 @@ Taken from the non-Meta-World branch of `run_parallel.sh` (the script that actua
 
 **Discrepancy D13.** The shell’s `steps=1000000`. This lab’s Walker budget, and the arm requested with this spec, is `500000` steps. That is a local protocol choice, not a paper-versus-code fight. Query interval, feedback cap, and segment length stay at the Walker `ε ≥ 0.2` row of Table 1.
 
-**Discrepancy D14.** Section 5.1 and the shell use disagreement sampling (`feed_type=1`) for every PbRL method. This repo’s PEBBLE Walker jobs use `feed_type=0`. The `rime` flag does not overwrite `feed_type`, so `rime=false` stays on whatever the job already set. The RIME arm job sets `feed_type=1`.
+**Discrepancy D14.** Section 5.1 and the shell use disagreement sampling (`feed_type=1`) for every PbRL method. This repo’s PEBBLE Walker jobs use `feed_type=0`. The `rime` flag does not overwrite `feed_type`, so `rime=false` stays on whatever the job already set. The comparison arm `carc/jobs/specs/rime_walker.yaml` sets `feed_type=0` on purpose, so the only change relative to those PEBBLE runs is the label filter. Disagreement sampling is the optional spec `rime_walker_disagreement.yaml`.
 
 The shell’s illustrated Mistake rate is `0.3` (`run_parallel.sh` 5). The arm requested here is Mistake `ε = 0.2`, which is one of the paper’s Walker conditions (Table 1, `ε ≥ 0.2`, 1000/100) and the lab’s existing Walker comparison.
 
@@ -384,7 +384,7 @@ Those two floats are written to the CSV and then discarded. They are not an inde
 | D11 | keep Q (Section 4.2) | `train_RIME.py` never calls `reset_critic`; this repo’s PEBBLE does, and we skip it only under the flag |
 | D12 | Table 9 Cheetah lr `0.001` | shell Cheetah block `0.0005`; Walker agrees at `0.0005` |
 | D13 | shell `1e6` steps | lab arm `5e5` steps |
-| D14 | disagreement queries | flag does not override `feed_type`; the RIME job sets `1` |
+| D14 | disagreement queries | flag does not override `feed_type`; comparison arm sets `0` to isolate the label filter; `rime_walker_disagreement.yaml` keeps `1` |
 
 `config/RIME.py` defaults that the shell replaces (`α = 1`, `β_init = 2`, `β_min = 0.1`, `least_reward_update = 5`) are not implemented as the locomotion defaults.
 
@@ -397,3 +397,5 @@ Those two floats are written to the CSV and then discarded. They are not an inde
 When false, reward-model training, the unsupervised critic, critic reset, the early stop, and the CSV schema of `reward_update_metrics.csv` stay on the current PEBBLE path. The 6,000-step Walker smoke that produced `tests/fixtures/walker_smoke/nullspace_drift_smoke_delta2k.csv` must keep SHA-256 `cf3115da0b4397237e95e23432c8c01ca8fa6ec4d44b1e03a1ae53a743896d06`.
 
 When true, Sections 1–6 run. A 6,000-step smoke must finish and write the new columns.
+
+The SHA-256 above is the hash of the stored fixture. `test_golden_smoke_csv_hash` checks that the file was not edited. A CPU rerun of the fixture README at `4d5ba58` and at HEAD does not reproduce it (both probes hash to `b1d2e5e212655351b5160d9ea45fc664ec391756910cfc8cfdbdc3e4d35f37d7`; the stored row is aligned at step 4000 and these reruns at step 2000). The guard that `rime=false` matches PEBBLE is `tools/rime_false_differential.py`.
