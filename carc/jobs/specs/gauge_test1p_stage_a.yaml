@@ -2,6 +2,7 @@ outfile: gauge_test1p_stage_a.job
 job_name: gauge_test1p_stage_a
 log_stem: gauge-test1p-stage-a
 cpu: true
+requires_prelaunch_smoke: true
 partition: main
 cpus: 8
 mem: 10G

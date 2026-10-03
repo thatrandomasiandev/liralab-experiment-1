@@ -341,6 +341,7 @@ def run_one(
                     "restart": row["restart"],
                     "likelihood_drop": row["likelihood_drop"],
                     "feasible": row["feasible"],
+                    "ray_alpha": row["ray_alpha"],
                     "selected": winner is not None and row["restart"] == winner["restart"],
                     "score_chi_tau": row["score_chi_tau"],
                     "score_chi_mag": row["score_chi_mag"],

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import math
 import sys
 from pathlib import Path
 
@@ -10,6 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SPECS_DIR = ROOT / "carc" / "jobs" / "specs"
+PRELAUNCH_SMOKE = ROOT / "results" / "review" / "GAUGE_TEST1P_PRELAUNCH_SMOKE.json"
 
 # Distinctive watchdog exit codes (fail fast; do not burn the walltime).
 EXIT_NVIDIA_SMI = 91
@@ -197,8 +200,33 @@ def render_spec(spec: dict) -> str:
     return "\n".join(lines)
 
 
+def _finite(value) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def require_prelaunch_smoke(path: Path = PRELAUNCH_SMOKE) -> None:
+    """Refuse array generation until one full local run defines both co-primaries."""
+    if not path.is_file():
+        raise SystemExit(f"refusing to generate the array: pre-launch smoke is missing ({path})")
+    payload = json.loads(path.read_text())
+    missing = []
+    for field in ("chi_tau", "chi_mag"):
+        if not _finite(payload.get(field)):
+            missing.append(field)
+    curves = payload.get("curves", {}).get("primary", {})
+    for objective in ("tau", "mag"):
+        for multiple in ("0.5", "1", "2", "4"):
+            if not _finite(curves.get(objective, {}).get(multiple)):
+                missing.append(f"{objective} at {multiple}×ε")
+    if payload.get("incomplete") is True or missing:
+        detail = ", ".join(missing) if missing else "incomplete"
+        raise SystemExit(f"refusing to generate the array: pre-launch smoke has undefined χ ({detail})")
+
+
 def write_spec(spec_path: Path, *, write: bool) -> str:
     spec = yaml.safe_load(spec_path.read_text())
+    if spec.get("requires_prelaunch_smoke"):
+        require_prelaunch_smoke()
     text = render_spec(spec)
     out = ROOT / "carc" / "jobs" / spec["outfile"]
     if write:

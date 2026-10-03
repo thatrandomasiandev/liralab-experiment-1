@@ -22,6 +22,7 @@ from nsd.gauge import (
     is_feasible,
     kendall_tau_b,
     largest_feasible_alpha,
+    largest_feasible_ray_alpha,
     make_h,
     run_restarts,
     select_mag,
@@ -535,6 +536,91 @@ def test_h_restart_zero_is_identically_zero():
     generator = torch.Generator().manual_seed(0)
     x = torch.randn(5, 4, generator=generator)
     assert torch.count_nonzero(h(x)) == 0
+
+
+def test_infeasible_final_iterate_lands_on_the_ray_boundary():
+    def drop(alpha: float) -> float:
+        return 10.0 * float(alpha)
+
+    alpha = largest_feasible_ray_alpha(drop, 4.0)
+    assert alpha == pytest.approx(0.4, abs=2**-39)
+    assert drop(alpha) <= 4.0
+    assert drop(alpha + 2**-39) > 4.0
+
+
+def test_feasible_final_iterate_is_left_untouched():
+    configure_device("cpu")
+    torch.manual_seed(0)
+    net = nn.Linear(2, 1)
+    with torch.no_grad():
+        net.weight.copy_(torch.tensor([[0.02, -0.01]]))
+        net.bias.zero_()
+    sa = torch.tensor([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [0.5, 0.0], [0.0, 0.5]])
+    archive = ArchiveTensors(sa=sa, starts=torch.arange(5), lengths=torch.ones(5))
+    seg1 = torch.zeros(4, 1, 2)
+    seg2 = torch.ones(4, 1, 2)
+    labels = torch.zeros(4)
+    problem = GaugeProblem(net, seg1, seg2, labels, archive, archive)
+    with torch.no_grad():
+        baseline = float(problem.log_likelihood(net))
+        reference = problem.episode_vector(net, archive).detach()
+    rows = run_restarts(
+        problem,
+        net,
+        net,
+        objective="tau",
+        objective_id=0,
+        eps_scale=1.0,
+        baseline=baseline,
+        v_ref_fit=reference,
+        v_ref_score=reference.numpy(),
+        sigma_ref_score=float(np.std(reference.numpy(), ddof=0)),
+        seed=3,
+        n_restarts=1,
+        n_steps=0,
+    )
+    assert rows[0]["ray_alpha"] == 1.0
+    assert rows[0]["feasible"] is True
+    assert rows[0]["likelihood_drop"] == pytest.approx(0.0, abs=1e-6)
+
+
+def test_real_scale_fixture_rejects_an_objective_with_no_feasible_restart():
+    """n = 800, the Walker pair count. The weak penalty lets χ_mag leave the ball."""
+    configure_device("cpu")
+    torch.manual_seed(0)
+    net = nn.Linear(1, 1)
+    with torch.no_grad():
+        net.weight.zero_()
+        net.bias.zero_()
+    episodes = torch.tensor([[0.0], [1.0], [2.0], [3.0], [4.0]])
+    archive = ArchiveTensors(sa=episodes, starts=torch.arange(5), lengths=torch.ones(5))
+    seg1 = torch.zeros(800, 1, 1)
+    seg2 = torch.ones(800, 1, 1)
+    labels = torch.zeros(800)
+    problem = GaugeProblem(net, seg1, seg2, labels, archive, archive)
+    with torch.no_grad():
+        baseline = float(problem.log_likelihood(net))
+        reference = problem.episode_vector(net, archive).detach()
+    sigma = float(np.std(reference.numpy(), ddof=0))
+    for objective, objective_id in (("tau", 0), ("mag", 1)):
+        rows = run_restarts(
+            problem,
+            net,
+            net,
+            objective=objective,
+            objective_id=objective_id,
+            eps_scale=0.0,
+            baseline=baseline,
+            v_ref_fit=reference,
+            v_ref_score=reference.numpy(),
+            sigma_ref_score=sigma,
+            seed=11,
+            n_restarts=2,
+            n_steps=40,
+        )
+        assert rows
+        assert all(row["feasible"] for row in rows), objective
+        assert any(row["ray_alpha"] < 1.0 for row in rows) or objective == "tau"
 
 
 def test_record_roundtrip_refuses_nan(tmp_path: Path):

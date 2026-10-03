@@ -169,6 +169,24 @@ def select_mag(rows: list[dict]) -> dict | None:
     return eligible[0]
 
 
+def largest_feasible_ray_alpha(drop_at, eps_scale: float, bisections: int = 40) -> float:
+    """Amendment 6: largest feasible α in [0, 1] on θ̂ + α(θ_final − θ̂).
+
+    The feasible endpoint starts at 0 and the infeasible endpoint at 1. Each of
+    the 40 steps tests the midpoint. Feasible means L0 − L ≤ ε·multiple, with
+    no slack. The returned endpoint is the feasible one.
+    """
+    lo = 0.0
+    hi = 1.0
+    for _ in range(bisections):
+        mid = 0.5 * (lo + hi)
+        if float(drop_at(mid)) <= float(eps_scale):
+            lo = mid
+        else:
+            hi = mid
+    return float(lo)
+
+
 def largest_feasible_alpha(drop_at, eps: float, cap: float = 64.0, bisections: int = 40) -> float:
     """Quote: binary-search the largest α ∈ [0, 64] such that L0 − L(r̂ + α ξ) ≤ ε.
 
@@ -441,7 +459,11 @@ def run_restarts(
     bias1: bool = False,
     zero_init: bool = False,
 ) -> list[dict]:
-    """Eight restarts. Restart 0 is the exact initialization. Selection is not done here."""
+    """Eight restarts. Restart 0 is the exact initialization. Selection is not done here.
+
+    Amendment 6 projects an infeasible final iterate onto the ray from the
+    unperturbed reference. A feasible final iterate is left where Adam stopped.
+    """
     frozen = _clone_state(module)
     sigma_ref_fit = _as_float(population_std_torch(v_ref_fit))
     records = []
@@ -449,6 +471,7 @@ def run_restarts(
         _restore(module, frozen)
         if zero_init:
             zero_module(module)
+        reference_flat = flat_parameters(module).clone()
         if restart > 0:
             _add_noise(
                 module,
@@ -478,8 +501,31 @@ def run_restarts(
             opt.step()
         module.eval()
         with torch.no_grad():
-            likelihood = problem.log_likelihood(predict)
-            drop = baseline - _as_float(likelihood)
+            final_drop = baseline - _as_float(problem.log_likelihood(predict))
+        if is_feasible(final_drop, eps_scale):
+            ray_alpha = 1.0
+        else:
+            final_flat = flat_parameters(module).clone()
+            delta = final_flat - reference_flat
+
+            def place(alpha: float) -> None:
+                if float(alpha) == 0.0:
+                    set_flat_parameters(module, reference_flat)
+                    return
+                set_flat_parameters(module, reference_flat + float(alpha) * delta)
+
+            def drop_at(alpha: float) -> float:
+                place(alpha)
+                with torch.no_grad():
+                    value = baseline - _as_float(problem.log_likelihood(predict))
+                if not math.isfinite(value):
+                    return float("inf")
+                return value
+
+            ray_alpha = largest_feasible_ray_alpha(drop_at, eps_scale)
+            place(ray_alpha)
+        with torch.no_grad():
+            drop = baseline - _as_float(problem.log_likelihood(predict))
             v_fit_np = problem.episode_vector(predict, problem.fit).detach().double().cpu().numpy()
             v_score_np = problem.episode_vector(predict, problem.score).detach().double().cpu().numpy()
         fit_sigma = population_std(v_fit_np)
@@ -497,6 +543,7 @@ def run_restarts(
                 "objective": objective,
                 "likelihood_drop": drop,
                 "feasible": is_feasible(drop, eps_scale),
+                "ray_alpha": ray_alpha,
                 "fit_kendall": fit_tau,
                 "fit_pearson": fit_pearson,
                 "fit_sigma": fit_sigma,

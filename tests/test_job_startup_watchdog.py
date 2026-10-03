@@ -1,6 +1,7 @@
 """Job-generator startup watchdog regression tests."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -9,12 +10,15 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import pytest
+
 from make_job import (  # noqa: E402
     EXIT_CUDA_SANITY,
     EXIT_NVIDIA_SMI,
     EXIT_VERSION,
     STARTUP_WATCHDOG,
     render_spec,
+    require_prelaunch_smoke,
 )
 
 
@@ -89,6 +93,25 @@ def test_gauge_test1p_specs_are_cpu_partition():
         assert "nvidia-smi" not in rendered
         assert "--device cpu" in rendered
         assert f"exit {EXIT_VERSION}" in rendered
+
+
+def test_array_generation_refuses_without_a_defined_prelaunch_smoke(tmp_path):
+    missing = tmp_path / "missing.json"
+    with pytest.raises(SystemExit, match="pre-launch smoke is missing"):
+        require_prelaunch_smoke(missing)
+    undefined = tmp_path / "undefined.json"
+    undefined.write_text('{"incomplete": true, "chi_tau": null, "chi_mag": null, "curves": {}}\n')
+    with pytest.raises(SystemExit, match="undefined"):
+        require_prelaunch_smoke(undefined)
+    defined = tmp_path / "defined.json"
+    curves = {"primary": {"tau": {"0.5": 0.1, "1": 0.2, "2": 0.3, "4": 0.4}, "mag": {"0.5": 1.0, "1": 2.0, "2": 3.0, "4": 4.0}}}
+    defined.write_text(
+        json.dumps(
+            {"incomplete": False, "chi_tau": 0.2, "chi_mag": 2.0, "curves": curves}
+        )
+        + "\n"
+    )
+    require_prelaunch_smoke(defined)
 
 
 def test_all_nullspace_specs_render_watchdog():
