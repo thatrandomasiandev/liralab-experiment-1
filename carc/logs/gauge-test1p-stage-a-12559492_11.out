@@ -1,0 +1,8 @@
+[startup 2026-10-02T00:37:07-07:00] heartbeat host=a01-02.hpc.usc.edu job=12559509 task=11
+[pin] 2.14.0+cpu 1.26.4 1.17.1
+primary_restart_s_mean 415.22952683870244
+secondary_restart_s_mean 21.94699645230624
+primary_restarts 64
+secondary_restarts 192
+incomplete True
+wrote /project2/biyik_1165/jjt_373/LIRALab-Experiment-1/results/runs/gauge_test1p/PEBBLE_nullspace_phase1_m0.2_seed20011.json

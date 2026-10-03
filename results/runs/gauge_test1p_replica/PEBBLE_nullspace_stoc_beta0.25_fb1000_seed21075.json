@@ -1,0 +1,35 @@
+{
+  "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+  "seed": 21075,
+  "pool": "Report-only",
+  "incomplete": true,
+  "incomplete_reason": "chi_mag_undefined",
+  "epsilon": 7.724134593570625,
+  "chi_tau": 0.08421052631578946,
+  "chi_mag": null,
+  "random_member": {
+    "alpha": 1.9003641009321655,
+    "likelihood_drop": 7.724133926772737,
+    "chi_tau": 0.026315789473684237,
+    "chi_mag": -0.25661870394134745,
+    "xi_norm": 1.0000004768371582,
+    "perturbation_norm": 1.900365007096383,
+    "cap_reached": false
+  },
+  "input_hashes": {
+    "reward_model_190000_0.pt": "34697fac6f77f0c0c2f84af42fad8f537aa63bb7d9a0bfa7036ed6f1247e8e70",
+    "reward_model_190000_1.pt": "e5f53abea70f112655edf30e71954dfcb004913f37fc752b2e0f705db4a3dbbd",
+    "reward_model_190000_2.pt": "52bb4d705bc332f832c62719bdbba90ec445334543206bbec53087f0b59c8dd0",
+    "prefbuf_190000.npz": "d9cfb2f1464fc702858e1cbffd04ccfadfaebafd838a11ba1b3ed8680c4546ac",
+    "archive_170000.npz": "1dfa9609c1ef107b07c8c210177a661516c19f7748eae0a8021512c4f23e950b",
+    "archive_190000.npz": "3ea5f8c8abd8e7dc2c39ddd05dbdeb331098f2c9c2be78f7b65cc3f7e2684f3b"
+  },
+  "versions": {
+    "torch": "2.14.0+cpu",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1"
+  },
+  "device": "cpu",
+  "selected_restart_tau": 6,
+  "selected_restart_mag": null
+}
