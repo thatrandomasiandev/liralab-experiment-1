@@ -59,3 +59,11 @@ Resolutions, each taken so a gap cannot place 12348's reproduced flips on m̂:
 One pair of interest. The reading compares seed 12348 only with seeds 20011 and 20012, the other two runs in the Phase 1 triple.
 
 Three seeds. The inequality is a statement about these three runs. It is not an estimate over a larger set of Mistake-teacher seeds.
+
+## Interpretation addendum, 2026-10-03
+
+(a) The pre-registered reading named 12348 as the failing seed. The committed Phase 1 gate in `results/NULLSPACE_PHASE1_RESULTS.md` (commit `1cab121`) shows that on the re-run 12348 did not collapse and 20011 did. The "supports" reading therefore does not bear on which run collapsed.
+
+(b) Across the nine ε = 0.2 runs in the per-run table above — Phase 1 seeds 12348, 20011, and 20012, and planted seeds 30001, 30002, and 30003 at bias 0 and at bias 1 — the Pearson correlation between the reproduced-flip mean m̂-projection and the correct-pair mean m̂-projection is −0.9315. The inputs are the nine printed pair-means, the number before each interval. The correlation is large and negative, so the reproduced-flip projection largely mirrors the correct-pair projection with the opposite sign. The fraction of flips reproduced on these nine runs runs from 0.9028 to 0.9880. The statistic does not locate memorization.
+
+(c) The informative contrast, reproduced flips against rejected flips, is undefined for the Phase 1 triple. Those rejected sets have 4, 6, and 9 pairs. Among the nine ε = 0.2 runs, the rejected m̂ mean is defined for one run only, planted seed 30001 at bias 0, which has 14 pairs. The other eight rejected sets have fewer than 10 pairs.
