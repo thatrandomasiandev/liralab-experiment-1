@@ -1,7 +1,10 @@
 """Primary-gauge search, selection, and the random-member draw.
 
 Selection uses the fit archive only. The reported χ is the score-archive
-statistic of that selected restart.
+statistic of that selected restart. After the 400 Adam steps, a final iterate
+that fails the hard feasibility check is replaced by the largest feasible
+point on the ray from the unperturbed reference (Amendment 6). A feasible
+final iterate is left unchanged.
 """
 
 from __future__ import annotations
@@ -44,6 +47,7 @@ class RestartRow:
     score_tau: float | None
     score_sigma: float
     score_ref_sigma: float
+    likelihood_drop: float | None = None
 
 
 def noise_seed(train_seed: int, objective_id: int, restart: int, bias1: bool) -> int:
@@ -263,6 +267,70 @@ def reference_pack(
     return logp.detach().cpu().numpy().astype(np.float64), baseline, v_fit, v_score
 
 
+def _preference_likelihood(
+    models: list[torch.nn.Module],
+    seg1: torch.Tensor,
+    seg2: torch.Tensor,
+    labels: torch.Tensor,
+) -> float:
+    with torch.no_grad():
+        reward_1, reward_2 = _forward_parts(models, [seg1, seg2])
+        return float(pair_logp(reward_1, reward_2, labels).sum())
+
+
+def _likelihood_drop(
+    models: list[torch.nn.Module],
+    seg1: torch.Tensor,
+    seg2: torch.Tensor,
+    labels: torch.Tensor,
+    baseline: float,
+) -> float:
+    return float(baseline) - _preference_likelihood(models, seg1, seg2, labels)
+
+
+def repair_infeasible_final(
+    models: list[torch.nn.Module],
+    theta_hat: list[torch.Tensor],
+    *,
+    eps_scale: float,
+    baseline: float,
+    seg1: torch.Tensor,
+    seg2: torch.Tensor,
+    labels: torch.Tensor,
+) -> float | None:
+    """Replace an infeasible final iterate by the largest feasible ray point.
+
+    ``theta_hat`` is the unperturbed reference. The hard check at the final
+    iterate is the existing slack rule. When that check passes, the parameters
+    are not modified and the return is ``None``.
+
+    When it fails, α ∈ [0, 1] is the feasible endpoint of 40 midpoint
+    bisections. The feasible end starts at 0 and the infeasible end at 1.
+    A trial is feasible exactly when L0 − L ≤ ``eps_scale``, with no slack.
+    ``eps_scale`` is epsilon times the multiple this search already uses.
+    The returned value is that α, and the parameters are the corresponding point.
+    """
+    drop = _likelihood_drop(models, seg1, seg2, labels, baseline)
+    if is_feasible(drop, eps_scale):
+        return None
+    final = _snapshot(models)
+    if len(final) != len(theta_hat):
+        raise ValueError("reference and final iterate do not have the same parameters")
+    direction = [end - origin for end, origin in zip(final, theta_hat)]
+    lo = 0.0
+    hi = 1.0
+    for _ in range(N_BISECTIONS):
+        mid = 0.5 * (lo + hi)
+        _apply_direction(models, theta_hat, direction, mid)
+        trial = _likelihood_drop(models, seg1, seg2, labels, baseline)
+        if math.isfinite(trial) and trial <= float(eps_scale):
+            lo = mid
+        else:
+            hi = mid
+    _apply_direction(models, theta_hat, direction, lo)
+    return lo
+
+
 def train_restart(
     models: list[torch.nn.Module],
     *,
@@ -335,6 +403,7 @@ def _row_from_models(
         score_tau=score_tau,
         score_sigma=score_sigma,
         score_ref_sigma=ref_sigma,
+        likelihood_drop=float(fit_drop) if math.isfinite(fit_drop) else None,
     )
 
 
@@ -363,6 +432,7 @@ def search_objective(
     rows: list[RestartRow] = []
     for restart in range(N_RESTARTS):
         models = models_from_state_dicts(frozen, device)
+        theta_hat = _snapshot(models)
         if restart > 0:
             _perturb(models, noise_seed(train_seed, objective_id, restart, bias1))
         train_restart(
@@ -378,6 +448,15 @@ def search_objective(
             fit_starts=fit_starts,
             fit_lengths=fit_lengths,
             v_ref_fit=v_ref_fit,
+        )
+        repair_infeasible_final(
+            models,
+            theta_hat,
+            eps_scale=eps_scale,
+            baseline=baseline,
+            seg1=seg1,
+            seg2=seg2,
+            labels=labels,
         )
         rows.append(
             _row_from_models(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import subprocess
 import sys
 import zipfile
@@ -17,17 +18,22 @@ from replica_test1p.compute import compute_gauge
 from replica_test1p.epsilon import epsilon_from_logp
 from replica_test1p.kendall import kendall_tau_b
 from replica_test1p.loader import ForbiddenKeyError, load_allowed_npz
+from replica_test1p.model import models_from_state_dicts
 from replica_test1p.population import POPULATION
 from replica_test1p.search import (
     RestartRow,
+    _apply_direction,
+    _likelihood_drop,
+    _snapshot,
     is_feasible,
     largest_feasible_alpha,
+    repair_infeasible_final,
     reported_chi_mag,
     reported_chi_tau,
     select_mag,
     select_tau,
 )
-from replica_test1p.spec import BOOTSTRAP_B, BOOTSTRAP_SEED
+from replica_test1p.spec import BOOTSTRAP_B, BOOTSTRAP_SEED, FEASIBILITY_SLACK, N_BISECTIONS
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -337,6 +343,110 @@ def _problem(kind: str) -> dict:
         bias1=False,
         device=torch.device("cpu"),
     )
+
+
+def _swapped_readout_ray():
+    """Reference readout (1, -1) and the swapped final iterate (-1, 1).
+
+    One labeled pair. The swap worsens the preference likelihood, so the
+    final iterate is outside a tight budget and inside a budget that only
+    the hard-check slack can cover.
+    """
+    reference = np.array([1.0, -1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+    swapped = np.array([-1.0, 1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+    models = models_from_state_dicts(_state_dicts(reference), torch.device("cpu"))
+    theta_hat = _snapshot(models)
+    seg1 = torch.zeros(1, 1, 5)
+    seg2 = torch.zeros(1, 1, 5)
+    seg1[0, 0, 0] = 1.0
+    seg2[0, 0, 1] = 1.0
+    labels = torch.zeros(1, dtype=torch.long)
+    baseline = -_likelihood_drop(models, seg1, seg2, labels, 0.0)
+    for model, state in zip(models, _state_dicts(swapped)):
+        model.load_state_dict(state)
+    final = _snapshot(models)
+    return models, theta_hat, final, baseline, seg1, seg2, labels
+
+
+def _ray_endpoints(models, theta_hat, final, baseline, seg1, seg2, labels, eps_scale: float):
+    """Independent 40-step bisection on [0, 1], no slack."""
+    direction = [end - origin for end, origin in zip(final, theta_hat)]
+    lo = 0.0
+    hi = 1.0
+
+    def drop_at(alpha: float) -> float:
+        _apply_direction(models, theta_hat, direction, alpha)
+        return _likelihood_drop(models, seg1, seg2, labels, baseline)
+
+    for _ in range(N_BISECTIONS):
+        mid = 0.5 * (lo + hi)
+        trial = drop_at(mid)
+        if math.isfinite(trial) and trial <= eps_scale:
+            lo = mid
+        else:
+            hi = mid
+    return lo, hi, drop_at
+
+
+def test_infeasible_final_iterate_bisects_to_the_ray_boundary() -> None:
+    models, theta_hat, final, baseline, seg1, seg2, labels = _swapped_readout_ray()
+    eps_scale = 0.2
+    drop_final = _likelihood_drop(models, seg1, seg2, labels, baseline)
+    assert drop_final > eps_scale
+    assert not is_feasible(drop_final, eps_scale)
+
+    alpha = repair_infeasible_final(
+        models,
+        theta_hat,
+        eps_scale=eps_scale,
+        baseline=baseline,
+        seg1=seg1,
+        seg2=seg2,
+        labels=labels,
+    )
+    repaired = _snapshot(models)
+    assert alpha is not None
+    assert 0.0 < alpha < 1.0
+    assert any(not torch.equal(left, right) for left, right in zip(repaired, final))
+    lo, hi, drop_at = _ray_endpoints(
+        models, theta_hat, final, baseline, seg1, seg2, labels, eps_scale
+    )
+    assert alpha == lo
+    assert hi - lo == 2.0 ** -N_BISECTIONS
+    drop_lo = drop_at(lo)
+    drop_hi = drop_at(hi)
+    assert drop_lo <= eps_scale
+    assert drop_lo > eps_scale - 1e-6
+    assert drop_hi > eps_scale
+    _apply_direction(
+        models,
+        theta_hat,
+        [end - origin for end, origin in zip(final, theta_hat)],
+        alpha,
+    )
+    on_ray = _snapshot(models)
+    assert all(torch.equal(left, right) for left, right in zip(repaired, on_ray))
+
+
+def test_feasible_final_iterate_is_left_unchanged() -> None:
+    models, theta_hat, _final, baseline, seg1, seg2, labels = _swapped_readout_ray()
+    drop_final = _likelihood_drop(models, seg1, seg2, labels, baseline)
+    eps_scale = drop_final - 0.5 * FEASIBILITY_SLACK
+    assert drop_final > eps_scale
+    assert is_feasible(drop_final, eps_scale)
+    before = _snapshot(models)
+    alpha = repair_infeasible_final(
+        models,
+        theta_hat,
+        eps_scale=eps_scale,
+        baseline=baseline,
+        seg1=seg1,
+        seg2=seg2,
+        labels=labels,
+    )
+    assert alpha is None
+    after = _snapshot(models)
+    assert all(torch.equal(left, right) for left, right in zip(before, after))
 
 
 def test_identical_seeds_reproduce() -> None:
