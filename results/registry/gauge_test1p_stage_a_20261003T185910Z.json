@@ -1,0 +1,431 @@
+{
+  "name": "gauge_test1p_stage_a",
+  "utc": "20261003T185910Z",
+  "git_commit": "c1ae1885fa16fbaf2f5537a491d8e73aa4b2a0da",
+  "seeds": [
+    21051,
+    21052,
+    21053,
+    21054,
+    21055,
+    21056,
+    21057,
+    21058,
+    21059,
+    21060,
+    21061,
+    21062,
+    21063,
+    21064,
+    21065,
+    21066,
+    21067,
+    21068,
+    21069,
+    21070,
+    21071,
+    21072,
+    21073,
+    21074,
+    21075,
+    21076,
+    21077,
+    21078,
+    21079,
+    21080,
+    12348,
+    20011,
+    20012,
+    12345,
+    20001,
+    20002,
+    30001,
+    30002,
+    30003
+  ],
+  "command": "Blind assembly of committed CARC task JSON records in locked Test 1P population order; see results/review/GAUGE_TEST1P_RUN_LOG.md",
+  "inputs": {
+    "manifest": {
+      "path": "results/review/GAUGE_TEST1P_MANIFEST.sha256",
+      "sha256": "0d90c7deb830a797d4bc8002ad9e069799064f2053f97a26e87b32e8774b7fbc"
+    },
+    "test1_prereg": {
+      "path": "results/GAUGE_TEST1_PREREG.md",
+      "sha256": "21f92ebe54a48c16179e9dce7fac581e976a372ba885db8febedcd6accd72d52"
+    },
+    "test1p_prereg": {
+      "path": "results/GAUGE_TEST1P_PREREG.md",
+      "sha256": "f2850482a11f707111632a26a347330515e95ce3caca8265c00f3b7b1317e0dd"
+    },
+    "replication_rule": {
+      "path": "results/GAUGE_TEST1P_REPLICATION_RULE_2026-10-01.md",
+      "sha256": "fb93f00674764634d9847a5381d4f6789e597948fda7e44e70a8f86429d51ac3"
+    },
+    "amendment3": {
+      "path": "results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md",
+      "sha256": "7afbb5741c4cad8abdbc3e309bd914321936df579b20f827e95d63b88ede5940"
+    },
+    "amendment4": {
+      "path": "results/GAUGE_TEST1P_AMENDMENT4_2026-10-01.md",
+      "sha256": "31e1bd83f5dbfffc50c1c023c855d96436939ae3e74fa8f25de89cbf86ec81fe"
+    },
+    "gauge_test1p:PEBBLE_nullspace_oracle_m0.0_seed12345": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_oracle_m0.0_seed12345.json",
+      "sha256": "af2568a1303799133491f73a48bbf3b843ae5f2a0d643ca44a17d096e0f7af4d"
+    },
+    "gauge_test1p:PEBBLE_nullspace_oracle_m0.0_seed20001": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_oracle_m0.0_seed20001.json",
+      "sha256": "81fedb200b954edf7262abe1ca6670480d60190065c99dcf1b94b4240b757bff"
+    },
+    "gauge_test1p:PEBBLE_nullspace_oracle_m0.0_seed20002": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_oracle_m0.0_seed20002.json",
+      "sha256": "c5d20c892f183ab0c7791fdcf540f3726a61917bb13d939b52717817c94baee1"
+    },
+    "gauge_test1p:PEBBLE_nullspace_phase1_m0.2_seed12348": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_phase1_m0.2_seed12348.json",
+      "sha256": "f70fb9485b677c4da5cf6eb604befb99d480cf547a775d6e91965e651a1d75d2"
+    },
+    "gauge_test1p:PEBBLE_nullspace_phase1_m0.2_seed20011": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_phase1_m0.2_seed20011.json",
+      "sha256": "5a3990ad54c5f35972ca4a2a0ef0a5454a49a60f693598c862772efe0621b70b"
+    },
+    "gauge_test1p:PEBBLE_nullspace_phase1_m0.2_seed20012": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_phase1_m0.2_seed20012.json",
+      "sha256": "76da2ff98c3f12c8eaefcde229e2322ba089753f7beae1eea1726ed1acb394bc"
+    },
+    "gauge_test1p:PEBBLE_nullspace_planted_m0.2_bias0_seed30001": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_planted_m0.2_bias0_seed30001.json",
+      "sha256": "c1005902f0b5d993b3d1e69ed836f112766e549a685b1ee2582459581a233daa"
+    },
+    "gauge_test1p:PEBBLE_nullspace_planted_m0.2_bias0_seed30002": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_planted_m0.2_bias0_seed30002.json",
+      "sha256": "5f7bf92da83397d7c8edf44f4720364bb52dcb6f98c54291d826b0ec4844c9ac"
+    },
+    "gauge_test1p:PEBBLE_nullspace_planted_m0.2_bias0_seed30003": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_planted_m0.2_bias0_seed30003.json",
+      "sha256": "7024f3294b93a6e92f1b11aaece52418c52a18879a375354c96eeda1362f0c30"
+    },
+    "gauge_test1p:PEBBLE_nullspace_planted_m0.2_bias1_seed30001": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_planted_m0.2_bias1_seed30001.json",
+      "sha256": "64efb0f66ea3636aa4045e6975a122dac10ba594a584a6488f76a55639b93ff5"
+    },
+    "gauge_test1p:PEBBLE_nullspace_planted_m0.2_bias1_seed30002": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_planted_m0.2_bias1_seed30002.json",
+      "sha256": "292b82d1359a07ca2242edf6d47429db36455ca218c4f4208b39d0fd4fe296c8"
+    },
+    "gauge_test1p:PEBBLE_nullspace_planted_m0.2_bias1_seed30003": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_planted_m0.2_bias1_seed30003.json",
+      "sha256": "91f7bcb06c0bf7e4553c4e39a32bafe090fbf3e50e631791fbb377054edeaf2c"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21071": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21071.json",
+      "sha256": "4d38bf262c9cb452f11f47e47c19e2e5819b9f34ee45434987d4ee1fd07293d2"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21072": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21072.json",
+      "sha256": "e74521ebcea3a5d53ce6352db0e86b3b0b6edd91c4970c4ddf5fad3e080f37f6"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21073": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21073.json",
+      "sha256": "063d5f0135ee5b5bdb4ca45b1a5e26f82d00755d73cc08ed9366fd774c0d6444"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21074": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21074.json",
+      "sha256": "30c76586609b4c0a74e13c5bafff5651177cae4b9f4cd511b582c3bc29583a5b"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21075": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21075.json",
+      "sha256": "93d4d92a406b945ee0232fe68a8f18ab27860c3c11e6162cb9efa68ac1e70615"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21076": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21076.json",
+      "sha256": "54f9d1dc29be50f802664e143f039bef1ea3cf1e4afab1c8cf48b6e567a48734"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21077": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21077.json",
+      "sha256": "b4b64b854f985d1d0b5d04c73a34621a0a8d7b7464eb8787ad3ca1220d68f066"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21078": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21078.json",
+      "sha256": "ba824b31f9b72ed4882c18c9dbb61d604cf4dbfed57862c3c91f09d783dfcfe8"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21079": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21079.json",
+      "sha256": "bed38b42e41e74ae2170d4cfbb548b029982388ff4581bef7679425f2056f8d9"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21080": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21080.json",
+      "sha256": "e5787faa1e06706250e8be4fa0c03687177c7305b381bd4e2b928485924cf4a9"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21061": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21061.json",
+      "sha256": "f0591713c38cfcd35b4085eee38088900b54b67f6d8500d2d0795c5bd05db03e"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21062": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21062.json",
+      "sha256": "4cea241c79e4153afac2c65a767a74e1b46ba69b533e7a8c4e3ea4b24ea8c9b2"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21063": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21063.json",
+      "sha256": "997938e9c1b832c04c0fd0d7ae5b888e580277fa753e8bb88284e4d2c8647859"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21064": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21064.json",
+      "sha256": "1bb12e3f1a081a09dcc7e6dbe6d7ec1eb6d3cf1f4d60a6bd5b355008545d2918"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21065": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21065.json",
+      "sha256": "f2db3c84e6dc0e259eec31971d9702cfc2e55b1c5f8a93a46dcbdc71be50b3a2"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21066": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21066.json",
+      "sha256": "c81a589e9037c0724203a8fec95664b5b7203067bb848d3a58e5df1ef2e8369c"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21067": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21067.json",
+      "sha256": "bc27fa52055729cc4bb83e2868045aa07863ce26a9cc0c06d67556fe8305b13f"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21068": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21068.json",
+      "sha256": "cc09beba07cbacbb65c8926a0c38005c5200998da98f3e47cd78d46b0acf55ac"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21069": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21069.json",
+      "sha256": "cad7d680e8c21cac63e82c505add4bcaa23f9986a704d45ace198018a0f3a1c2"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21070": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21070.json",
+      "sha256": "220c4728a6d60ebad8b3d6cf079fd1d95085e09147776e3819a877cb45b80fc1"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21051": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21051.json",
+      "sha256": "98d03052a622fb8e1f7d490adc5d7a697eca676f11967e874848ba071c555613"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21052": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21052.json",
+      "sha256": "db9a5f9ac329019e255528e7817576b64faa51b3d9c79a2cd824815c01661881"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21053": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21053.json",
+      "sha256": "cd70826d31c69be4c61b55b5538003b623a2738155adf030d227645752c4b168"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21054": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21054.json",
+      "sha256": "c7214153ac26424e7327a4e2fe2f7746cac26d2a28b5f2b62cbe9e949cb31210"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21055": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21055.json",
+      "sha256": "8a8577e404e8e3e9e9a61cced950b627055bfbde525c406ab806e33d5ef6f2cc"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21056": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21056.json",
+      "sha256": "8d9f41fa4a5ae2ee6eb3e7c3fa1db08f6bbfabd5791b7902ba776ddbc5ecf0df"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21057": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21057.json",
+      "sha256": "b30e68a1532ad6eacc5914031b909d37572deccd55e35770013544c2b7c1dd45"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21058": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21058.json",
+      "sha256": "7986172e2bb84597d038935dbda12ef6d556a2bf71a5bc55f3e866de8efa0527"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21059": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21059.json",
+      "sha256": "ecf06c6ef9e2126d09cc954012be743defeac0fc0c44767d12784024feb8b802"
+    },
+    "gauge_test1p:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21060": {
+      "path": "results/runs/gauge_test1p/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21060.json",
+      "sha256": "a43ff4bf6d5bd520f0ffceac146d0cc910484b160e40b370eaa814ba7edf1e20"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_oracle_m0.0_seed12345": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_oracle_m0.0_seed12345.json",
+      "sha256": "746a1a24e6d7dfb3c8696f85b52e127d88b2541a9c1a7125756f67b398117bde"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_oracle_m0.0_seed20001": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_oracle_m0.0_seed20001.json",
+      "sha256": "525519fac89912188f6de074a78062c3f4e679d7f06157918062ccd068acf749"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_oracle_m0.0_seed20002": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_oracle_m0.0_seed20002.json",
+      "sha256": "7b7a78ca4e9cee064cef7c81d50d44466514dc3553687000dd73ee8fff84f7f5"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_phase1_m0.2_seed12348": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_phase1_m0.2_seed12348.json",
+      "sha256": "71974b39d4df3d932a0975169ea75a5510c22c8aa489fbf5a0c81d633134b8db"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_phase1_m0.2_seed20011": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_phase1_m0.2_seed20011.json",
+      "sha256": "401920f9863629802dc87aba7220623a8f7fc0e5b50bf7b589a7b82dbac6fc3e"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_phase1_m0.2_seed20012": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_phase1_m0.2_seed20012.json",
+      "sha256": "17323b18f8cb100bd4cd3e167878d3618b6b0e486392d1d2725440d07df1f4cd"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_planted_m0.2_bias0_seed30001": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias0_seed30001.json",
+      "sha256": "1e1160cf7986e6c2fce588595b4a3a12054a2020ee3a863482eadeb75653736b"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_planted_m0.2_bias0_seed30002": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias0_seed30002.json",
+      "sha256": "45637113502cab1053012477b6fc13ef4763ebf166ac44045aefee904da529fe"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_planted_m0.2_bias0_seed30003": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias0_seed30003.json",
+      "sha256": "df50b820189db3e8dc219bb763f512457c2800da8615f41bab12cebe193b3a39"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_planted_m0.2_bias1_seed30001": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias1_seed30001.json",
+      "sha256": "1c91da5d74290ce821d655d3bf2292a5ee980d249c8b478d3a4f18a03497eef2"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_planted_m0.2_bias1_seed30002": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias1_seed30002.json",
+      "sha256": "742df5d03cdd3b0a48a2cc13918aa54f260e6d413e6e17e437f63d3a6510b039"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_planted_m0.2_bias1_seed30003": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias1_seed30003.json",
+      "sha256": "64453aedfe750d17f169d1fe55ebf9e9f885692bcadecf912f5f355670aae73d"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21071": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21071.json",
+      "sha256": "f34ee70bdf540ee286fb2e5c67f2796de7e35b174941c9b6401094e4373498ad"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21072": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21072.json",
+      "sha256": "57ae76be3ea83f5324b3d58914827c70bc8ffdf2759304fb2edd81dcdbdbaee3"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21073": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21073.json",
+      "sha256": "1c5db240e50886b1f207c71336f78289220283b9616f78acba2e67f4746182ce"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21074": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21074.json",
+      "sha256": "152ea26bf3795c38202452762e41eb4b2ad2bd15560ec9520d964f90593479c7"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21075": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21075.json",
+      "sha256": "6db8cd08fe3aa15ac658eb2ece6ab424e9d7e78a0f0749c9b72eab0cef53a425"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21076": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21076.json",
+      "sha256": "39a41949ec8de402a93d5063b5e527772ae8edf39df5804e8648449f5431a472"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21077": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21077.json",
+      "sha256": "ba5e7b0c5eeb4c02d9eb282ba358b303655aa6154583ff8a5cb9ffbb7812fbd1"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21078": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21078.json",
+      "sha256": "6f0ac5d4493d3cc5843eca54e456484fa36349d4e2ee5bac641501e8914ad88b"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21079": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21079.json",
+      "sha256": "34eaa32283cf67e7e3cb042e24ee89487df96751e4853b6f07212cb8cb745c14"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21080": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21080.json",
+      "sha256": "1405a6fe86de79c79141df8f5da87e619281f7e7f1c1d99bf8ec3dc588085abe"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21061": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21061.json",
+      "sha256": "ef6d8beb75679ae284ea527dadfc2444d6d68f4d9da0b57c4d1ac705a946a742"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21062": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21062.json",
+      "sha256": "3b1ce1df6eba64c18099c31f63d594236d6a822c85feae0f7b8bc15b07117adc"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21063": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21063.json",
+      "sha256": "b7447cb66bc149b928fbfdb9644994d27ce8f8763aa2fae819d87e26a336f4fa"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21064": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21064.json",
+      "sha256": "dd2d3eca13b699d2f34eb590cb5a36886d1897d50cb51c6bfe8a8cce02190bcf"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21065": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21065.json",
+      "sha256": "e6a3aabcfd44ca198705dd7235fccc3d74a9c1fccf8251db1b7b880112003e01"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21066": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21066.json",
+      "sha256": "e2911bcaa472bb0379848bc0cafe1181c0d6bced6c154ce2df6e10a71064469f"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21067": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21067.json",
+      "sha256": "5a0e9443cff51e3a708894afd2a25a2c997104d2cf24db9043881b2b13999336"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21068": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21068.json",
+      "sha256": "37cd3715a9d3f97f5d1299ddd2d304a78b71943516ba010769cd060509b2f547"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21069": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21069.json",
+      "sha256": "024e0ec2fd8fc4925b55979aa49d4898508c1464b6391187e1acbb59c6f105b1"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21070": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21070.json",
+      "sha256": "7b9b6643a373f6be339e7a9e9d7c4082c96cb4db92f6dbe1f46856a260f16f92"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21051": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21051.json",
+      "sha256": "92c039aa1e17c28b584a675e69bf596c0fbc38f506a69f2aa0ce5dfdec72c4c4"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21052": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21052.json",
+      "sha256": "0ad92db0b2429f0710620e2d69fb505b03b12cb4ed4141d4bc286859c2dd4ef4"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21053": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21053.json",
+      "sha256": "79e12a5531c13fcef8bd3ec2c23a066e7361c9fabd38ef5035ce8e012ab4c2c8"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21054": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21054.json",
+      "sha256": "7ded5706932716d682deb04df3fb7e594486ef7ed8b600dd6ab4a119e1a5996a"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21055": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21055.json",
+      "sha256": "8e4ef30ebd6d945b713ee7c0f7d28d742c2d40890ae1642f735e72504e65ba39"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21056": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21056.json",
+      "sha256": "ad2e6858e4fd475196fbf79c491d06e4a2054d58380bb9b4e5443d319b19b154"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21057": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21057.json",
+      "sha256": "542642a7f5f1c3959a82d3fa25b0d62448c8da2848f6d0aa5aa228609d3c493d"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21058": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21058.json",
+      "sha256": "fd957938928b90b690996daf6d145c8b28f29d99bba41794e252e1850b6200a6"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21059": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21059.json",
+      "sha256": "439b123b5b23ff6774f084c2f8c26679caf876f56ddf199b765edc134ebeadd2"
+    },
+    "gauge_test1p_replica:PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21060": {
+      "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21060.json",
+      "sha256": "419bcf48302a79ddf9ea8b4c90390423222948a5cbd1c9b0e069586e3a2e075e"
+    }
+  },
+  "outputs": {
+    "stage_a": {
+      "path": "results/gauge/test1p_stage_a.json",
+      "sha256": "36c3b0c6f8c4b430a8c155354e8b7c4c6709a7a6cea5a993ef713d63606521a9"
+    },
+    "replica": {
+      "path": "results/gauge/test1p_stage_a_replica.json",
+      "sha256": "d3e053686c961a66d344b2bc10be63c4912a1df4b0120640f539cf8eac38e98d"
+    },
+    "run_log": {
+      "path": "results/review/GAUGE_TEST1P_RUN_LOG.md",
+      "sha256": "1042e2a7de72b9b1fbab3bbd26f79ce4da422aab9a86884f22bb3dee34d27591"
+    }
+  },
+  "extra": {
+    "stage_a_array_job": "12559492",
+    "replica_array_job": "12559493",
+    "duplicate_stage_a_task_35_job": "12616190",
+    "outcome_files_opened": false,
+    "records_per_implementation": 42,
+    "all_runs_incomplete": true
+  }
+}
