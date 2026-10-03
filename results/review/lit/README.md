@@ -24,3 +24,28 @@ Full-read notes for null-space drift novelty check. PDFs live in `pdfs/` (not ne
 | [senior2025](senior2025.md) | SENIOR | none | none | partial |
 
 See also: [SEARCH_LOG.md](SEARCH_LOG.md), [../NOVELTY_VERDICT.md](../NOVELTY_VERDICT.md).
+
+## Gauge-neutral pass (2026-10-03)
+
+Claims A/B/C and the memorization question. Search trail: [SEARCH_LOG_GAUGE.md](SEARCH_LOG_GAUGE.md). Verdict: [../NOVELTY_VERDICT_GAUGE.md](../NOVELTY_VERDICT_GAUGE.md).
+
+| Note | Paper | A | B | C | Memorization |
+|------|-------|---|---|---|--------------|
+| [marx2020](marx2020.md) | Predictive multiplicity | none | partial | none | none |
+| [hsu2022_rashomon](hsu2022_rashomon.md) | Rashomon Capacity | none | partial | none | none |
+| [damour2020](damour2020.md) | Underspecification | partial | partial | none | none |
+| [eisenstein2023](eisenstein2023.md) | Helping or Herding | partial | partial | none | none |
+| [skalse2023](skalse2023.md) | Invariance / partial ID | partial | none | partial | none |
+| [gleave2021_epic](gleave2021_epic.md) | EPIC | none | none | none | none |
+| [advpo2024](advpo2024.md) | AdvPO | none | partial | partial | none |
+| [appo2025](appo2025.md) | APPO | none | none | partial | none |
+| [headwind2024](headwind2024.md) | Sail into the Headwind | none | none | partial | none |
+| [rmcrisis2025](rmcrisis2025.md) | RM selection crisis | partial | none | none | none |
+| [zhan2024](zhan2024.md) | Offline PbRL pessimism | partial | none | partial | none |
+| [cheng2024_rime](cheng2024_rime.md) | RIME | none | none | none | partial |
+| [zhou2026_preferenceekf](zhou2026_preferenceekf.md) | PreferenceEKF | none | partial | none | none |
+| [rm_memorize2026](rm_memorize2026.md) | What do RMs memorize? | none | none | none | partial |
+| [verma2023_init](verma2023_init.md) | Reward init / seed swing | partial | none | none | partial (seeds) |
+| [infrm2024](infrm2024.md) | InfoRM / CSI | none | partial | none | none |
+| [pappu2024_rlhf_memorization](pappu2024_rlhf_memorization.md) | RLHF code memorization | none | none | none | none (abstract screen) |
+| [rashomon_sequential2025](rashomon_sequential2025.md) | Rashomon → sequential decisions | none | none | none | none (abstract screen) |

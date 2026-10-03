@@ -31,3 +31,14 @@ Reusable theorems (by paper numbering; PMLR PDF):
 - Cite for **static** preference non-identifiability (supports T1 narrative).
 - Do **not** claim the static lemma as novel relative to Skalse’s invariance catalogue.
 - Their setting is infinite-data / fixed data sources — opposite of our finite, sliding-window, closed-loop PEBBLE dynamics.
+
+## Overlap with gauge claims A / B / C / memorization (2026-10-03)
+
+Re-read against `results/GAUGE_NEUTRAL_CASE.md`. Page cites are the PMLR/arXiv PDF in `pdfs/skalse2023.pdf`.
+
+| Question | Overlap | Quote / locus |
+|----------|---------|----------------|
+| **A** progress direction weakly identified by on-policy pairs | **partial** | “two reward functions may induce exactly the same preferences over trajectories; in that case, no amount of preference data can distinguish them” (p. 1). Theorems 3.8–3.11 (pp. 7–8) give the invariances of noisy and noiseless trajectory comparisons (masks of impossible transitions, \(k\)-initial potential shaping, positive scaling). They explicitly do not characterize restricted comparisons, “such as, for example, a minimum and maximum length of the trajectories” (discussion, p. 9). A sliding window of one policy is that missing restriction. They never isolate the policy’s improvement direction. |
+| **B** χ | **none** | Invariance partitions are not a scalar on one fitted reward and one policy’s episodes. |
+| **C** neutral update | **partial as a target, none as a method** | Section 3.1–3.2 catalogue which reward transformations policy optimisation tolerates (potential shaping, \(S'\)-redistribution). They do not add a constraint that an update have zero change along the unidentified direction the data leave free. Tolerating shaping is not the same as refusing to climb an arbitrary completion of a flat direction. |
+| **Memorization** | **none** | Infinite-data identifiability. No labels to memorize. |

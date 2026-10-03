@@ -38,3 +38,17 @@ Their posterior covariance \(\Sigma_i\) in subspace is a sequential Bayesian est
 ## Same-lab citation hygiene
 
 Intro must name PreferenceEKF early, credit subspace Bayesian filtering, and state non-claims: we do not invent EKF subspace inference or InfoGain acquisition.
+
+## Overlap with gauge claims A / B / C / memorization (2026-10-03)
+
+Same-lab. TMLR 09/2026, arXiv:2609.04066. Quotes from `pdfs/zhou2026_preferenceekf.pdf`.
+
+| Question | Overlap | Quote / locus |
+|----------|---------|----------------|
+| **A** | **none** | Active learning on an offline pool (D4RL / V-D4RL), then IQL. No sliding on-policy window and no claim about a progress direction. |
+| **B** | **partial toolkit** | PreferenceEKF tracks a posterior in a learned subspace so that InfoGain can be computed (Abstract, p. 1; InfoGain definition, p. 4). Posterior variance is uncertainty over parameters. χ is the effect of the preference-feasible set on one policy’s episode ranking. A wide posterior is not that effect, and InfoGain spends labels χ is not allowed to spend. |
+| **C** | **none** | They do not constrain the downstream policy. The policy is IQL on labels from the learned RM. |
+| **Memorization** | **none** | |
+
+Do not describe χ as “what PreferenceEKF already estimates.”
+
