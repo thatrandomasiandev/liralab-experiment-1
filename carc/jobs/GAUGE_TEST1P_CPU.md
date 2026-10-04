@@ -9,3 +9,5 @@ CARC asks for 8 cores and 10G. Eight is the measured concurrency rounded up, wit
 Each task creates `${CARC_PROJECT_ROOT}/${CARC_NETID}/envs/gauge-test1p-pin` if it is missing, under a lock, and asserts the three versions before compute. A mismatch exits 94. The JSON records the versions the process imported. `torch.use_deterministic_algorithms(True)` is set in that check and again when the runner configures CPU. The first task needs a node that can reach pip. If a half-built environment is left behind, remove that directory before resubmitting; a python binary with the wrong packages exits 94 and does not reinstall.
 
 The local benchmark imported scipy 1.14.1. The lock is scipy 1.17.1, and the jobs install the lock. χ does not call SciPy. The Kendall comparison against SciPy is a unit test, not part of the score.
+
+The Amendment 6 smoke on oracle seed 12345 finished in 10993.607 s on this Mac, with primary-restart mean 147.580 s and secondary-restart mean 8.024 s. It imported the same scipy 1.14.1. Both arrays are 48:00:00. That limit is the locked post-repair budget, not a new 2.5× resize of this wall clock.

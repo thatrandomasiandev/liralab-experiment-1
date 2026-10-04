@@ -6,7 +6,7 @@ requires_prelaunch_smoke: true
 partition: main
 cpus: 8
 mem: 10G
-time_limit: "08:08:00"
+time_limit: "48:00:00"
 array: "0-41"
 header_comment: |
   # Test 1P Stage A on the CPU partition. The software pin says no CUDA.

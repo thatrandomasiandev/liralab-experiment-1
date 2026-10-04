@@ -87,7 +87,7 @@ def test_gauge_test1p_specs_are_cpu_partition():
         assert "#SBATCH --partition=main" in rendered
         assert "#SBATCH --cpus-per-task=8" in rendered
         assert "#SBATCH --mem=10G" in rendered
-        assert "#SBATCH --time=08:08:00" in rendered
+        assert "#SBATCH --time=48:00:00" in rendered
         assert "#SBATCH --array=0-41" in rendered
         assert "gpus-per-task" not in rendered
         assert "nvidia-smi" not in rendered
