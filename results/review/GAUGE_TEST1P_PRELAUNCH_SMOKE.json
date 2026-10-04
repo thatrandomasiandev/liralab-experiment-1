@@ -1,0 +1,109 @@
+{
+  "incomplete": false,
+  "experiment": "PEBBLE_nullspace_oracle_m0.0",
+  "seed": 12345,
+  "pool": "control",
+  "chi_tau": 0.2,
+  "chi_mag": 19.25168347322175,
+  "curves": {
+    "primary": {
+      "tau": {
+        "0.5": 0.21578947368421053,
+        "1": 0.2,
+        "2": 0.2263157894736842,
+        "4": 0.32105263157894737
+      },
+      "mag": {
+        "0.5": 17.243270889569022,
+        "1": 19.25168347322175,
+        "2": 21.885008002227796,
+        "4": 26.328172140234084
+      }
+    }
+  },
+  "feasibility_counts": {
+    "primary": {
+      "tau": {
+        "0.5": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "1": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "2": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "4": {
+          "feasible": 8,
+          "restarts": 8
+        }
+      },
+      "mag": {
+        "0.5": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "1": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "2": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "4": {
+          "feasible": 8,
+          "restarts": 8
+        }
+      }
+    },
+    "secondary": {
+      "tau": {
+        "0.5": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "1": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "2": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "4": {
+          "feasible": 8,
+          "restarts": 8
+        }
+      },
+      "mag": {
+        "0.5": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "1": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "2": {
+          "feasible": 8,
+          "restarts": 8
+        },
+        "4": {
+          "feasible": 8,
+          "restarts": 8
+        }
+      }
+    }
+  },
+  "wall_s": 10993.607,
+  "versions": {
+    "torch": "2.14.0",
+    "numpy": "1.26.4",
+    "scipy": "1.14.1"
+  },
+  "note": "Oracle seed 12345 control smoke of the Amendment 6 procedure. Gate fields only. No outcome arrays."
+}
