@@ -202,3 +202,10 @@ documents:
     experiments: *test1p_experiments
     inputs: *gauge_inputs
     manifest: results/review/GAUGE_TEST1P_MANIFEST.sha256
+
+  - path: results/GAUGE_TEST1P_AMENDMENT7_2026-10-04.md
+    note: S1 Stage A uses the primary procedure, including the Amendment 6 feasible-ray repair.
+    experiments:
+      - "PEBBLE_nullspace_baserate_m0.2_fb1000*"
+    inputs: *gauge_inputs
+    manifest: results/review/GAUGE_TEST1P_S1_MANIFEST.sha256
