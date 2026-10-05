@@ -92,7 +92,37 @@ def test_gauge_test1p_specs_are_cpu_partition():
         assert "gpus-per-task" not in rendered
         assert "nvidia-smi" not in rendered
         assert "--device cpu" in rendered
+        assert "--population s1" not in rendered
         assert f"exit {EXIT_VERSION}" in rendered
+
+
+def test_gauge_test1p_s1_specs_are_ten_task_cpu_arrays():
+    expected = {
+        "gauge_test1p_s1_stage_a.yaml": "python -u -m nsd.stage_a",
+        "gauge_test1p_s1_replica.yaml": "python -u -m replica_test1p.run",
+    }
+    for name, command in expected.items():
+        spec = yaml.safe_load((ROOT / "carc" / "jobs" / "specs" / name).read_text())
+        rendered = render_spec(spec)
+        assert spec["cpu"] is True
+        assert spec.get("requires_prelaunch_smoke") is not True
+        assert "#SBATCH --partition=main" in rendered
+        assert "#SBATCH --cpus-per-task=8" in rendered
+        assert "#SBATCH --mem=10G" in rendered
+        assert "#SBATCH --time=48:00:00" in rendered
+        assert "#SBATCH --array=0-9" in rendered
+        assert "gpus-per-task" not in rendered
+        assert "nvidia-smi" not in rendered
+        assert "--device cpu" in rendered
+        assert "--population s1" in rendered
+        assert "GAUGE_TEST1P_S1_MANIFEST.sha256" in rendered
+        assert command in rendered
+        assert "torch==2.14.0" in rendered
+        assert "numpy==1.26.4" in rendered
+        assert "scipy==1.17.1" in rendered
+        assert "use_deterministic_algorithms(True)" in rendered
+        assert f"exit {EXIT_VERSION}" in rendered
+        assert "exits 93" in rendered
 
 
 def test_array_generation_refuses_without_a_defined_prelaunch_smoke(tmp_path):

@@ -1,0 +1,22 @@
+outfile: gauge_test1p_s1_replica.job
+job_name: gauge_test1p_s1_replica
+log_stem: gauge-test1p-s1-replica
+cpu: true
+partition: main
+cpus: 8
+mem: 10G
+time_limit: "48:00:00"
+array: "0-9"
+header_comment: |
+  # Test 1P S1 replica on the CPU partition. Separate from the primary 42.
+  # Hash mismatch against the S1 manifest exits 93 before any χ is written.
+  # Version mismatch exits 94. Do not submit until the primary arrays have no PENDING tasks.
+  # Submit: sbatch carc/jobs/gauge_test1p_s1_replica.job
+body: |
+  cd "${ROOT}"
+  python -u -m replica_test1p.run \
+    --task-id "${SLURM_ARRAY_TASK_ID}" \
+    --population s1 \
+    --device cpu \
+    --manifest "${ROOT}/results/review/GAUGE_TEST1P_S1_MANIFEST.sha256" \
+    --repo "${ROOT}"
