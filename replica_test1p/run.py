@@ -1,6 +1,7 @@
 """CLI for one Test 1P population row.
 
     python -m replica_test1p.run --task-id N --device cuda --manifest PATH --repo PATH
+    python -m replica_test1p.run --task-id N --population s1 --device cpu --manifest PATH --repo PATH
 """
 
 from __future__ import annotations
@@ -55,8 +56,19 @@ def _load_state_dict(path: Path) -> dict[str, torch.Tensor]:
     return tensors
 
 
-def _default_out(repo: Path, experiment: str, seed: int) -> Path:
-    return repo / "results" / "runs" / "gauge_test1p_replica" / f"{experiment}_seed{seed}.json"
+def _default_out(
+    repo: Path,
+    experiment: str,
+    seed: int,
+    population: str | None = None,
+) -> Path:
+    if population is None:
+        directory = "gauge_test1p_replica"
+    elif population == "s1":
+        directory = "gauge_test1p_s1_replica"
+    else:
+        raise ValueError(population)
+    return repo / "results" / "runs" / directory / f"{experiment}_seed{seed}.json"
 
 
 def _write(path: Path, payload: dict) -> None:
@@ -70,6 +82,7 @@ def _write(path: Path, payload: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Independent Test 1P Stage A replica, one population row.")
     parser.add_argument("--task-id", type=int, required=True)
+    parser.add_argument("--population", choices=("s1",), default=None)
     parser.add_argument("--device", type=str, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--repo", type=Path, required=True)
@@ -81,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     if device is None:
         return EXIT_USAGE
     try:
-        task = task_by_id(args.task_id)
+        task = task_by_id(args.task_id, args.population)
     except IndexError:
         print("task-id out of range", file=sys.stderr)
         return EXIT_USAGE
@@ -135,7 +148,11 @@ def main(argv: list[str] | None = None) -> int:
         device=device,
     )
 
-    out = args.out if args.out is not None else _default_out(repo, task.experiment, task.seed)
+    out = (
+        args.out
+        if args.out is not None
+        else _default_out(repo, task.experiment, task.seed, args.population)
+    )
     payload = {
         "experiment": task.experiment,
         "seed": task.seed,

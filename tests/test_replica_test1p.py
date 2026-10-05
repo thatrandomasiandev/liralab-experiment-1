@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import subprocess
 import sys
@@ -19,7 +21,8 @@ from replica_test1p.epsilon import epsilon_from_logp
 from replica_test1p.kendall import kendall_tau_b
 from replica_test1p.loader import ForbiddenKeyError, load_allowed_npz
 from replica_test1p.model import models_from_state_dicts
-from replica_test1p.population import POPULATION
+from replica_test1p.population import POPULATION, S1_POPULATION, task_by_id
+from replica_test1p.run import _default_out
 from replica_test1p.search import (
     RestartRow,
     _apply_direction,
@@ -538,3 +541,295 @@ def test_cli_hash_mismatch_exits_93_without_writing(tmp_path: Path) -> None:
     assert proc.returncode == 93
     assert proc.stdout == ""
     assert not out.exists()
+
+
+_PRIMARY_ROWS = (
+    (
+        "Primary",
+        "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        tuple(range(21051, 21061)),
+    ),
+    (
+        "Secondary",
+        "PEBBLE_nullspace_phase1_m0.2",
+        (12348, 20011, 20012),
+    ),
+    (
+        "Report-only",
+        "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        tuple(range(21061, 21071)),
+    ),
+    (
+        "Report-only",
+        "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        tuple(range(21071, 21081)),
+    ),
+    (
+        "Control",
+        "PEBBLE_nullspace_oracle_m0.0",
+        (12345, 20001, 20002),
+    ),
+    (
+        "Control",
+        "PEBBLE_nullspace_planted_m0.2_bias0",
+        (30001, 30002, 30003),
+    ),
+    (
+        "Control",
+        "PEBBLE_nullspace_planted_m0.2_bias1",
+        (30001, 30002, 30003),
+    ),
+)
+
+_STAGE_A_NAMES = (
+    "reward_model_190000_0.pt",
+    "reward_model_190000_1.pt",
+    "reward_model_190000_2.pt",
+    "prefbuf_190000.npz",
+    "archive_170000.npz",
+    "archive_190000.npz",
+)
+
+
+def _locked_primary() -> list[tuple[int, str, str, int, bool]]:
+    locked = []
+    for pool, experiment, seeds in _PRIMARY_ROWS:
+        for seed in seeds:
+            locked.append(
+                (len(locked), pool, experiment, seed, experiment.endswith("_bias1"))
+            )
+    return locked
+
+
+def test_primary_indices_seeds_and_default_paths_unchanged() -> None:
+    locked = _locked_primary()
+    assert len(locked) == 42
+    assert len(POPULATION) == 42
+    assert [task.index for task in POPULATION] == list(range(42))
+    for task, (index, pool, experiment, seed, bias1) in zip(POPULATION, locked, strict=True):
+        assert task_by_id(index) == task
+        assert task_by_id(index, None) == task
+        assert (task.index, task.pool, task.experiment, task.seed, task.bias1) == (
+            index,
+            pool,
+            experiment,
+            seed,
+            bias1,
+        )
+        path = _default_out(REPO, experiment, seed)
+        assert path == (
+            REPO
+            / "results"
+            / "runs"
+            / "gauge_test1p_replica"
+            / f"{experiment}_seed{seed}.json"
+        )
+        assert "gauge_test1p_s1_replica" not in path.as_posix()
+    assert all(task.experiment != "PEBBLE_nullspace_baserate_m0.2_fb1000" for task in POPULATION)
+    assert all(task.pool != "s1" for task in POPULATION)
+    assert all(task.seed not in range(21031, 21041) for task in POPULATION)
+
+
+def test_s1_population_is_separate_and_records_use_the_s1_directory() -> None:
+    assert len(S1_POPULATION) == 10
+    assert [task.index for task in S1_POPULATION] == list(range(10))
+    assert [task.seed for task in S1_POPULATION] == list(range(21031, 21041))
+    for index, seed in enumerate(range(21031, 21041)):
+        task = task_by_id(index, "s1")
+        assert task is S1_POPULATION[index]
+        assert task.index == index
+        assert task.seed == seed
+        assert task.pool == "s1"
+        assert task.bias1 is False
+        assert task.experiment == "PEBBLE_nullspace_baserate_m0.2_fb1000"
+        path = _default_out(REPO, task.experiment, task.seed, "s1")
+        assert path == (
+            REPO
+            / "results"
+            / "runs"
+            / "gauge_test1p_s1_replica"
+            / f"PEBBLE_nullspace_baserate_m0.2_fb1000_seed{seed}.json"
+        )
+    with pytest.raises(IndexError):
+        task_by_id(10, "s1")
+    with pytest.raises(IndexError):
+        task_by_id(-1, "s1")
+
+
+def _write_manifest(repo: Path, experiment: str, seed: int, *, corrupt: bool) -> Path:
+    run = repo / "BPref" / "exp" / f"{experiment}_x_seed{seed}" / "checkpoints"
+    run.mkdir(parents=True)
+    payload = b"stage-a-bytes"
+    lines = []
+    for name in _STAGE_A_NAMES:
+        (run / name).write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        rel = (run / name).relative_to(repo).as_posix()
+        lines.append(f"{digest}  {rel}")
+    if corrupt:
+        lines[0] = "0" * 64 + "  " + lines[0].split()[1]
+    manifest = repo.parent / f"{experiment}_seed{seed}.sha256"
+    manifest.write_text("\n".join(lines) + "\n")
+    return manifest
+
+
+def _stub_stage_a(monkeypatch: pytest.MonkeyPatch) -> dict:
+    from replica_test1p import run as run_mod
+
+    seen: dict = {}
+
+    def fake_compute(**kwargs):
+        seen.update(kwargs)
+        return {
+            "incomplete": False,
+            "incomplete_reason": None,
+            "epsilon": 0.0,
+            "chi_tau": 0.0,
+            "chi_mag": 0.0,
+            "random_member": 0,
+            "selected_restart_tau": 0,
+            "selected_restart_mag": 0,
+        }
+
+    monkeypatch.setattr(run_mod, "compute_gauge", fake_compute)
+    monkeypatch.setattr(run_mod, "_load_state_dict", lambda path: {})
+    monkeypatch.setattr(
+        run_mod,
+        "load_allowed_npz",
+        lambda path, keys: {key: None for key in keys},
+    )
+    return seen
+
+
+def test_cli_without_population_still_writes_the_primary_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from replica_test1p import run as run_mod
+
+    repo = tmp_path / "repo"
+    experiment = "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000"
+    manifest = _write_manifest(repo, experiment, 21051, corrupt=False)
+    seen = _stub_stage_a(monkeypatch)
+    code = run_mod.main(
+        [
+            "--task-id",
+            "0",
+            "--device",
+            "cpu",
+            "--manifest",
+            str(manifest),
+            "--repo",
+            str(repo),
+        ]
+    )
+    assert code == 0
+    written = (
+        repo
+        / "results"
+        / "runs"
+        / "gauge_test1p_replica"
+        / f"{experiment}_seed21051.json"
+    )
+    assert written.is_file()
+    assert not (repo / "results" / "runs" / "gauge_test1p_s1_replica").exists()
+    payload = json.loads(written.read_text())
+    assert payload["experiment"] == experiment
+    assert payload["seed"] == 21051
+    assert payload["pool"] == "Primary"
+    assert seen["seed"] == 21051
+    assert seen["bias1"] is False
+
+
+def test_cli_s1_records_go_to_the_s1_replica_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from replica_test1p import run as run_mod
+
+    repo = tmp_path / "repo"
+    experiment = "PEBBLE_nullspace_baserate_m0.2_fb1000"
+    manifest = _write_manifest(repo, experiment, 21040, corrupt=False)
+    seen = _stub_stage_a(monkeypatch)
+    code = run_mod.main(
+        [
+            "--task-id",
+            "9",
+            "--population",
+            "s1",
+            "--device",
+            "cpu",
+            "--manifest",
+            str(manifest),
+            "--repo",
+            str(repo),
+        ]
+    )
+    assert code == 0
+    written = (
+        repo
+        / "results"
+        / "runs"
+        / "gauge_test1p_s1_replica"
+        / f"{experiment}_seed21040.json"
+    )
+    assert written.is_file()
+    assert not (repo / "results" / "runs" / "gauge_test1p_replica").exists()
+    payload = json.loads(written.read_text())
+    assert payload["experiment"] == experiment
+    assert payload["seed"] == 21040
+    assert payload["pool"] == "s1"
+    assert seen["seed"] == 21040
+    assert seen["bias1"] is False
+
+
+def test_s1_task_ten_is_out_of_range_while_primary_task_ten_remains() -> None:
+    s1 = _run_cli(
+        [
+            "--task-id",
+            "10",
+            "--population",
+            "s1",
+            "--device",
+            "cpu",
+            "--manifest",
+            "missing",
+            "--repo",
+            ".",
+        ]
+    )
+    assert s1.returncode == 2
+    assert s1.stdout == ""
+    assert "task-id out of range" in s1.stderr
+
+    primary = _run_cli(
+        ["--task-id", "10", "--device", "cpu", "--manifest", "missing", "--repo", "."]
+    )
+    assert primary.returncode == 2
+    assert primary.stdout == ""
+    assert "manifest not found" in primary.stderr
+    assert "out of range" not in primary.stderr
+
+
+def test_s1_hash_mismatch_exits_93_without_writing(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    experiment = "PEBBLE_nullspace_baserate_m0.2_fb1000"
+    manifest = _write_manifest(repo, experiment, 21031, corrupt=True)
+    proc = _run_cli(
+        [
+            "--task-id",
+            "0",
+            "--population",
+            "s1",
+            "--device",
+            "cpu",
+            "--manifest",
+            str(manifest),
+            "--repo",
+            str(repo),
+        ]
+    )
+    assert proc.returncode == 93
+    assert proc.stdout == ""
+    assert not (
+        repo / "results" / "runs" / "gauge_test1p_s1_replica" / f"{experiment}_seed21031.json"
+    ).exists()
+    assert not (repo / "results" / "runs" / "gauge_test1p_replica").exists()
