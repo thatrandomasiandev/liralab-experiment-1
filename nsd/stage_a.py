@@ -152,6 +152,37 @@ def population(prereg_text: str) -> list[dict]:
     return rows
 
 
+S1_EXPERIMENT = "PEBBLE_nullspace_baserate_m0.2_fb1000"
+S1_SEEDS = tuple(range(21031, 21041))
+
+
+def s1_population() -> list[dict]:
+    """Amendment 7. Task ids 0–9. Not appended to the primary 42."""
+    return [
+        {
+            "experiment": S1_EXPERIMENT,
+            "seed": seed,
+            "pool": "s1",
+            "bias1": False,
+        }
+        for seed in S1_SEEDS
+    ]
+
+
+def default_record_path(repo: Path, experiment: str, seed: int, population_name: str) -> Path:
+    directory = "gauge_test1p_s1" if population_name == "s1" else "gauge_test1p"
+    return repo / "results" / "runs" / directory / f"{experiment}_seed{seed}.json"
+
+
+def default_manifest(repo: Path, population_name: str) -> Path:
+    name = (
+        "GAUGE_TEST1P_S1_MANIFEST.sha256"
+        if population_name == "s1"
+        else "GAUGE_TEST1P_MANIFEST.sha256"
+    )
+    return repo / "results" / "review" / name
+
+
 def locate_run(repo: Path, experiment: str, seed: int) -> Path:
     """The unique Hydra directory for this prefix and seed. Names only; no csv."""
     matches = [
@@ -495,14 +526,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int)
     parser.add_argument("--pool", default="unspecified")
     parser.add_argument("--task-id", type=int)
-    parser.add_argument("--manifest", type=Path, default=ROOT / "results" / "review" / "GAUGE_TEST1P_MANIFEST.sha256")
+    parser.add_argument("--population", choices=("primary", "s1"), default="primary")
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--repo", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--prereg", type=Path, default=ROOT / "results" / "GAUGE_TEST1P_PREREG.md")
     args = parser.parse_args(argv)
     if args.task_id is not None:
-        rows = population(args.prereg.read_text())
+        if args.population == "s1":
+            rows = s1_population()
+        else:
+            rows = population(args.prereg.read_text())
         if not 0 <= args.task_id < len(rows):
             print(f"task id {args.task_id} outside 0..{len(rows) - 1}", file=sys.stderr)
             return 2
@@ -518,24 +553,19 @@ def main(argv: list[str] | None = None) -> int:
         seed = int(args.seed)
         pool = args.pool
         run_dir = args.run_dir
+    manifest = args.manifest if args.manifest is not None else default_manifest(args.repo, args.population)
     record = run_one(
         run_dir,
         experiment=experiment,
         seed=seed,
         pool=pool,
-        manifest=args.manifest,
+        manifest=manifest,
         repo=args.repo,
         device_name=args.device,
     )
     out = args.out
     if out is None:
-        out = (
-            args.repo
-            / "results"
-            / "runs"
-            / "gauge_test1p"
-            / f"{experiment}_seed{seed}.json"
-        )
+        out = default_record_path(args.repo, experiment, seed, args.population)
     write_record(record, out)
     timing = record["timing_s"]
     primary = timing["primary_restart"]

@@ -30,7 +30,18 @@ from nsd.gauge import (
     zero_module,
 )
 from nsd.permitted_loader import PermittedArrayError, read_npz_keys
-from nsd.stage_a import EXIT_HASH_MISMATCH, population, run_one, write_record
+from nsd.stage_a import (
+    EXIT_HASH_MISMATCH,
+    default_manifest,
+    default_record_path,
+    locate_run,
+    main,
+    population,
+    run_one,
+    s1_population,
+    sha256_file,
+    write_record,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -125,12 +136,85 @@ def test_score_archive_cannot_change_selection():
     assert select_mag(flipped)["restart"] == mag["restart"]
 
 
+PRIMARY_TASKS = (
+    (0, "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000", 21051, "primary"),
+    (9, "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000", 21060, "primary"),
+    (10, "PEBBLE_nullspace_phase1_m0.2", 12348, "secondary"),
+    (12, "PEBBLE_nullspace_phase1_m0.2", 20012, "secondary"),
+    (13, "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000", 21061, "report-only"),
+    (22, "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000", 21070, "report-only"),
+    (23, "PEBBLE_nullspace_stoc_beta0.25_fb1000", 21071, "report-only"),
+    (32, "PEBBLE_nullspace_stoc_beta0.25_fb1000", 21080, "report-only"),
+    (33, "PEBBLE_nullspace_oracle_m0.0", 12345, "control"),
+    (35, "PEBBLE_nullspace_oracle_m0.0", 20002, "control"),
+    (36, "PEBBLE_nullspace_planted_m0.2_bias0", 30001, "control"),
+    (38, "PEBBLE_nullspace_planted_m0.2_bias0", 30003, "control"),
+    (39, "PEBBLE_nullspace_planted_m0.2_bias1", 30001, "control"),
+    (41, "PEBBLE_nullspace_planted_m0.2_bias1", 30003, "control"),
+)
+
+
 def test_population_is_the_forty_two_runs_and_excludes_h1():
     rows = population((ROOT / "results" / "GAUGE_TEST1P_PREREG.md").read_text())
     assert len(rows) == 42
     seeds = {row["seed"] for row in rows}
     assert 21081 not in seeds
+    assert 21031 not in seeds
     assert {12348, 20011, 20012, 12345, 30001} <= seeds
+    for index, experiment, seed, pool in PRIMARY_TASKS:
+        row = rows[index]
+        assert (row["experiment"], row["seed"], row["pool"]) == (experiment, seed, pool)
+        path = default_record_path(ROOT, experiment, seed, "primary")
+        assert path == ROOT / "results" / "runs" / "gauge_test1p" / f"{experiment}_seed{seed}.json"
+        assert default_manifest(ROOT, "primary") == ROOT / "results" / "review" / "GAUGE_TEST1P_MANIFEST.sha256"
+
+
+def test_s1_population_is_ten_tasks_with_a_separate_output_directory():
+    rows = s1_population()
+    assert len(rows) == 10
+    assert [row["seed"] for row in rows] == list(range(21031, 21041))
+    assert {row["experiment"] for row in rows} == {"PEBBLE_nullspace_baserate_m0.2_fb1000"}
+    assert {row["pool"] for row in rows} == {"s1"}
+    primary = population((ROOT / "results" / "GAUGE_TEST1P_PREREG.md").read_text())
+    assert len(primary) == 42
+    for row in rows:
+        path = default_record_path(ROOT, row["experiment"], row["seed"], "s1")
+        assert path.parent == ROOT / "results" / "runs" / "gauge_test1p_s1"
+        assert "gauge_test1p_replica" not in path.as_posix()
+        assert "gauge_test1p_s1_replica" not in path.as_posix()
+    assert default_manifest(ROOT, "s1") == ROOT / "results" / "review" / "GAUGE_TEST1P_S1_MANIFEST.sha256"
+    located = locate_run(ROOT, rows[0]["experiment"], rows[0]["seed"])
+    assert located.name.endswith("_seed21031")
+    assert located.name.startswith("PEBBLE_nullspace_baserate_m0.2_fb1000_")
+    primary_run = locate_run(ROOT, primary[0]["experiment"], primary[0]["seed"])
+    assert primary_run.name.endswith("_seed21051")
+    assert main(["--task-id", "42", "--population", "primary", "--device", "cpu"]) == 2
+    assert main(["--task-id", "10", "--population", "s1", "--device", "cpu"]) == 2
+
+
+def test_s1_manifest_hashes_the_sixty_permitted_files():
+    manifest = ROOT / "results" / "review" / "GAUGE_TEST1P_S1_MANIFEST.sha256"
+    lines = [line for line in manifest.read_text().splitlines() if line.strip()]
+    assert len(lines) == 60
+    allowed = {
+        "reward_model_190000_0.pt",
+        "reward_model_190000_1.pt",
+        "reward_model_190000_2.pt",
+        "prefbuf_190000.npz",
+        "archive_170000.npz",
+        "archive_190000.npz",
+    }
+    seen: dict[int, set[str]] = {seed: set() for seed in range(21031, 21041)}
+    for line in lines:
+        digest, rel = line.split()
+        path = ROOT / rel
+        assert path.name in allowed
+        assert "baserate_m0.2_fb1000_" in rel
+        seed = int(path.parent.parent.name.rsplit("_seed", 1)[1])
+        assert seed in seen
+        seen[seed].add(path.name)
+        assert sha256_file(path) == digest
+    assert all(names == allowed for names in seen.values())
 
 
 def test_requesting_a_forbidden_array_raises_before_it_is_read(tmp_path: Path):
