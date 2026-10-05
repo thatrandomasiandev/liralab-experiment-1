@@ -159,3 +159,56 @@ Do not commit. Do not run git. When finished, report the files changed and the t
 | Shell | `pytest` on the two new tests, then the whole replica test module |
 
 The results grep uses the glob `GAUGE_TEST1*.md`. That glob includes `results/GAUGE_TEST1P_STAGE_A_AMBIGUITIES.md`, which the instruction forbade, and `results/review/GAUGE_TEST1P_RUN_LOG.md`. Both files contain lines matching `feasible` or `slack`. The transcript stores the call and not the returned lines, so this log does not claim which of those lines came back. There is no Read of `nsd/`, `tests/test_gauge_test1p_stage_a.py`, `results/review/FIX_LOG.md`, `results/gauge/`, or the copied run JSON.
+
+## Amendment 7 launch — 2026-10-04
+
+[S1 replica population](662e9898-c29d-40eb-b104-1fe64036f1d1) added the separate ten-task S1 pool in `replica_test1p/population.py`, `replica_test1p/run.py`, and `tests/test_replica_test1p.py`. It did not commit. The instruction below is the Task prompt, without the transcript timestamp wrapper.
+
+Beyond Amendment 7, the instruction added `tests/test_replica_test1p.py` to the allowlist so the required tests had a file to edit. It restated the amendment’s task ids, seeds, experiment prefix, pool label, CLI, and output directory. It did not describe a Stage A numeric choice, parameter ordering, ξ normalization, or selection tie-breaks.
+
+### Launch instruction
+
+```
+You are the independent replicator for LIRALab gauge Test 1P. Repository: /Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1
+
+Implement Amendment 7 in the existing replica only. Read results/GAUGE_TEST1P_AMENDMENT7_2026-10-04.md and follow it.
+
+Allowlist. You may read only these paths:
+- replica_test1p/ (every file already in that package)
+- tests/test_replica_test1p.py
+- results/GAUGE_TEST1_PREREG.md
+- results/GAUGE_TEST1P_PREREG.md
+- results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md
+- results/GAUGE_TEST1P_AMENDMENT4_2026-10-01.md
+- results/GAUGE_TEST1P_AMENDMENT5_2026-10-02.md
+- results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md
+- results/GAUGE_TEST1P_AMENDMENT7_2026-10-04.md
+- results/GAUGE_TEST1P_REPLICATION_RULE_2026-10-01.md
+- results/review/GAUGE_TEST1P_S1_MANIFEST.sha256
+
+Do not grep, glob, or search outside that list. Do not read nsd/, tests/test_gauge_test1p_stage_a.py, results/review/FIX_LOG.md, results/gauge/, results/runs/, carc/, or any outcome file. Do not open a file whose name is train.csv, eval.csv, causal_window.csv, or reward_update_metrics.csv. Do not run ssh, sbatch, or scancel. Do not run git. Do not commit. Do not compute χ on a real Walker run.
+
+Add a 10-task S1 pool without changing the existing 42 tasks. Task indices 0 through 41, their seeds, and the default output directory results/runs/gauge_test1p_replica must stay as they are. S1 task ids are 0 through 9, seeds 21031 through 21040 in that order, experiment PEBBLE_nullspace_baserate_m0.2_fb1000, pool label s1. The command is python -m replica_test1p.run --task-id N --population s1 --device cpu --manifest PATH --repo PATH. With --population s1 absent, behavior is unchanged. With --population s1, the default output is results/runs/gauge_test1p_s1_replica/PEBBLE_nullspace_baserate_m0.2_fb1000_seed<seed>.json. The S1 procedure is the procedure this replica already runs, including the Amendment 6 feasible-ray repair. Do not add a gauge, an epsilon multiple, or a comparator.
+
+Add tests in tests/test_replica_test1p.py proving the original 42 task indices, seeds, and default output paths are unchanged, and that S1 records go to results/runs/gauge_test1p_s1_replica. Run pytest tests/test_replica_test1p.py -q. Do not run the 42-run or 10-run grid.
+
+When finished, report the files changed and the pytest result. Do not commit.
+```
+
+### File access
+
+| Call | Target |
+| --- | --- |
+| Read | `results/GAUGE_TEST1P_AMENDMENT7_2026-10-04.md` |
+| Glob | `replica_test1p/**/*` |
+| Read | `replica_test1p/population.py`, `run.py`, `spec.py`, `__init__.py`, `verify.py` |
+| Read | `tests/test_replica_test1p.py` |
+| Read | `results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md` |
+| Read | `results/review/GAUGE_TEST1P_S1_MANIFEST.sha256` |
+| Grep | `replica_test1p/` and `tests/test_replica_test1p.py` |
+| Grep and Read | `results/GAUGE_TEST1P_PREREG.md` |
+| Glob | `**/avoid-ai-writing/**/SKILL.md` under `/Users/joshuaterranova/.cursor` |
+| StrReplace | `replica_test1p/population.py`, `replica_test1p/run.py`, `tests/test_replica_test1p.py` |
+| Shell | `pytest tests/test_replica_test1p.py -q` |
+
+The skill glob is outside the allowlist. It searched a Cursor skills directory and did not open `nsd/`, Stage A tests, outcome files, or the primary run records. There is no Read of those paths.
