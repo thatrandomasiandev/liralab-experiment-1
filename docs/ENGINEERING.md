@@ -100,6 +100,7 @@ Legacy: `fit_bt_mle_truncated_legacy` remains for golden pre-C6 reproduction onl
 | Hand-copied jobs / absurd walltimes | `tools/make_job.py` from one template |
 | Hand-typed / untracked paper numbers (43 vs 44) | Registry + macros + bare-literal lint |
 | Prereg integrity by care alone | `tools/check_prereg.py` (commit time ≺ jobs/analyses/run starts) |
+| Replica reads outside its allowlist | `tools/replica_sandbox.py`. The replica's working directory is a fresh directory outside the repo that contains only allowlisted files |
 
 ---
 
@@ -120,3 +121,9 @@ Primary probe columns are pre-registered. After switching to `nsd.kappa`, regene
 7. Wire probe to `nsd.kappa`; verify smoke hash.  
 8. README “How to reproduce”; finalize this doc to match reality.  
 9. Gate: `make check` clean; goldens pass or documented findings; smoke hash unchanged.
+
+---
+
+## 10. Independent replica launches
+
+A replica allowlist that lives only in the launch instruction does not hold. Future replica launches use `tools/replica_sandbox.py`. Copy the allowlisted files into a fresh directory outside the repo, set the replica's working directory to that sandbox, and do not give the replica a path into the repo. The tool refuses a destination inside the repo and writes a SHA-256 manifest of every copied file. A file that is not on the allowlist is absent from the sandbox. This is mandatory.
