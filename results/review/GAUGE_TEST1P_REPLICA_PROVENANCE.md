@@ -212,3 +212,57 @@ When finished, report the files changed and the pytest result. Do not commit.
 | Shell | `pytest tests/test_replica_test1p.py -q` |
 
 The skill glob is outside the allowlist. It searched a Cursor skills directory and did not open `nsd/`, Stage A tests, outcome files, or the primary run records. There is no Read of those paths.
+
+## Score-archive σ launch — 2026-10-06
+
+[Replica score-archive sigma](cd1e2d64-4c04-4989-ac03-25b056cd9618) added `sigma_v_reference` in `replica_test1p/compute.py` and a synthetic test in `tests/test_replica_test1p.py`. It did not commit and it did not run the 42 Walker archives. The instruction below is the Task prompt, without the transcript timestamp wrapper.
+
+Beyond the prereg sentences quoted in the instruction, the prompt named the function `sigma_v_reference` and its arguments so the parent could call it. It did not describe a Stage A numeric choice, parameter ordering, or the sealed χ values.
+
+### Launch instruction
+
+```
+You are the independent replicator for LIRALab gauge Test 1P. Repository: /Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1
+
+Add one function to the existing replica. Do not change the 42-task population, the S1 population, the search, or the sealed output schema.
+
+Allowlist. You may read only these paths:
+- replica_test1p/ (every file already in that package)
+- tests/test_replica_test1p.py
+- results/GAUGE_TEST1_PREREG.md
+- results/GAUGE_TEST1P_PREREG.md
+- results/GAUGE_TEST1P_AMENDMENT3_2026-10-01.md
+- results/GAUGE_TEST1P_AMENDMENT4_2026-10-01.md
+- results/GAUGE_TEST1P_AMENDMENT5_2026-10-02.md
+- results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md
+- results/GAUGE_TEST1P_AMENDMENT7_2026-10-04.md
+- results/GAUGE_TEST1P_REPLICATION_RULE_2026-10-01.md
+- results/review/GAUGE_TEST1P_MANIFEST.sha256
+- results/review/GAUGE_TEST1P_S1_MANIFEST.sha256
+
+Do not grep, glob, or search outside that list. Do not read nsd/, tests/test_gauge_test1p_stage_a.py, results/gauge/test1p_stage_a.json, results/gauge/test1p_stage_a_replica.json, results/runs/, carc/, or any outcome file. Do not open a file whose name is train.csv, eval.csv, causal_window.csv, or reward_update_metrics.csv. Do not run ssh, sbatch, or scancel. Do not run git. Do not commit. Do not compute χ on a real Walker run. Do not run the 42-run grid.
+
+The quantity is σ(v(r̂)) on the score archive, as Test 1 defines it and Test 1P reuses it. Quote from results/GAUGE_TEST1_PREREG.md: "Episode return on an archive is the sum of per-step r over that episode’s rows in sa_flat. Let v(r) be the vector of those sums." "Population standard deviation: σ(v) = sqrt( mean( (v − mean v)² ) ), divide by n, not n−1." "Reference reward r̂ is the mean of the three frozen members’ per-step outputs." The score archive is archive_190000.npz. This function does not run Adam, does not search, and does not return a χ.
+
+Add a public function sigma_v_reference in replica_test1p that takes the three frozen state dicts and the score archive’s sa_flat, episode_starts, and episode_lengths, on a given torch device, and returns that scalar as a Python float. Use the replica’s existing ensemble-mean reward and episode-sum code. Do not read r_flat, targets, or r_seg arrays.
+
+Add a synthetic test in tests/test_replica_test1p.py where the episode sums are known and the returned value equals sqrt(mean((v - mean v)^2)), dividing by n. A constant episode-return vector returns 0. Run pytest tests/test_replica_test1p.py -q.
+
+When finished, report the function signature, the files changed, and the pytest result. Do not commit.
+```
+
+### File access
+
+| Call | Target |
+| --- | --- |
+| Glob | `replica_test1p/**/*` |
+| Read | `replica_test1p/__init__.py`, `compute.py`, `model.py`, `search.py` |
+| Read | `tests/test_replica_test1p.py` |
+| Grep | `replica_test1p/` |
+| Grep and Read | `results/GAUGE_TEST1_PREREG.md` |
+| Grep | `results/GAUGE_TEST1P_PREREG.md`, Amendment 7, and the replication rule |
+| Grep | `results/GAUGE_TEST1P*.md` for the σ definition |
+| StrReplace | `replica_test1p/compute.py` and `tests/test_replica_test1p.py` |
+| Shell | `pytest tests/test_replica_test1p.py -q` |
+
+The results grep uses the glob `GAUGE_TEST1P*.md`. That glob includes `results/review/GAUGE_TEST1P_RUN_LOG.md`, which contains the sentence that Stage A’s random-member magnitude clause holds on all 42 runs and that the replica JSON does not store σ. The transcript stores the call and not the returned lines. There is no Read of `nsd/`, `results/gauge/test1p_stage_a.json`, or a Stage A record.
