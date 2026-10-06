@@ -1,7 +1,7 @@
 # Seed registry — LIRALab Experiment 1
 
 **Generated from** `results/seed_registry.yaml`. Do not edit by hand.
-**Updated:** 2026-10-02
+**Updated:** 2026-10-06
 
 | Block | Purpose | Status | Job IDs |
 |-------|---------|--------|---------|
@@ -17,6 +17,8 @@
 | 21071-21080 | Stoc SECONDARY fixed β=0.25 | used-completed | 12455001 |
 | 21081-21083 | Held-out H1 fresh seeds | used-completed | 12455000 |
 | 21084-21088 | Held-out H2 paper-scale (+5 → n=8) | reserved | — |
+| 21104-21153 | Plan B arm A: PEBBLE rime=false, Walker Mistake ε=0.2 | reserved | — |
+| 21154-21203 | Plan B arm B: PEBBLE + RIME, Walker Mistake ε=0.2 | reserved | — |
 | 30001-30003 | Planted-drift mechanism | used-completed | 12454999 |
 | 88881 | Null-space smoke (delta2k secondary path) | used-completed | — |
 | 99999 | Null-space smoke golden primary CSV | used-completed | — |
