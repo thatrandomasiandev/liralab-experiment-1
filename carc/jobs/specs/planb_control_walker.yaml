@@ -1,0 +1,50 @@
+outfile: planb_control_walker.job
+job_name: pebble_planb_a
+log_stem: planb-control
+gpu: P100
+time_limit: "08:05:00"
+array: "0-49"
+header_comment: |
+  # Plan B arm A: PEBBLE, rime=false. Prereg: results/PLANB_RIME_PREREG.md.
+  # Walker-walk, Mistake eps=0.2, max_feedback=1000, 500000 steps.
+  # Seeds 21104–21153. Empty-check those directories before sbatch.
+  # Do not submit carc/jobs/rime_walker.job. That file has no seeds.
+body: |
+  SEED=$((21104 + SLURM_ARRAY_TASK_ID))
+
+  cd "${ROOT}/BPref"
+
+  echo "Plan B Walker: seed=${SEED} eps=0.2 max_feedback=1000 steps=500000"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=500000 \
+    num_interact=20000 \
+    max_feedback=1000 \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=0 \
+    teacher_beta=-1 \
+    teacher_gamma=1 \
+    teacher_eps_mistake=0.2 \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    rime=false \
+    log_teacher_acc=true \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    eval_frequency=20000 \
+    experiment="PEBBLE_planb_control_m0.2_fb1000"
