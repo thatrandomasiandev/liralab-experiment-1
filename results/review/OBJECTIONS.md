@@ -112,6 +112,7 @@ O27 / O33 / O35 now have D secondary hooks / jobs (Phase 1 data still **not run*
 | 2026-09-29 | C9 (`C9_PLAN.md`, `C9_RESULTS.md`). O45 added. Absolute 0.15 is 0.96·R_max at temp 0.2. Primary greedy drift does not clear the ≥0.5 bar (0 eligible cells). Q8/Q9 unchanged FAIL. Q2 FAIL with a valid pre-event window (AUROC ≈ 0.5). |
 | 2026-10-03 | Gauge note (`results/theory/gauge.tex`). O46 closed for the linear buffer. O47 partial (squared-loss amplification proved; Walker conjecture UNVERIFIED). O48 open (whack-a-mole bound does not vanish). O49 partial ($\chi$ separated from training-label multiplicity; linearized exposure is the Zhu width). |
 | 2026-10-06 | Test 1P Stage B. O50 added. Locked ten-run verdict is FAIL on both sealed sets; the sets agree, so the label is reportable. S1 was not opened. `results/GAUGE_TEST1P_RESULTS.md`. |
+| 2026-10-06 | F-STOC. O51 added. A80 0/10 versus Mistake 3/10, accuracy gap 0.0092, verdict FAIL. `results/STOC_TEACHER_RESULTS.md`. |
 
 ---
 
@@ -120,3 +121,4 @@ O27 / O33 / O35 now have D secondary hooks / jobs (Phase 1 data still **not run*
 | ID | Objection (as the reviewer would write it) | Severity | Closing evidence required | Owner | Gate/phase | Status | Link |
 |----|--------------------------------------------|----------|---------------------------|-------|------------|--------|------|
 | O50 | The freeze gauge does not separate persistent Walker collapse: with two E2 events in ten Mistake runs, neither co-primary clears the locked AUROC and Holm rule, planted χ_τ reverses on one seed, and mean oracle χ_τ sits above the collapsed runs. | fatal (empirical claim) | A later pre-registered pool that passes the same clauses on both implementations, or an explicit retraction of this Walker gauge claim. | E | Test 1P | open | `results/GAUGE_TEST1P_RESULTS.md` verdict FAIL. n = 10, one task, scripted Mistake teacher. |
+| O51 | At matched label accuracy, a soft BT teacher should collapse Walker more often than Mistake ε=0.2. The F-STOC test does the opposite: A80 collapses 0/10 and Mistake 3/10, one-sided Fisher p = 1, and the logged accuracy gap is 0.0092. | fatal (for that transfer claim) | A later pre-registered contrast, on more than one task, in which the soft arm's collapse rate is higher and the one-sided test passes with the accuracy gap still ≤ 0.02. | E | F-STOC | open | `results/STOC_TEACHER_RESULTS.md` verdict FAIL. S1 was not pooled. |

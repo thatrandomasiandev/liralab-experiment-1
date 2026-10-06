@@ -32,7 +32,14 @@ from nsd.kappa import (
     unchecked_operator,
 )
 from nsd.provenance import record, record_toy
-from nsd.stats import auroc, bootstrap_ci, fisher_exact, holm_correct, wilson_interval
+from nsd.stats import (
+    auroc,
+    bootstrap_ci,
+    fisher_exact,
+    holm_correct,
+    newcombe_diff_interval,
+    wilson_interval,
+)
 from nsd.toy.closed_loop import max_before_regret, run_closed_loop_2d, run_hd
 from nsd.toy.runner import (
     ToyConfig,
@@ -101,6 +108,30 @@ def test_fisher_exact_smoke():
     oddsr, p = fisher_exact(np.array([[8, 2], [1, 5]]))
     assert oddsr > 1
     assert 0 <= p <= 1
+
+
+def test_fisher_exact_one_sided_direction():
+    """greater: row 1 has the higher success count. The opposite table does not."""
+    favor, p_favor = fisher_exact(np.array([[8, 2], [1, 9]]), alternative="greater")
+    against, p_against = fisher_exact(np.array([[1, 9], [8, 2]]), alternative="greater")
+    two_sided = fisher_exact(np.array([[8, 2], [1, 9]]))
+    assert favor > 1
+    assert against < 1
+    assert p_favor < 0.05
+    assert p_against > 0.5
+    assert two_sided[1] >= p_favor
+
+
+def test_newcombe_matches_statsmodels():
+    from statsmodels.stats.proportion import confint_proportions_2indep
+
+    diff, lo, hi = newcombe_diff_interval(8, 10, 2, 10)
+    sm_lo, sm_hi = confint_proportions_2indep(
+        8, 10, 2, 10, method="newcombe", compare="diff", alpha=0.05
+    )
+    assert diff == pytest.approx(0.6)
+    assert lo == pytest.approx(float(sm_lo), abs=1e-12)
+    assert hi == pytest.approx(float(sm_hi), abs=1e-12)
 
 
 # ---------------------------------------------------------------------------

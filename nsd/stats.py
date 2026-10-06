@@ -64,11 +64,40 @@ def wilson_interval(k: int, n: int, alpha: float = 0.05) -> Tuple[float, float, 
     return float(p), float(center - half), float(center + half)
 
 
-def fisher_exact(table: np.ndarray) -> Tuple[float, float]:
-    """Two-sided Fisher exact test. Returns (odds_ratio, pvalue)."""
+def fisher_exact(
+    table: np.ndarray, alternative: str = "two-sided"
+) -> Tuple[float, float]:
+    """Fisher exact test on a 2×2 table. Returns (odds_ratio, pvalue).
+
+    ``alternative`` is ``"two-sided"``, ``"greater"``, or ``"less"``, passed
+    through to ``scipy.stats.fisher_exact``. For
+    ``[[a, b], [c, d]]`` the odds ratio is ``a*d/(b*c)``. ``"greater"`` tests
+    that this odds ratio exceeds 1.
+    """
+    if alternative not in ("two-sided", "greater", "less"):
+        raise ValueError(f"unsupported Fisher alternative: {alternative}")
     table = np.asarray(table, dtype=int)
-    oddsratio, p = scipy_stats.fisher_exact(table)
+    oddsratio, p = scipy_stats.fisher_exact(table, alternative=alternative)
     return float(oddsratio), float(p)
+
+
+def newcombe_diff_interval(
+    k1: int, n1: int, k2: int, n2: int, alpha: float = 0.05
+) -> Tuple[float, float, float]:
+    """Newcombe 1998 method 10 interval for ``p1 - p2``.
+
+    Returns ``(diff, lo, hi)``. ``(l1, u1)`` and ``(l2, u2)`` are the Wilson
+    intervals from ``wilson_interval``. With ``d = p1 - p2``,
+
+        lo = d - sqrt((p1 - l1)^2 + (u2 - p2)^2)
+        hi = d + sqrt((u1 - p1)^2 + (p2 - l2)^2)
+    """
+    p1, l1, u1 = wilson_interval(k1, n1, alpha=alpha)
+    p2, l2, u2 = wilson_interval(k2, n2, alpha=alpha)
+    diff = p1 - p2
+    lo = diff - float(np.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2))
+    hi = diff + float(np.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2))
+    return float(diff), float(lo), float(hi)
 
 
 def holm_correct(pvalues: Sequence[float]) -> List[float]:

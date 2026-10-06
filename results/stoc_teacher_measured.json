@@ -1,0 +1,3972 @@
+{
+  "predata": {
+    "synthetic": {
+      "quote": "Failure = first env step \u2265 150000 where the rolling mean over the last 20 training episodes of true episode return (train.csv true_episode_reward; fallback causal_window.csv true_return) is < 100.",
+      "planted_collapse_step": 200000.0,
+      "planted_e2": true,
+      "planted_last20": 40.0,
+      "constant_collapse_step": null,
+      "constant_e2": false,
+      "constant_last20": 250.0,
+      "early_low_collapse_step": null,
+      "late_low_collapse_step": 410000.0,
+      "late_low_e1_truncated_at_260000": null,
+      "fired": true,
+      "silent": true,
+      "full_run_differs_from_e1_truncation": true
+    },
+    "power": {
+      "formula": "Reject iff k_A80 > k_M and scipy.stats.fisher_exact alternative=greater p < 0.05. Power = sum over that (k_A80, k_M) of Bin(k_A80; 10, p_A80) Bin(k_M; 10, p_M), independent arms, exact rational arithmetic.",
+      "assumptions": "Independent Binomial(n=10) collapses. No accuracy-mismatch penalty. The point-estimate clause is k_A80 > k_M because both arms have n=10.",
+      "n_rejecting_tables": 23,
+      "min_count_gap": 4,
+      "rejecting_tables": [
+        {
+          "k_a80": 4,
+          "k_m": 0,
+          "p": 0.04334365325077399
+        },
+        {
+          "k_a80": 5,
+          "k_m": 0,
+          "p": 0.016253869969040248
+        },
+        {
+          "k_a80": 6,
+          "k_m": 0,
+          "p": 0.0054179566563467485
+        },
+        {
+          "k_a80": 6,
+          "k_m": 1,
+          "p": 0.028637770897832815
+        },
+        {
+          "k_a80": 7,
+          "k_m": 0,
+          "p": 0.001547987616099071
+        },
+        {
+          "k_a80": 7,
+          "k_m": 1,
+          "p": 0.009883305548940223
+        },
+        {
+          "k_a80": 7,
+          "k_m": 2,
+          "p": 0.03488925934746368
+        },
+        {
+          "k_a80": 8,
+          "k_m": 0,
+          "p": 0.0003572279114074779
+        },
+        {
+          "k_a80": 8,
+          "k_m": 1,
+          "p": 0.002738747320790664
+        },
+        {
+          "k_a80": 8,
+          "k_m": 2,
+          "p": 0.011507068782610578
+        },
+        {
+          "k_a80": 8,
+          "k_m": 3,
+          "p": 0.03488925934746368
+        },
+        {
+          "k_a80": 9,
+          "k_m": 0,
+          "p": 5.953798523457966e-05
+        },
+        {
+          "k_a80": 9,
+          "k_m": 1,
+          "p": 0.000546666955335686
+        },
+        {
+          "k_a80": 9,
+          "k_m": 2,
+          "p": 0.0027387473207906646
+        },
+        {
+          "k_a80": 9,
+          "k_m": 3,
+          "p": 0.009883305548940223
+        },
+        {
+          "k_a80": 9,
+          "k_m": 4,
+          "p": 0.028637770897832822
+        },
+        {
+          "k_a80": 10,
+          "k_m": 0,
+          "p": 5.412544112234515e-06
+        },
+        {
+          "k_a80": 10,
+          "k_m": 1,
+          "p": 5.953798523457966e-05
+        },
+        {
+          "k_a80": 10,
+          "k_m": 2,
+          "p": 0.000357227911407478
+        },
+        {
+          "k_a80": 10,
+          "k_m": 3,
+          "p": 0.001547987616099071
+        },
+        {
+          "k_a80": 10,
+          "k_m": 4,
+          "p": 0.0054179566563467485
+        },
+        {
+          "k_a80": 10,
+          "k_m": 5,
+          "p": 0.016253869969040248
+        },
+        {
+          "k_a80": 10,
+          "k_m": 6,
+          "p": 0.04334365325077399
+        }
+      ],
+      "grid": [
+        {
+          "p_a80": "1/1",
+          "p_m": "0/1",
+          "power_fraction": "1/1",
+          "power_float": 1.0
+        },
+        {
+          "p_a80": "4/5",
+          "p_m": "1/5",
+          "power_fraction": "76807973896192/95367431640625",
+          "power_float": 0.8053899803617343
+        },
+        {
+          "p_a80": "3/5",
+          "p_m": "1/5",
+          "power_fraction": "40516140446208/95367431640625",
+          "power_float": 0.42484252484523
+        },
+        {
+          "p_a80": "1/2",
+          "p_m": "1/10",
+          "power_fraction": "603318966057/1280000000000",
+          "power_float": 0.47134294223203127
+        },
+        {
+          "p_a80": "2/5",
+          "p_m": "1/10",
+          "power_fraction": "888434351085969/3051757812500000",
+          "power_float": 0.29112216816385034
+        },
+        {
+          "p_a80": "1/5",
+          "p_m": "1/5",
+          "power_fraction": "1427230024192/95367431640625",
+          "power_float": 0.014965591498471506
+        },
+        {
+          "p_a80": "1/2",
+          "p_m": "1/2",
+          "power_fraction": "2765/131072",
+          "power_float": 0.02109527587890625
+        },
+        {
+          "p_a80": "1/10",
+          "p_m": "1/10",
+          "power_fraction": "56501392351289949/12500000000000000000",
+          "power_float": 0.004520111388103196
+        }
+      ]
+    }
+  },
+  "integrity": {
+    "n_found": 30,
+    "seed_block_complete": true,
+    "all_reached_500k": true,
+    "n_skipped_dirnames": 26,
+    "config_yaml_present_count": 0
+  },
+  "return_source_set": [
+    "train.csv:true_episode_reward"
+  ],
+  "step_deltas": [
+    1000.0
+  ],
+  "n_file_order_disagreements": 0,
+  "runs": [
+    {
+      "seed": 21051,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21051,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21051,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 573.6909222713606,
+        "file_order_last20_mean": 573.6909222713606,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 698.1927975848552
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.774,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.774,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.74,
+          0.71,
+          0.7366666666666667,
+          0.735,
+          0.752,
+          0.755,
+          0.7585714285714286,
+          0.76375,
+          0.7688888888888888,
+          0.774
+        ]
+      },
+      "memorization": {
+        "seed": 21051,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 188,
+        "n_reproduced": 188,
+        "reproduction_fraction": 1.0,
+        "realized_accuracy": 0.765,
+        "error": null
+      },
+      "chi": {
+        "seed": 21051,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.1526315789473684,
+        "chi_mag": 1.3243980889469054,
+        "primary_tau": {
+          "0.5": 0.16842105263157897,
+          "1": 0.1526315789473684,
+          "2": 0.15789473684210525,
+          "4": 0.16842105263157897
+        },
+        "primary_mag": {
+          "0.5": 1.1231032679056252,
+          "1": 1.3243980889469054,
+          "2": 1.6432601825786612,
+          "4": 2.010301713401395
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21052,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21052,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21052,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 442.2004595642631,
+        "file_order_last20_mean": 442.2004595642631,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 494.5911738938306
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.814,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.814,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.71,
+          0.78,
+          0.7933333333333333,
+          0.7825,
+          0.796,
+          0.81,
+          0.8085714285714286,
+          0.81,
+          0.8133333333333334,
+          0.814
+        ]
+      },
+      "memorization": {
+        "seed": 21052,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 152,
+        "n_reproduced": 147,
+        "reproduction_fraction": 0.9671052631578947,
+        "realized_accuracy": 0.81,
+        "error": null
+      },
+      "chi": {
+        "seed": 21052,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.13157894736842107,
+        "chi_mag": 15.731945119191082,
+        "primary_tau": {
+          "0.5": 0.13157894736842107,
+          "1": 0.13157894736842107,
+          "2": 0.1473684210526316,
+          "4": 0.17894736842105263
+        },
+        "primary_mag": {
+          "0.5": 14.39360070422693,
+          "1": 15.731945119191082,
+          "2": 18.89587925112427,
+          "4": 24.37562234825957
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21053,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21053,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21053,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": 345000.0,
+      "collapsed": true,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 92.72793031150107,
+        "file_order_last20_mean": 92.72793031150107,
+        "file_order_disagrees": false,
+        "e2": true,
+        "final_episode_return": 90.57766965474164
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.787,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.787,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.78,
+          0.795,
+          0.7966666666666666,
+          0.79,
+          0.79,
+          0.785,
+          0.7942857142857143,
+          0.79625,
+          0.7922222222222223,
+          0.787
+        ]
+      },
+      "memorization": {
+        "seed": 21053,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 174,
+        "n_reproduced": 170,
+        "reproduction_fraction": 0.9770114942528736,
+        "realized_accuracy": 0.7825,
+        "error": null
+      },
+      "chi": {
+        "seed": 21053,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.09473684210526317,
+        "chi_mag": 19.501721996296396,
+        "primary_tau": {
+          "0.5": 0.1473684210526316,
+          "1": 0.09473684210526317,
+          "2": 0.1105263157894737,
+          "4": 0.16842105263157897
+        },
+        "primary_mag": {
+          "0.5": 15.70054008655594,
+          "1": 19.501721996296396,
+          "2": 24.996345829657947,
+          "4": 33.26350051367941
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21054,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21054,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21054,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 413.99510212822736,
+        "file_order_last20_mean": 413.99510212822736,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 448.6615956704543
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.795,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.795,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.87,
+          0.84,
+          0.7766666666666666,
+          0.795,
+          0.802,
+          0.7933333333333333,
+          0.7885714285714286,
+          0.79375,
+          0.7933333333333333,
+          0.795
+        ]
+      },
+      "memorization": {
+        "seed": 21054,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 160,
+        "n_reproduced": 155,
+        "reproduction_fraction": 0.96875,
+        "realized_accuracy": 0.8,
+        "error": null
+      },
+      "chi": {
+        "seed": 21054,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.12631578947368421,
+        "chi_mag": 14.6446097158353,
+        "primary_tau": {
+          "0.5": 0.1526315789473684,
+          "1": 0.12631578947368421,
+          "2": 0.13684210526315788,
+          "4": 0.1894736842105263
+        },
+        "primary_mag": {
+          "0.5": 14.10913571475607,
+          "1": 14.6446097158353,
+          "2": 16.72446687084806,
+          "4": 20.44129303508838
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21055,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21055,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21055,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": 316000.0,
+      "collapsed": true,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 62.94848114355911,
+        "file_order_last20_mean": 62.94848114355911,
+        "file_order_disagrees": false,
+        "e2": true,
+        "final_episode_return": 61.39866565495433
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.795,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.795,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.84,
+          0.84,
+          0.8033333333333333,
+          0.79,
+          0.792,
+          0.7966666666666666,
+          0.7971428571428572,
+          0.8,
+          0.8011111111111111,
+          0.795
+        ]
+      },
+      "memorization": {
+        "seed": 21055,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 159,
+        "n_reproduced": 157,
+        "reproduction_fraction": 0.9874213836477987,
+        "realized_accuracy": 0.80125,
+        "error": null
+      },
+      "chi": {
+        "seed": 21055,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.09999999999999998,
+        "chi_mag": 13.945254339503544,
+        "primary_tau": {
+          "0.5": 0.1105263157894737,
+          "1": 0.09999999999999998,
+          "2": 0.12105263157894736,
+          "4": 0.12105263157894736
+        },
+        "primary_mag": {
+          "0.5": 13.600081105897234,
+          "1": 13.945254339503544,
+          "2": 16.188200631684737,
+          "4": 19.81666599011308
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21056,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21056,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21056,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 548.1052618977964,
+        "file_order_last20_mean": 548.1052618977964,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 585.5877440560606
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.803,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.803,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.75,
+          0.775,
+          0.7833333333333333,
+          0.7925,
+          0.802,
+          0.8,
+          0.8028571428571428,
+          0.8,
+          0.7977777777777778,
+          0.803
+        ]
+      },
+      "memorization": {
+        "seed": 21056,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 154,
+        "n_reproduced": 151,
+        "reproduction_fraction": 0.9805194805194806,
+        "realized_accuracy": 0.8075,
+        "error": null
+      },
+      "chi": {
+        "seed": 21056,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.1105263157894737,
+        "chi_mag": 14.090424338530676,
+        "primary_tau": {
+          "0.5": 0.1105263157894737,
+          "1": 0.1105263157894737,
+          "2": 0.09999999999999998,
+          "4": 0.12631578947368421
+        },
+        "primary_mag": {
+          "0.5": 13.219454874470669,
+          "1": 14.090424338530676,
+          "2": 17.11692654166005,
+          "4": 20.839098614416372
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21057,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21057,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21057,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 552.2090549895927,
+        "file_order_last20_mean": 552.2090549895927,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 559.5965155405555
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.786,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.786,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.81,
+          0.825,
+          0.78,
+          0.8025,
+          0.79,
+          0.7883333333333333,
+          0.79,
+          0.79125,
+          0.7866666666666666,
+          0.786
+        ]
+      },
+      "memorization": {
+        "seed": 21057,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 176,
+        "n_reproduced": 169,
+        "reproduction_fraction": 0.9602272727272727,
+        "realized_accuracy": 0.78,
+        "error": null
+      },
+      "chi": {
+        "seed": 21057,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.06842105263157894,
+        "chi_mag": 14.025666797523826,
+        "primary_tau": {
+          "0.5": 0.05263157894736842,
+          "1": 0.06842105263157894,
+          "2": 0.08421052631578946,
+          "4": 0.10526315789473684
+        },
+        "primary_mag": {
+          "0.5": 10.9604867034319,
+          "1": 14.025666797523826,
+          "2": 18.804868500504245,
+          "4": 27.113653624940593
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21058,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21058,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21058,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 873.6438663477636,
+        "file_order_last20_mean": 873.6438663477636,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 916.2343125996168
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.791,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.791,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.81,
+          0.815,
+          0.82,
+          0.8225,
+          0.826,
+          0.8166666666666667,
+          0.8157142857142857,
+          0.81,
+          0.7933333333333333,
+          0.791
+        ]
+      },
+      "memorization": {
+        "seed": 21058,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 167,
+        "n_reproduced": 160,
+        "reproduction_fraction": 0.9580838323353293,
+        "realized_accuracy": 0.79125,
+        "error": null
+      },
+      "chi": {
+        "seed": 21058,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.11578947368421055,
+        "chi_mag": 1.9116315605401848,
+        "primary_tau": {
+          "0.5": 0.14210526315789473,
+          "1": 0.11578947368421055,
+          "2": 0.13684210526315788,
+          "4": 0.11578947368421055
+        },
+        "primary_mag": {
+          "0.5": 1.4702665233322687,
+          "1": 1.9116315605401848,
+          "2": 2.579234945449416,
+          "4": 3.578331166889713
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21059,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21059,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21059,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": 211000.0,
+      "collapsed": true,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 503.85665906039503,
+        "file_order_last20_mean": 503.85665906039503,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 484.96054582057815
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.779,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.779,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.86,
+          0.815,
+          0.7933333333333333,
+          0.8025,
+          0.788,
+          0.79,
+          0.7914285714285715,
+          0.78,
+          0.7777777777777778,
+          0.779
+        ]
+      },
+      "memorization": {
+        "seed": 21059,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 175,
+        "n_reproduced": 170,
+        "reproduction_fraction": 0.9714285714285714,
+        "realized_accuracy": 0.78125,
+        "error": null
+      },
+      "chi": {
+        "seed": 21059,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.10526315789473684,
+        "chi_mag": 3.6053490928288117,
+        "primary_tau": {
+          "0.5": 0.09473684210526317,
+          "1": 0.10526315789473684,
+          "2": 0.10526315789473684,
+          "4": 0.12105263157894736
+        },
+        "primary_mag": {
+          "0.5": 3.0461560477076937,
+          "1": 3.6053490928288117,
+          "2": 4.002948081248627,
+          "4": 11.16277769820771
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21060,
+      "arm": "M",
+      "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "integrity": {
+        "arm": "M",
+        "seed": 21060,
+        "path_beta": -1.0,
+        "path_eps": 0.2,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21060,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 352.36379262566084,
+        "file_order_last20_mean": 352.36379262566084,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 386.0157416833918
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.776,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.776,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 0,
+        "beta_all_finite": false,
+        "beta_n_unique": null,
+        "beta_min": null,
+        "beta_max": null,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.84,
+          0.825,
+          0.7833333333333333,
+          0.79,
+          0.794,
+          0.7933333333333333,
+          0.7871428571428571,
+          0.7825,
+          0.7777777777777778,
+          0.776
+        ]
+      },
+      "memorization": {
+        "seed": 21060,
+        "arm": "M",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 182,
+        "n_reproduced": 182,
+        "reproduction_fraction": 1.0,
+        "realized_accuracy": 0.7725,
+        "error": null
+      },
+      "chi": {
+        "seed": 21060,
+        "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.04210526315789476,
+        "chi_mag": -0.05343710270710389,
+        "primary_tau": {
+          "0.5": 0.04210526315789476,
+          "1": 0.04210526315789476,
+          "2": 0.04210526315789476,
+          "4": 0.07894736842105265
+        },
+        "primary_mag": {
+          "0.5": 4.405686299407371,
+          "1": -0.05343710270710389,
+          "2": 4.862869950300418,
+          "4": 6.546500233814477
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21061,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21061,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21061,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 852.8031392273442,
+        "file_order_last20_mean": 852.8031392273442,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 877.6745861138653
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.792,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.792,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.147053433364243,
+        "beta_max": 0.673155795033684,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.82,
+          0.785,
+          0.7933333333333333,
+          0.7825,
+          0.788,
+          0.79,
+          0.7871428571428571,
+          0.78375,
+          0.7866666666666666,
+          0.792
+        ]
+      },
+      "memorization": {
+        "seed": 21061,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 162,
+        "n_reproduced": 155,
+        "reproduction_fraction": 0.9567901234567902,
+        "realized_accuracy": 0.7975,
+        "error": null
+      },
+      "chi": {
+        "seed": 21061,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.12631578947368421,
+        "chi_mag": 15.490158979863697,
+        "primary_tau": {
+          "0.5": 0.12105263157894736,
+          "1": 0.12631578947368421,
+          "2": 0.1526315789473684,
+          "4": 0.20526315789473687
+        },
+        "primary_mag": {
+          "0.5": 13.548673755894807,
+          "1": 15.490158979863697,
+          "2": 18.098414686028153,
+          "4": 22.817916938345807
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21062,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21062,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21062,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 866.9439233443447,
+        "file_order_last20_mean": 866.9439233443447,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 868.7854021246864
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.811,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.811,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.142125771127484,
+        "beta_max": 0.7345927519786435,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.79,
+          0.79,
+          0.79,
+          0.7875,
+          0.786,
+          0.7866666666666666,
+          0.7957142857142857,
+          0.8,
+          0.8055555555555556,
+          0.811
+        ]
+      },
+      "memorization": {
+        "seed": 21062,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 150,
+        "n_reproduced": 137,
+        "reproduction_fraction": 0.9133333333333333,
+        "realized_accuracy": 0.8125,
+        "error": null
+      },
+      "chi": {
+        "seed": 21062,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.13157894736842107,
+        "chi_mag": 19.177983380531288,
+        "primary_tau": {
+          "0.5": 0.14210526315789473,
+          "1": 0.13157894736842107,
+          "2": 0.1631578947368421,
+          "4": 0.23157894736842105
+        },
+        "primary_mag": {
+          "0.5": 15.969156701352667,
+          "1": 19.177983380531288,
+          "2": 24.937337450030817,
+          "4": 34.16332888763824
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21063,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21063,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21063,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 753.9096085475016,
+        "file_order_last20_mean": 753.9096085475016,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 748.3003330263966
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.8,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.8,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1260369878773124,
+        "beta_max": 1.779516224270898,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.8,
+          0.78,
+          0.8,
+          0.8,
+          0.808,
+          0.805,
+          0.8085714285714286,
+          0.80625,
+          0.8011111111111111,
+          0.8
+        ]
+      },
+      "memorization": {
+        "seed": 21063,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 160,
+        "n_reproduced": 157,
+        "reproduction_fraction": 0.98125,
+        "realized_accuracy": 0.8,
+        "error": null
+      },
+      "chi": {
+        "seed": 21063,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.12105263157894736,
+        "chi_mag": 19.870818127422005,
+        "primary_tau": {
+          "0.5": 0.12105263157894736,
+          "1": 0.12105263157894736,
+          "2": 0.1105263157894737,
+          "4": 0.12631578947368421
+        },
+        "primary_mag": {
+          "0.5": 18.348591460275486,
+          "1": 19.870818127422005,
+          "2": 22.37587191651258,
+          "4": 26.568532962684728
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21064,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21064,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21064,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 949.4475107769152,
+        "file_order_last20_mean": 949.4475107769152,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 958.5368082596964
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.788,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.788,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1501956083011201,
+        "beta_max": 0.8792512389224765,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.76,
+          0.765,
+          0.7633333333333333,
+          0.7675,
+          0.784,
+          0.7833333333333333,
+          0.7885714285714286,
+          0.79,
+          0.7955555555555556,
+          0.788
+        ]
+      },
+      "memorization": {
+        "seed": 21064,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 172,
+        "n_reproduced": 165,
+        "reproduction_fraction": 0.9593023255813954,
+        "realized_accuracy": 0.785,
+        "error": null
+      },
+      "chi": {
+        "seed": 21064,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.16842105263157897,
+        "chi_mag": 21.878599884455028,
+        "primary_tau": {
+          "0.5": 0.17368421052631577,
+          "1": 0.16842105263157897,
+          "2": 0.17894736842105263,
+          "4": 0.2578947368421053
+        },
+        "primary_mag": {
+          "0.5": 20.1634680187706,
+          "1": 21.878599884455028,
+          "2": 27.15067005908812,
+          "4": 33.930830262647625
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21065,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21065,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21065,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 939.9166690330258,
+        "file_order_last20_mean": 939.9166690330258,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 970.4030271301166
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.809,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.809,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1415954091148783,
+        "beta_max": 0.7188553787154137,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.87,
+          0.805,
+          0.8066666666666666,
+          0.8,
+          0.806,
+          0.8066666666666666,
+          0.8142857142857143,
+          0.81625,
+          0.8177777777777778,
+          0.809
+        ]
+      },
+      "memorization": {
+        "seed": 21065,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 159,
+        "n_reproduced": 145,
+        "reproduction_fraction": 0.9119496855345912,
+        "realized_accuracy": 0.80125,
+        "error": null
+      },
+      "chi": {
+        "seed": 21065,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.14210526315789473,
+        "chi_mag": 10.432828081169367,
+        "primary_tau": {
+          "0.5": 0.12631578947368421,
+          "1": 0.14210526315789473,
+          "2": 0.1526315789473684,
+          "4": 0.16842105263157897
+        },
+        "primary_mag": {
+          "0.5": 9.452016781832272,
+          "1": 10.432828081169367,
+          "2": 12.278753703213697,
+          "4": 15.300100173033607
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21066,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21066,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21066,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 822.3386569601068,
+        "file_order_last20_mean": 822.3386569601068,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 845.812306496257
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.791,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.791,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1676404044401866,
+        "beta_max": 0.3829602116431612,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.78,
+          0.785,
+          0.7866666666666666,
+          0.795,
+          0.802,
+          0.8,
+          0.8,
+          0.79375,
+          0.7922222222222223,
+          0.791
+        ]
+      },
+      "memorization": {
+        "seed": 21066,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 174,
+        "n_reproduced": 168,
+        "reproduction_fraction": 0.9655172413793104,
+        "realized_accuracy": 0.7825,
+        "error": null
+      },
+      "chi": {
+        "seed": 21066,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.12631578947368421,
+        "chi_mag": 20.945932718171676,
+        "primary_tau": {
+          "0.5": 0.09473684210526317,
+          "1": 0.12631578947368421,
+          "2": 0.13157894736842107,
+          "4": 0.1631578947368421
+        },
+        "primary_mag": {
+          "0.5": 19.75250758757072,
+          "1": 20.945932718171676,
+          "2": 23.801300465360406,
+          "4": 27.371124791967567
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21067,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21067,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21067,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 910.679751267887,
+        "file_order_last20_mean": 910.679751267887,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 909.284990491307
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.791,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.791,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1538580202258653,
+        "beta_max": 0.9026581341176788,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.81,
+          0.745,
+          0.7333333333333333,
+          0.7525,
+          0.762,
+          0.7616666666666667,
+          0.7785714285714286,
+          0.785,
+          0.7911111111111111,
+          0.791
+        ]
+      },
+      "memorization": {
+        "seed": 21067,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 165,
+        "n_reproduced": 157,
+        "reproduction_fraction": 0.9515151515151515,
+        "realized_accuracy": 0.79375,
+        "error": null
+      },
+      "chi": {
+        "seed": 21067,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.09999999999999998,
+        "chi_mag": 19.89913556612302,
+        "primary_tau": {
+          "0.5": 0.09999999999999998,
+          "1": 0.09999999999999998,
+          "2": 0.12105263157894736,
+          "4": 0.1473684210526316
+        },
+        "primary_mag": {
+          "0.5": 18.008033924412402,
+          "1": 19.89913556612302,
+          "2": 24.482137513349407,
+          "4": 30.713235166039496
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21068,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21068,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21068,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 752.7643084965009,
+        "file_order_last20_mean": 752.7643084965009,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 750.4368078947731
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.801,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.801,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1636147638875512,
+        "beta_max": 0.5633024350341975,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.82,
+          0.815,
+          0.8033333333333333,
+          0.8,
+          0.806,
+          0.7983333333333333,
+          0.7971428571428572,
+          0.7975,
+          0.8,
+          0.801
+        ]
+      },
+      "memorization": {
+        "seed": 21068,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 154,
+        "n_reproduced": 149,
+        "reproduction_fraction": 0.9675324675324676,
+        "realized_accuracy": 0.8075,
+        "error": null
+      },
+      "chi": {
+        "seed": 21068,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.09999999999999998,
+        "chi_mag": 23.986131991357503,
+        "primary_tau": {
+          "0.5": 0.09473684210526317,
+          "1": 0.09999999999999998,
+          "2": 0.08421052631578946,
+          "4": 0.07894736842105265
+        },
+        "primary_mag": {
+          "0.5": 22.200690957914972,
+          "1": 23.986131991357503,
+          "2": 28.395513158882558,
+          "4": 32.47457372487609
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21069,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21069,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21069,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 813.380035601027,
+        "file_order_last20_mean": 813.380035601027,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 820.4578084541484
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.801,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.801,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1286377195145933,
+        "beta_max": 1.2488002360422716,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.75,
+          0.755,
+          0.7666666666666667,
+          0.79,
+          0.798,
+          0.79,
+          0.8014285714285714,
+          0.7975,
+          0.7977777777777778,
+          0.801
+        ]
+      },
+      "memorization": {
+        "seed": 21069,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 157,
+        "n_reproduced": 152,
+        "reproduction_fraction": 0.9681528662420382,
+        "realized_accuracy": 0.80375,
+        "error": null
+      },
+      "chi": {
+        "seed": 21069,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.1105263157894737,
+        "chi_mag": 19.41059453945428,
+        "primary_tau": {
+          "0.5": 0.10526315789473684,
+          "1": 0.1105263157894737,
+          "2": 0.11578947368421055,
+          "4": 0.1526315789473684
+        },
+        "primary_mag": {
+          "0.5": 17.222385844692973,
+          "1": 19.41059453945428,
+          "2": 23.228806966331888,
+          "4": 30.012750394154843
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21070,
+      "arm": "A80",
+      "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+      "integrity": {
+        "arm": "A80",
+        "seed": 21070,
+        "path_beta": -1.0,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21070,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 778.620570662901,
+        "file_order_last20_mean": 778.620570662901,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 774.5615945770818
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.808,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.808,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 10,
+        "beta_min": 0.1216577616839519,
+        "beta_max": 0.7314104850590377,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.85,
+          0.86,
+          0.8366666666666667,
+          0.835,
+          0.83,
+          0.8183333333333334,
+          0.8128571428571428,
+          0.815,
+          0.81,
+          0.808
+        ]
+      },
+      "memorization": {
+        "seed": 21070,
+        "arm": "A80",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 158,
+        "n_reproduced": 151,
+        "reproduction_fraction": 0.9556962025316456,
+        "realized_accuracy": 0.8025,
+        "error": null
+      },
+      "chi": {
+        "seed": 21070,
+        "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.06842105263157894,
+        "chi_mag": 20.26635412266963,
+        "primary_tau": {
+          "0.5": 0.08947368421052632,
+          "1": 0.06842105263157894,
+          "2": 0.06842105263157894,
+          "4": 0.1631578947368421
+        },
+        "primary_mag": {
+          "0.5": 18.018201881343995,
+          "1": 20.26635412266963,
+          "2": 23.932991014025827,
+          "4": 30.179016413115743
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21071,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21071,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21071,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 775.1374087472793,
+        "file_order_last20_mean": 775.1374087472793,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 789.8593573386223
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.78,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.78,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.73,
+          0.7,
+          0.6733333333333333,
+          0.68,
+          0.696,
+          0.7183333333333334,
+          0.7371428571428571,
+          0.74875,
+          0.7711111111111111,
+          0.78
+        ]
+      },
+      "memorization": {
+        "seed": 21071,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 180,
+        "n_reproduced": 170,
+        "reproduction_fraction": 0.9444444444444444,
+        "realized_accuracy": 0.775,
+        "error": null
+      },
+      "chi": {
+        "seed": 21071,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.08421052631578946,
+        "chi_mag": 27.93337007918663,
+        "primary_tau": {
+          "0.5": 0.07894736842105265,
+          "1": 0.08421052631578946,
+          "2": 0.06315789473684208,
+          "4": 0.08421052631578946
+        },
+        "primary_mag": {
+          "0.5": 25.821930441287122,
+          "1": 27.93337007918663,
+          "2": 32.10500154350689,
+          "4": 37.76403224574745
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21072,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21072,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21072,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 927.3443093119062,
+        "file_order_last20_mean": 927.3443093119062,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 973.8538641615318
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.796,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.796,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.69,
+          0.715,
+          0.7466666666666667,
+          0.745,
+          0.758,
+          0.7816666666666666,
+          0.7857142857142857,
+          0.7875,
+          0.7944444444444444,
+          0.796
+        ]
+      },
+      "memorization": {
+        "seed": 21072,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 159,
+        "n_reproduced": 150,
+        "reproduction_fraction": 0.9433962264150944,
+        "realized_accuracy": 0.80125,
+        "error": null
+      },
+      "chi": {
+        "seed": 21072,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.08947368421052632,
+        "chi_mag": 15.650480764408082,
+        "primary_tau": {
+          "0.5": 0.1105263157894737,
+          "1": 0.08947368421052632,
+          "2": 0.09473684210526317,
+          "4": 0.13157894736842107
+        },
+        "primary_mag": {
+          "0.5": 14.150552759491385,
+          "1": 15.650480764408082,
+          "2": 17.83854970049893,
+          "4": 22.069311098536915
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21073,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21073,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21073,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 727.5955928134161,
+        "file_order_last20_mean": 727.5955928134161,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 729.2491543727294
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.804,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.804,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.73,
+          0.75,
+          0.7566666666666667,
+          0.75,
+          0.748,
+          0.76,
+          0.7757142857142857,
+          0.79375,
+          0.7988888888888889,
+          0.804
+        ]
+      },
+      "memorization": {
+        "seed": 21073,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 155,
+        "n_reproduced": 151,
+        "reproduction_fraction": 0.9741935483870968,
+        "realized_accuracy": 0.80625,
+        "error": null
+      },
+      "chi": {
+        "seed": 21073,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.1473684210526316,
+        "chi_mag": 16.053660965629728,
+        "primary_tau": {
+          "0.5": 0.13157894736842107,
+          "1": 0.1473684210526316,
+          "2": 0.1526315789473684,
+          "4": 0.1842105263157895
+        },
+        "primary_mag": {
+          "0.5": 13.703935778502132,
+          "1": 16.053660965629728,
+          "2": 20.19174430074683,
+          "4": 26.29369988171406
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21074,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21074,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21074,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 934.0733098669574,
+        "file_order_last20_mean": 934.0733098669574,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 964.315205051888
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.749,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.749,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.6,
+          0.625,
+          0.65,
+          0.6725,
+          0.674,
+          0.6833333333333333,
+          0.7157142857142857,
+          0.73,
+          0.7355555555555555,
+          0.749
+        ]
+      },
+      "memorization": {
+        "seed": 21074,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 198,
+        "n_reproduced": 197,
+        "reproduction_fraction": 0.9949494949494949,
+        "realized_accuracy": 0.7525,
+        "error": null
+      },
+      "chi": {
+        "seed": 21074,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.05263157894736842,
+        "chi_mag": 36.24276416677601,
+        "primary_tau": {
+          "0.5": 0.06315789473684208,
+          "1": 0.05263157894736842,
+          "2": 0.06842105263157894,
+          "4": 0.08947368421052632
+        },
+        "primary_mag": {
+          "0.5": 34.826097890823675,
+          "1": 36.24276416677601,
+          "2": 39.58778922534738,
+          "4": 44.58620294243005
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21075,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21075,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21075,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 508.5927354393736,
+        "file_order_last20_mean": 508.5927354393736,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 508.3822396622948
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.759,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.759,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.72,
+          0.66,
+          0.6666666666666666,
+          0.7,
+          0.722,
+          0.7333333333333333,
+          0.75,
+          0.75375,
+          0.7555555555555555,
+          0.759
+        ]
+      },
+      "memorization": {
+        "seed": 21075,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 202,
+        "n_reproduced": 195,
+        "reproduction_fraction": 0.9653465346534653,
+        "realized_accuracy": 0.7475,
+        "error": null
+      },
+      "chi": {
+        "seed": 21075,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.09473684210526317,
+        "chi_mag": 11.029373380745701,
+        "primary_tau": {
+          "0.5": 0.08947368421052632,
+          "1": 0.09473684210526317,
+          "2": 0.06842105263157894,
+          "4": 0.10526315789473684
+        },
+        "primary_mag": {
+          "0.5": 10.379478225561419,
+          "1": 11.029373380745701,
+          "2": 12.881165498530821,
+          "4": 14.901572950577906
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21076,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21076,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21076,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 568.3393649786938,
+        "file_order_last20_mean": 568.3393649786938,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 561.6761454071693
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.759,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.759,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.75,
+          0.645,
+          0.6633333333333333,
+          0.6825,
+          0.704,
+          0.7,
+          0.7157142857142857,
+          0.73625,
+          0.75,
+          0.759
+        ]
+      },
+      "memorization": {
+        "seed": 21076,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 198,
+        "n_reproduced": 192,
+        "reproduction_fraction": 0.9696969696969697,
+        "realized_accuracy": 0.7525,
+        "error": null
+      },
+      "chi": {
+        "seed": 21076,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.17894736842105263,
+        "chi_mag": 10.242947877216984,
+        "primary_tau": {
+          "0.5": 0.1894736842105263,
+          "1": 0.17894736842105263,
+          "2": 0.1894736842105263,
+          "4": 0.1894736842105263
+        },
+        "primary_mag": {
+          "0.5": 9.319705544976674,
+          "1": 10.242947877216984,
+          "2": 12.123924037871728,
+          "4": 15.600076645320378
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21077,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21077,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21077,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 952.2635199029395,
+        "file_order_last20_mean": 952.2635199029395,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 989.347069178203
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.766,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.766,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.74,
+          0.66,
+          0.66,
+          0.665,
+          0.678,
+          0.6983333333333334,
+          0.7185714285714285,
+          0.73875,
+          0.7577777777777778,
+          0.766
+        ]
+      },
+      "memorization": {
+        "seed": 21077,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 190,
+        "n_reproduced": 186,
+        "reproduction_fraction": 0.9789473684210527,
+        "realized_accuracy": 0.7625,
+        "error": null
+      },
+      "chi": {
+        "seed": 21077,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.13684210526315788,
+        "chi_mag": 3.081868305718647,
+        "primary_tau": {
+          "0.5": 0.13684210526315788,
+          "1": 0.13684210526315788,
+          "2": 0.14210526315789473,
+          "4": 0.1526315789473684
+        },
+        "primary_mag": {
+          "0.5": 2.4628234153886908,
+          "1": 3.081868305718647,
+          "2": 3.896045188078272,
+          "4": 4.990859530526674
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21078,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21078,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21078,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 525.1067718038612,
+        "file_order_last20_mean": 525.1067718038612,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 570.683740760394
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.744,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.744,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.71,
+          0.645,
+          0.6366666666666667,
+          0.665,
+          0.686,
+          0.6933333333333334,
+          0.7085714285714285,
+          0.72125,
+          0.7311111111111112,
+          0.744
+        ]
+      },
+      "memorization": {
+        "seed": 21078,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 197,
+        "n_reproduced": 189,
+        "reproduction_fraction": 0.9593908629441624,
+        "realized_accuracy": 0.75375,
+        "error": null
+      },
+      "chi": {
+        "seed": 21078,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.17368421052631577,
+        "chi_mag": 15.885406797185905,
+        "primary_tau": {
+          "0.5": 0.16842105263157897,
+          "1": 0.17368421052631577,
+          "2": 0.2,
+          "4": 0.2263157894736842
+        },
+        "primary_mag": {
+          "0.5": 14.763045247496784,
+          "1": 15.885406797185905,
+          "2": 18.840448531450328,
+          "4": 24.2241704324692
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21079,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21079,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21079,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 657.5981315902916,
+        "file_order_last20_mean": 657.5981315902916,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 691.3632187073428
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.741,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.741,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.73,
+          0.655,
+          0.6466666666666666,
+          0.66,
+          0.674,
+          0.7,
+          0.7042857142857143,
+          0.71625,
+          0.7266666666666667,
+          0.741
+        ]
+      },
+      "memorization": {
+        "seed": 21079,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 208,
+        "n_reproduced": 201,
+        "reproduction_fraction": 0.9663461538461539,
+        "realized_accuracy": 0.74,
+        "error": null
+      },
+      "chi": {
+        "seed": 21079,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.1842105263157895,
+        "chi_mag": 18.57518912967869,
+        "primary_tau": {
+          "0.5": 0.17368421052631577,
+          "1": 0.1842105263157895,
+          "2": 0.16842105263157897,
+          "4": 0.2368421052631579
+        },
+        "primary_mag": {
+          "0.5": 16.64015454235855,
+          "1": 18.57518912967869,
+          "2": 22.11604929102713,
+          "4": 27.09754504950339
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    },
+    {
+      "seed": 21080,
+      "arm": "S_match",
+      "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+      "integrity": {
+        "arm": "S_match",
+        "seed": 21080,
+        "path_beta": 0.25,
+        "path_eps": 0.0,
+        "path_gamma": 1.0,
+        "path_skip": 0.0,
+        "path_equal": 0.0,
+        "config_yaml_present": false,
+        "versions_seed": 21080,
+        "deterministic_cfg": true,
+        "reached_500k_checkpoint": true,
+        "deviations": [
+          "per-run .hydra/config.yaml absent",
+          "versions.json git_hash is null",
+          "versions.json has no teacher_mode",
+          "versions.json has no teacher_beta",
+          "versions.json has no teacher_eps_mistake",
+          "versions.json has no target_acc"
+        ]
+      },
+      "return_source": "train.csv:true_episode_reward",
+      "collapse_step": null,
+      "collapsed": false,
+      "e2": {
+        "incomplete": false,
+        "n_episodes": 498,
+        "max_step": 499000.0,
+        "last20_mean": 888.3653695779358,
+        "file_order_last20_mean": 888.3653695779358,
+        "file_order_disagrees": false,
+        "e2": false,
+        "final_episode_return": 892.8598884476642
+      },
+      "accuracy": {
+        "missing_column": false,
+        "n_rows": 10,
+        "n_finite": 10,
+        "final_step": 190000.0,
+        "final_cum": 0.798,
+        "end_labeling_defined": true,
+        "end_labeling_step": 190000.0,
+        "end_labeling_cum": 0.798,
+        "end_labeling_feedback": 1000.0,
+        "nontie_sum": 1000.0,
+        "beta_n_finite": 10,
+        "beta_all_finite": true,
+        "beta_n_unique": 1,
+        "beta_min": 0.25,
+        "beta_max": 0.25,
+        "curve_step": [
+          10000.0,
+          30000.0,
+          50000.0,
+          70000.0,
+          90000.0,
+          110000.0,
+          130000.0,
+          150000.0,
+          170000.0,
+          190000.0
+        ],
+        "curve_cum": [
+          0.71,
+          0.695,
+          0.7133333333333334,
+          0.725,
+          0.742,
+          0.75,
+          0.7642857142857142,
+          0.78,
+          0.7877777777777778,
+          0.798
+        ]
+      },
+      "memorization": {
+        "seed": 21080,
+        "arm": "S_match",
+        "n_nontied": 800,
+        "n_ties": 0,
+        "n_flipped": 161,
+        "n_reproduced": 153,
+        "reproduction_fraction": 0.9503105590062112,
+        "realized_accuracy": 0.79875,
+        "error": null
+      },
+      "chi": {
+        "seed": 21080,
+        "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
+        "incomplete": false,
+        "chi_tau": 0.13684210526315788,
+        "chi_mag": 10.058998053788951,
+        "primary_tau": {
+          "0.5": 0.11578947368421055,
+          "1": 0.13684210526315788,
+          "2": 0.13684210526315788,
+          "4": 0.1631578947368421
+        },
+        "primary_mag": {
+          "0.5": 8.945887346756532,
+          "1": 10.058998053788951,
+          "2": 11.387071774586925,
+          "4": 12.431298983538124
+        },
+        "tau_matches_multiple_1": true,
+        "mag_matches_multiple_1": true
+      }
+    }
+  ],
+  "arm_collapse": {
+    "M": {
+      "k": 3,
+      "n": 10,
+      "p": 0.3,
+      "lo": 0.10779126740630099,
+      "hi": 0.6032218525388546
+    },
+    "A80": {
+      "k": 0,
+      "n": 10,
+      "p": 0.0,
+      "lo": 0.0,
+      "hi": 0.2775327998628892
+    },
+    "S_match": {
+      "k": 0,
+      "n": 10,
+      "p": 0.0,
+      "lo": 0.0,
+      "hi": 0.2775327998628892
+    }
+  },
+  "primary": {
+    "table_rows": "A80, M",
+    "table_cols": "collapse, not",
+    "table": [
+      [
+        0,
+        10
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "k_a80": 0,
+    "k_m": 3,
+    "n": 10,
+    "p_a80": 0.0,
+    "wilson_a80": [
+      0.0,
+      0.2775327998628892
+    ],
+    "p_m": 0.3,
+    "wilson_m": [
+      0.10779126740630099,
+      0.6032218525388546
+    ],
+    "diff_a80_minus_m": -0.3,
+    "newcombe": [
+      -0.6032218525388546,
+      0.03759243457905065
+    ],
+    "odds_greater": 0.0,
+    "p_greater": 1.0,
+    "odds_two_sided": 0.0,
+    "p_two_sided": 0.21052631578947367,
+    "point_higher": false,
+    "verdict": "FAIL",
+    "underpowered_null": false
+  },
+  "accuracy": {
+    "label": "matched",
+    "arms": {
+      "M": {
+        "final_unweighted": 0.79,
+        "end_unweighted": 0.79,
+        "final_weighted": 0.79,
+        "end_weighted": 0.79
+      },
+      "A80": {
+        "final_unweighted": 0.7992000000000001,
+        "end_unweighted": 0.7992000000000001,
+        "final_weighted": 0.7992,
+        "end_weighted": 0.7992
+      },
+      "S_match": {
+        "final_unweighted": 0.7696,
+        "end_unweighted": 0.7696,
+        "final_weighted": 0.7696,
+        "end_weighted": 0.7696
+      }
+    },
+    "gap_final_unweighted": 0.009200000000000097,
+    "gap_end_unweighted": 0.009200000000000097,
+    "gap_final_weighted": 0.009199999999999986,
+    "gap_end_weighted": 0.009199999999999986
+  },
+  "beta_flags": [
+    "M beta_t all non-finite; A80 beta_t finite and not constant; S_match beta_t identically 0.25"
+  ],
+  "secondary": {
+    "s_match_k": 0,
+    "s_match_n": 10,
+    "s_match_p": 0.0,
+    "s_match_lo": 0.0,
+    "s_match_hi": 0.2775327998628892,
+    "returns": {
+      "M": {
+        "min": 62.94848114355911,
+        "q25": 367.7716200013025,
+        "median": 473.0285593123291,
+        "q75": 551.1831067166436,
+        "max": 873.6438663477636,
+        "e2_count": 2,
+        "values": [
+          573.6909222713606,
+          442.2004595642631,
+          92.72793031150107,
+          413.99510212822736,
+          62.94848114355911,
+          548.1052618977964,
+          552.2090549895927,
+          873.6438663477636,
+          503.85665906039503,
+          352.36379262566084
+        ]
+      },
+      "A80": {
+        "min": 752.7643084965009,
+        "q25": 787.3104368974325,
+        "median": 837.5708980937255,
+        "q75": 899.7457942870014,
+        "max": 949.4475107769152,
+        "e2_count": 0,
+        "values": [
+          852.8031392273442,
+          866.9439233443447,
+          753.9096085475016,
+          949.4475107769152,
+          939.9166690330258,
+          822.3386569601068,
+          910.679751267887,
+          752.7643084965009,
+          813.380035601027,
+          778.620570662901
+        ]
+      },
+      "S_match": {
+        "min": 508.5927354393736,
+        "q25": 590.6540566315932,
+        "median": 751.3665007803477,
+        "q75": 917.5995743784135,
+        "max": 952.2635199029395,
+        "e2_count": 0,
+        "values": [
+          775.1374087472793,
+          927.3443093119062,
+          727.5955928134161,
+          934.0733098669574,
+          508.5927354393736,
+          568.3393649786938,
+          952.2635199029395,
+          525.1067718038612,
+          657.5981315902916,
+          888.3653695779358
+        ]
+      }
+    },
+    "e2": {
+      "M": {
+        "k": 2,
+        "n": 10,
+        "p": 0.2,
+        "lo": 0.05668215145437519,
+        "hi": 0.5098375284633583
+      },
+      "A80": {
+        "k": 0,
+        "n": 10,
+        "p": 0.0,
+        "lo": 0.0,
+        "hi": 0.2775327998628892
+      },
+      "S_match": {
+        "k": 0,
+        "n": 10,
+        "p": 0.0,
+        "lo": 0.0,
+        "hi": 0.2775327998628892
+      }
+    },
+    "collapse_timing": [
+      {
+        "seed": 21053,
+        "arm": "M",
+        "collapse_step": 345000.0,
+        "end_labeling_step": 190000.0,
+        "at_or_after_end_of_labeling": true
+      },
+      {
+        "seed": 21055,
+        "arm": "M",
+        "collapse_step": 316000.0,
+        "end_labeling_step": 190000.0,
+        "at_or_after_end_of_labeling": true
+      },
+      {
+        "seed": 21059,
+        "arm": "M",
+        "collapse_step": 211000.0,
+        "end_labeling_step": 190000.0,
+        "at_or_after_end_of_labeling": true
+      }
+    ]
+  },
+  "stage_b": {
+    "n_compared": 30,
+    "n_e2_mismatch": 0,
+    "n_last20_mismatch": 0,
+    "mismatches": [],
+    "agree": true
+  },
+  "chi": {
+    "arms": {
+      "M": {
+        "mean_tau": 0.10473684210526316,
+        "sd_tau": 0.03162277660168379,
+        "mean_mag": 9.872756394648963,
+        "sd_mag": 7.270197402006036
+      },
+      "A80": {
+        "mean_tau": 0.11947368421052632,
+        "sd_tau": 0.027071033857522193,
+        "mean_mag": 19.13585373912175,
+        "sd_mag": 3.7392222551943095
+      },
+      "S_match": {
+        "mean_tau": 0.12789473684210526,
+        "sd_tau": 0.04541454352200172,
+        "mean_mag": 16.47540595203353,
+        "sd_mag": 9.526039732960246
+      }
+    },
+    "all_tau_match_1": true,
+    "all_mag_match_1": true,
+    "n": 30
+  },
+  "kappa_headers": {
+    "train_has_kappa_mean": false,
+    "causal_has_kappa_mean": false,
+    "reward_has_kappa_mean": false
+  },
+  "replication_note": "Independent replication is recorded in `results/review/STOC_TEACHER_REPLICA_PROVENANCE.md`.",
+  "opened": [
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21056/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21057/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21058/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21059/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21060/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21061/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21062/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21063/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21064/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21065/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21066/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21067/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21068/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21069/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21070/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21071/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21072/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21073/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21074/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21075/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21076/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21077/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21078/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21079/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21080/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21056/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21056/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21056/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21056/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21057/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21057/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21057/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21057/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21058/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21058/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21058/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21058/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21059/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21059/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21059/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21059/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21060/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21060/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21060/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21060/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21061/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21061/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21061/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21061/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21062/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21062/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21062/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21062/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21063/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21063/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21063/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21063/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21064/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21064/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21064/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21064/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21065/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21065/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21065/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21065/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21066/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21066/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21066/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21066/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21067/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21067/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21067/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21067/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21068/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21068/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21068/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21068/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21069/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21069/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21069/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21069/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21070/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21070/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21070/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21070/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21071/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21071/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21071/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21071/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21072/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21072/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21072/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21072/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21073/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21073/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21073/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21073/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21074/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21074/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21074/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21074/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21075/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21075/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21075/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21075/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21076/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21076/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21076/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21076/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21077/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21077/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21077/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21077/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21078/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21078/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21078/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21078/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21079/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21079/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21079/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21079/causal_window.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21080/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21080/reward_update_metrics.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21080/train.csv#header",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b0.25_g1_m0.0_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_beta0.25_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21080/causal_window.csv#header",
+    "results/gauge/test1p_stage_b_scores.json",
+    "results/gauge/test1p_stage_a.json"
+  ],
+  "figures": [
+    "results/figures/stoc_teacher_accuracy.png",
+    "results/figures/stoc_teacher_chi_curves.png",
+    "results/figures/stoc_teacher_final_returns.png"
+  ]
+}

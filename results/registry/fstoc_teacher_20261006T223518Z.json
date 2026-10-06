@@ -1,0 +1,63 @@
+{
+  "name": "fstoc_teacher",
+  "utc": "20261006T223518Z",
+  "git_commit": "8bae21f47aee820cfdc67ebee58f87a1de42ca17",
+  "seeds": [
+    21051,
+    21052,
+    21053,
+    21054,
+    21055,
+    21056,
+    21057,
+    21058,
+    21059,
+    21060,
+    21061,
+    21062,
+    21063,
+    21064,
+    21065,
+    21066,
+    21067,
+    21068,
+    21069,
+    21070,
+    21071,
+    21072,
+    21073,
+    21074,
+    21075,
+    21076,
+    21077,
+    21078,
+    21079,
+    21080
+  ],
+  "command": "python3 results/stoc_teacher_analyze.py",
+  "inputs": {
+    "prereg": {
+      "path": "results/STOC_TEACHER_PREREG.md",
+      "sha256": "64616069775ecbd8cadd1e3aa18ddf11c8ca4529cf405743de024ded99a71bfd"
+    },
+    "amendment": {
+      "path": "results/STOC_TEACHER_AMENDMENT_2026-09-28.md",
+      "sha256": "3de2b93f0797e860e24eda11baa4daf1cc606d8d8665d8e18791855d3f413716"
+    }
+  },
+  "outputs": {
+    "measured": {
+      "path": "results/stoc_teacher_measured.json",
+      "sha256": "0d4bc4c725ed91bc444674ea13c4a3c3d9e104f3efcf4fa710ce82977c878fcc"
+    }
+  },
+  "extra": {
+    "fstoc_k_m": 3,
+    "fstoc_k_a80": 0,
+    "fstoc_k_smatch": 0,
+    "fstoc_fisher_greater": 1.0,
+    "fstoc_fisher_two_sided": 0.21052631578947367,
+    "fstoc_acc_gap": 0.009200000000000097,
+    "fstoc_verdict_fail": 1
+  }
+}
