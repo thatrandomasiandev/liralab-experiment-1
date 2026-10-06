@@ -209,3 +209,9 @@ documents:
       - "PEBBLE_nullspace_baserate_m0.2_fb1000*"
     inputs: *gauge_inputs
     manifest: results/review/GAUGE_TEST1P_S1_MANIFEST.sha256
+
+  - path: results/PLANB_RIME_PREREG.md
+    note: Plan B RIME versus a concurrent PEBBLE control. No runs at lock.
+    experiments:
+      - "PEBBLE_planb_control_m0.2_fb1000*"
+      - "PEBBLE_rime_walker_m0.2_fb1000*"
