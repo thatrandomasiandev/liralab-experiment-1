@@ -1,0 +1,8 @@
+[startup 2026-10-04T19:25:14-07:00] heartbeat host=d05-28.hpc.usc.edu job=12647649 task=35
+[pin] 2.14.0+cpu 1.26.4 1.17.1
+primary_restart_s_mean 459.0827577266391
+secondary_restart_s_mean 22.577559932768054
+primary_restarts 64
+secondary_restarts 192
+incomplete False
+wrote /project2/biyik_1165/jjt_373/LIRALab-Experiment-1/results/runs/gauge_test1p/PEBBLE_nullspace_oracle_m0.0_seed20002.json

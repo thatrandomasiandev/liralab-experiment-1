@@ -2,9 +2,11 @@
   "schema_version": 1,
   "test": "GAUGE_TEST1P",
   "stage": "A",
-  "implementation": "independent_replica",
-  "assembled_on": "2026-10-03",
+  "implementation": "replica",
+  "assembled_on": "2026-10-06",
   "blind_to_outcomes": true,
+  "array_job": "12647611",
+  "procedure": "primary Stage A including Amendment 6 feasible-ray repair",
   "manifest": {
     "path": "results/review/GAUGE_TEST1P_MANIFEST.sha256",
     "sha256": "0d90c7deb830a797d4bc8002ad9e069799064f2053f97a26e87b32e8774b7fbc",
@@ -14,230 +16,230 @@
     {
       "task_id": 0,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21051.json",
-      "sha256": "92c039aa1e17c28b584a675e69bf596c0fbc38f506a69f2aa0ce5dfdec72c4c4"
+      "sha256": "800fb76b27ffaf49a1e5f548b3f9f945b54fca0c7f56f5dbe63f1e63fecdd3e5"
     },
     {
       "task_id": 1,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21052.json",
-      "sha256": "0ad92db0b2429f0710620e2d69fb505b03b12cb4ed4141d4bc286859c2dd4ef4"
+      "sha256": "d4df800aa1308343e68874ddd83cbd6b3837267798708c691f8dc762fd6896aa"
     },
     {
       "task_id": 2,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21053.json",
-      "sha256": "79e12a5531c13fcef8bd3ec2c23a066e7361c9fabd38ef5035ce8e012ab4c2c8"
+      "sha256": "e5f205369b91fb9bacbf7f356323ebe6bfd52ae5f9b6db73041adbe4e6ed8a69"
     },
     {
       "task_id": 3,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21054.json",
-      "sha256": "7ded5706932716d682deb04df3fb7e594486ef7ed8b600dd6ab4a119e1a5996a"
+      "sha256": "52fd33617fe9ce307e932e5acaa518a4a684047eb53f457af66ea8dbe1d6c413"
     },
     {
       "task_id": 4,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21055.json",
-      "sha256": "8e4ef30ebd6d945b713ee7c0f7d28d742c2d40890ae1642f735e72504e65ba39"
+      "sha256": "16e899a80455fea20b01653b960dd32f485512a676f0dcd943fdaf1fee5d8816"
     },
     {
       "task_id": 5,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21056.json",
-      "sha256": "ad2e6858e4fd475196fbf79c491d06e4a2054d58380bb9b4e5443d319b19b154"
+      "sha256": "aa3a29d3d896573ccfb390ce68e22d4a029a022177e6072d4fc7dd72ab588c0d"
     },
     {
       "task_id": 6,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21057.json",
-      "sha256": "542642a7f5f1c3959a82d3fa25b0d62448c8da2848f6d0aa5aa228609d3c493d"
+      "sha256": "1dfe74b696a1d1fa7a3add0fc8059e645c05b0a56cfca19dc800516c83ae7d59"
     },
     {
       "task_id": 7,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21058.json",
-      "sha256": "fd957938928b90b690996daf6d145c8b28f29d99bba41794e252e1850b6200a6"
+      "sha256": "21829fbb077d329ed8418a076ff4fa6670d415ec2f76e4bb931b7fcf0c47b5af"
     },
     {
       "task_id": 8,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21059.json",
-      "sha256": "439b123b5b23ff6774f084c2f8c26679caf876f56ddf199b765edc134ebeadd2"
+      "sha256": "677e4f9f3d10ea82ce656f9943774fb37a95384be92ce93eaeebe9808b466b60"
     },
     {
       "task_id": 9,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_seed21060.json",
-      "sha256": "419bcf48302a79ddf9ea8b4c90390423222948a5cbd1c9b0e069586e3a2e075e"
+      "sha256": "9104c797ffc24d19898a68ad7d4e2a8181a4c1b6c1963587ec35eba4638fc3da"
     },
     {
       "task_id": 10,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_phase1_m0.2_seed12348.json",
-      "sha256": "71974b39d4df3d932a0975169ea75a5510c22c8aa489fbf5a0c81d633134b8db"
+      "sha256": "fe0a55bf4cd1111f20e134cc668c8edd69cd4350376cd8b4aeca377074748c77"
     },
     {
       "task_id": 11,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_phase1_m0.2_seed20011.json",
-      "sha256": "401920f9863629802dc87aba7220623a8f7fc0e5b50bf7b589a7b82dbac6fc3e"
+      "sha256": "6e43b4fd3a80752a3c64c04e6017fe9c91aaa6cbb9ca03dc522c2a2f2ad6a9c8"
     },
     {
       "task_id": 12,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_phase1_m0.2_seed20012.json",
-      "sha256": "17323b18f8cb100bd4cd3e167878d3618b6b0e486392d1d2725440d07df1f4cd"
+      "sha256": "f4034538e04421a36cbaefe778392aa534def42e0a504edc9fbb21a65ac7b7d6"
     },
     {
       "task_id": 13,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21061.json",
-      "sha256": "ef6d8beb75679ae284ea527dadfc2444d6d68f4d9da0b57c4d1ac705a946a742"
+      "sha256": "2ea93c6819bb8d4b6fa1e421877ed6fd9ee97891243b05100e67b9ef1943307a"
     },
     {
       "task_id": 14,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21062.json",
-      "sha256": "3b1ce1df6eba64c18099c31f63d594236d6a822c85feae0f7b8bc15b07117adc"
+      "sha256": "1a679a58af81bad5eab256cf38da3a88a08e9a86426a9dfb3e3b53dfe2e439ef"
     },
     {
       "task_id": 15,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21063.json",
-      "sha256": "b7447cb66bc149b928fbfdb9644994d27ce8f8763aa2fae819d87e26a336f4fa"
+      "sha256": "74b4ff78b4b68e58191f0f62d633bc0b4c9888da7f2952350c27ef7a6ec60696"
     },
     {
       "task_id": 16,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21064.json",
-      "sha256": "dd2d3eca13b699d2f34eb590cb5a36886d1897d50cb51c6bfe8a8cce02190bcf"
+      "sha256": "cf49c5bf4af3ed2c0fd610d880c96b7adbe9eb41aa95fa4979fde78f93334f3e"
     },
     {
       "task_id": 17,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21065.json",
-      "sha256": "e6a3aabcfd44ca198705dd7235fccc3d74a9c1fccf8251db1b7b880112003e01"
+      "sha256": "f1dddd0742ac7a8b9c73571da78d766dc6c0fd7ed32f3803a78de76a9e291b27"
     },
     {
       "task_id": 18,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21066.json",
-      "sha256": "e2911bcaa472bb0379848bc0cafe1181c0d6bced6c154ce2df6e10a71064469f"
+      "sha256": "1bcaa0c388e2aaf45066dbebb68c3efee4afea34e468945d06e7da4f654f01d9"
     },
     {
       "task_id": 19,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21067.json",
-      "sha256": "5a0e9443cff51e3a708894afd2a25a2c997104d2cf24db9043881b2b13999336"
+      "sha256": "46198dae4cf6cc319f573ee0f1aa71478a060ce587d5dd6c55290bd38be8c847"
     },
     {
       "task_id": 20,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21068.json",
-      "sha256": "37cd3715a9d3f97f5d1299ddd2d304a78b71943516ba010769cd060509b2f547"
+      "sha256": "d8bf574da250c739e7ab7d4ee5c53ba030a512affaf545e88f4023726adc2a1d"
     },
     {
       "task_id": 21,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21069.json",
-      "sha256": "024e0ec2fd8fc4925b55979aa49d4898508c1464b6391187e1acbb59c6f105b1"
+      "sha256": "18f6c95225eadb865a43827d769f2948cfcf59490518f13a32b5b37e49d8b6a4"
     },
     {
       "task_id": 22,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21070.json",
-      "sha256": "7b9b6643a373f6be339e7a9e9d7c4082c96cb4db92f6dbe1f46856a260f16f92"
+      "sha256": "ee0faa8ad6f858eef91ebdc54ee6c52c6b8d163cf3ac87c9ea7f98b48edfdc61"
     },
     {
       "task_id": 23,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21071.json",
-      "sha256": "f34ee70bdf540ee286fb2e5c67f2796de7e35b174941c9b6401094e4373498ad"
+      "sha256": "1e1856f43416e3088a94b71d39c6394e8034d48043427855275ac6f8af528901"
     },
     {
       "task_id": 24,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21072.json",
-      "sha256": "57ae76be3ea83f5324b3d58914827c70bc8ffdf2759304fb2edd81dcdbdbaee3"
+      "sha256": "35124c8accb7175a70fee9a8987cae618808a24681c0cb44ba65ec4919f64e2d"
     },
     {
       "task_id": 25,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21073.json",
-      "sha256": "1c5db240e50886b1f207c71336f78289220283b9616f78acba2e67f4746182ce"
+      "sha256": "6f5169c98bc3358faceb089223f2ece770f3d2871631a34832a7253a3fb1fa80"
     },
     {
       "task_id": 26,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21074.json",
-      "sha256": "152ea26bf3795c38202452762e41eb4b2ad2bd15560ec9520d964f90593479c7"
+      "sha256": "d02633062896ef02a03a34aed24562bca4fc5c4c3d074301c8a07732f997035b"
     },
     {
       "task_id": 27,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21075.json",
-      "sha256": "6db8cd08fe3aa15ac658eb2ece6ab424e9d7e78a0f0749c9b72eab0cef53a425"
+      "sha256": "e6b2e4fe5d90b5f186c0935eaffc29387f680bcfd64562e7bda194ab645cf68c"
     },
     {
       "task_id": 28,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21076.json",
-      "sha256": "39a41949ec8de402a93d5063b5e527772ae8edf39df5804e8648449f5431a472"
+      "sha256": "0efd0722a51146aab5b1152f3e3444e43ce4e54cc31eb64860325698b632a796"
     },
     {
       "task_id": 29,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21077.json",
-      "sha256": "ba5e7b0c5eeb4c02d9eb282ba358b303655aa6154583ff8a5cb9ffbb7812fbd1"
+      "sha256": "2f65b0423f7c52916463fef146c5cc4adcc0d37fd45d43743728561436961cdc"
     },
     {
       "task_id": 30,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21078.json",
-      "sha256": "6f0ac5d4493d3cc5843eca54e456484fa36349d4e2ee5bac641501e8914ad88b"
+      "sha256": "6dfe685d58464245a77dbaf8bd7b777aaf9fe54cf0f5e73c6fde6bf37c1d014c"
     },
     {
       "task_id": 31,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21079.json",
-      "sha256": "34eaa32283cf67e7e3cb042e24ee89487df96751e4853b6f07212cb8cb745c14"
+      "sha256": "45037d9d7c4ae7487564ff616cf0cf7a6281a43825ff8c447d58f65fd5249aae"
     },
     {
       "task_id": 32,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_stoc_beta0.25_fb1000_seed21080.json",
-      "sha256": "1405a6fe86de79c79141df8f5da87e619281f7e7f1c1d99bf8ec3dc588085abe"
+      "sha256": "bc933b2a3a13718374cb8a62b2cebe7e26a23b1a2457d37643143be5e641ab17"
     },
     {
       "task_id": 33,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_oracle_m0.0_seed12345.json",
-      "sha256": "746a1a24e6d7dfb3c8696f85b52e127d88b2541a9c1a7125756f67b398117bde"
+      "sha256": "30a5bc7efc1bc83bbcb2a0f4e272b0dbe888b9142a64da0a9ee22f82506ac862"
     },
     {
       "task_id": 34,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_oracle_m0.0_seed20001.json",
-      "sha256": "525519fac89912188f6de074a78062c3f4e679d7f06157918062ccd068acf749"
+      "sha256": "75d75d9346ab592687d448021e0b3539b21bca043892b1093cb6e8152a7c3759"
     },
     {
       "task_id": 35,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_oracle_m0.0_seed20002.json",
-      "sha256": "7b7a78ca4e9cee064cef7c81d50d44466514dc3553687000dd73ee8fff84f7f5"
+      "sha256": "58a4790cbdcb5951f4bcf88d6b048a5e6ee98dc9279db885ee70599478b40db4"
     },
     {
       "task_id": 36,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias0_seed30001.json",
-      "sha256": "1e1160cf7986e6c2fce588595b4a3a12054a2020ee3a863482eadeb75653736b"
+      "sha256": "931f22aa87d726f203478eb07f118b61277a1ed60e2481dc27d27db349f9a722"
     },
     {
       "task_id": 37,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias0_seed30002.json",
-      "sha256": "45637113502cab1053012477b6fc13ef4763ebf166ac44045aefee904da529fe"
+      "sha256": "43e6b32f68c48960a00aa288f59f386731f5a5d3938839972cc6be5cf1cdc648"
     },
     {
       "task_id": 38,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias0_seed30003.json",
-      "sha256": "df50b820189db3e8dc219bb763f512457c2800da8615f41bab12cebe193b3a39"
+      "sha256": "ac01750609a5361f7cccf63f00a3bbbd9a85a051994a315234588a6c03d660b2"
     },
     {
       "task_id": 39,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias1_seed30001.json",
-      "sha256": "1c91da5d74290ce821d655d3bf2292a5ee980d249c8b478d3a4f18a03497eef2"
+      "sha256": "ee686a3d47daee09f1569327821b247aeb6f103fd5f8c5d49c3f2391903925b6"
     },
     {
       "task_id": 40,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias1_seed30002.json",
-      "sha256": "742df5d03cdd3b0a48a2cc13918aa54f260e6d413e6e17e437f63d3a6510b039"
+      "sha256": "cfd4cb86e0ccf5c7bc91476e7abb9eade9ff7567addc1791bdee497022aade58"
     },
     {
       "task_id": 41,
       "path": "results/runs/gauge_test1p_replica/PEBBLE_nullspace_planted_m0.2_bias1_seed30003.json",
-      "sha256": "64453aedfe750d17f169d1fe55ebf9e9f885692bcadecf912f5f355670aae73d"
+      "sha256": "c363af01c1d42b90d6fb6ec6008a78ace1bbb6100e7558bc513457031b16461e"
     }
   ],
   "counts": {
     "Primary": {
-      "complete": 0,
-      "incomplete": 10
+      "complete": 10,
+      "incomplete": 0
     },
     "Secondary": {
-      "complete": 0,
-      "incomplete": 3
+      "complete": 3,
+      "incomplete": 0
     },
     "Report-only": {
-      "complete": 0,
-      "incomplete": 20
+      "complete": 20,
+      "incomplete": 0
     },
     "Control": {
-      "complete": 0,
-      "incomplete": 9
+      "complete": 9,
+      "incomplete": 0
     }
   },
   "runs": [
@@ -245,18 +247,18 @@
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21051,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 5.95020151489041,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 5.950201087531677,
       "chi_tau": 0.12631578947368421,
-      "chi_mag": null,
+      "chi_mag": 1.3253887749075286,
       "random_member": {
-        "alpha": 1.2910849452009643,
-        "likelihood_drop": 5.95020138570834,
+        "alpha": 1.2910850644111633,
+        "likelihood_drop": 5.9502004252827305,
         "chi_tau": 0.026315789473684237,
-        "chi_mag": -0.06961344427224958,
+        "chi_mag": -0.06961329030411534,
         "xi_norm": 1.0000009536743164,
-        "perturbation_norm": 1.2910861764755168,
+        "perturbation_norm": 1.2910862956858296,
         "cap_reached": false
       },
       "input_hashes": {
@@ -274,22 +276,22 @@
       },
       "device": "cpu",
       "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_mag": 2
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21052,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.475499259256608,
-      "chi_tau": 0.14210526315789473,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.475497713453455,
+      "chi_tau": 0.13157894736842107,
+      "chi_mag": 15.958544991512468,
       "random_member": {
         "alpha": 1.74515038728714,
-        "likelihood_drop": 9.475498973097729,
+        "likelihood_drop": 9.475496623811551,
         "chi_tau": 0.03157894736842104,
-        "chi_mag": 0.16506838821340608,
+        "chi_mag": 0.16506833421006206,
         "xi_norm": 1.0000001192092896,
         "perturbation_norm": 1.7451505953252777,
         "cap_reached": false
@@ -308,25 +310,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 7,
-      "selected_restart_mag": null
+      "selected_restart_tau": 5,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21053,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.516316037878433,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.516319659868703,
       "chi_tau": 0.08947368421052632,
-      "chi_mag": null,
+      "chi_mag": 19.330296289469498,
       "random_member": {
-        "alpha": 1.386688649653479,
-        "likelihood_drop": 7.516315976838058,
+        "alpha": 1.3866893649092162,
+        "likelihood_drop": 7.516319378312502,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": -0.5564978017727249,
+        "chi_mag": -0.5564978741287092,
         "xi_norm": 0.9999995827674866,
-        "perturbation_norm": 1.3866880710818883,
+        "perturbation_norm": 1.3866887863373272,
         "cap_reached": false
       },
       "input_hashes": {
@@ -344,22 +346,22 @@
       },
       "device": "cpu",
       "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21054,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.211354048531838,
-      "chi_tau": 0.13157894736842107,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.211348971942279,
+      "chi_tau": 0.12631578947368421,
+      "chi_mag": 14.787748913002698,
       "random_member": {
         "alpha": 1.5169247984877074,
-        "likelihood_drop": 9.211349924711456,
+        "likelihood_drop": 9.211348524951987,
         "chi_tau": 0.0368421052631579,
-        "chi_mag": 0.21576599292375143,
+        "chi_mag": 0.2157641832320536,
         "xi_norm": 0.9999999403953552,
         "perturbation_norm": 1.5169247080719437,
         "cap_reached": false
@@ -378,25 +380,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 3,
-      "selected_restart_mag": null
+      "selected_restart_tau": 6,
+      "selected_restart_mag": 6
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21055,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.029061532732696,
-      "chi_tau": 0.1473684210526316,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.02906117789023,
+      "chi_tau": 0.1105263157894737,
+      "chi_mag": 14.834360298758696,
       "random_member": {
-        "alpha": 2.237951636312573,
-        "likelihood_drop": 8.029057970298453,
+        "alpha": 2.2379521131497313,
+        "likelihood_drop": 8.029057842950962,
         "chi_tau": 0.04210526315789476,
-        "chi_mag": 0.15593300067656823,
+        "chi_mag": 0.15593370437401521,
         "xi_norm": 1.0,
-        "perturbation_norm": 2.237951636312573,
+        "perturbation_norm": 2.2379521131497313,
         "cap_reached": false
       },
       "input_hashes": {
@@ -413,25 +415,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 0,
-      "selected_restart_mag": null
+      "selected_restart_tau": 4,
+      "selected_restart_mag": 7
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21056,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.208426931121232,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.208458176006448,
       "chi_tau": 0.14210526315789473,
-      "chi_mag": null,
+      "chi_mag": 14.47868995520476,
       "random_member": {
-        "alpha": 1.670631349085852,
-        "likelihood_drop": 7.208426703648371,
+        "alpha": 1.6706356406202758,
+        "likelihood_drop": 7.208456516217581,
         "chi_tau": 0.05263157894736842,
-        "chi_mag": -0.1423110795674951,
+        "chi_mag": -0.14231207615627106,
         "xi_norm": 1.0000003576278687,
-        "perturbation_norm": 1.6706319465501807,
+        "perturbation_norm": 1.6706362380861393,
         "cap_reached": false
       },
       "input_hashes": {
@@ -449,17 +451,17 @@
       },
       "device": "cpu",
       "selected_restart_tau": 0,
-      "selected_restart_mag": null
+      "selected_restart_mag": 7
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21057,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
+      "incomplete": false,
+      "incomplete_reason": null,
       "epsilon": 7.997247695854251,
       "chi_tau": 0.06842105263157894,
-      "chi_mag": null,
+      "chi_mag": 13.96197854463324,
       "random_member": {
         "alpha": 1.2924109101295471,
         "likelihood_drop": 7.997246611662661,
@@ -484,24 +486,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_mag": 5
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21058,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.908965325831414,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.908963163698823,
       "chi_tau": 0.12105263157894736,
-      "chi_mag": null,
+      "chi_mag": 1.8992927509135615,
       "random_member": {
-        "alpha": 1.2187306284895385,
-        "likelihood_drop": 8.90896318764382,
+        "alpha": 1.2187305092811584,
+        "likelihood_drop": 8.90896186224775,
         "chi_tau": 0.026315789473684237,
-        "chi_mag": 0.10918967244799127,
+        "chi_mag": 0.1091879833284537,
         "xi_norm": 0.9999990463256836,
-        "perturbation_norm": 1.2187294662174395,
+        "perturbation_norm": 1.2187293470091731,
         "cap_reached": false
       },
       "input_hashes": {
@@ -519,24 +521,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21059,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.548934798093346,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.5489359739695265,
       "chi_tau": 0.10526315789473684,
-      "chi_mag": null,
+      "chi_mag": 3.542366406601671,
       "random_member": {
-        "alpha": 1.637630045413971,
-        "likelihood_drop": 7.548932473838462,
+        "alpha": 1.637629926203772,
+        "likelihood_drop": 7.548935366836858,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": -0.325324873480918,
+        "chi_mag": -0.3253247746661856,
         "xi_norm": 1.0,
-        "perturbation_norm": 1.637630045413971,
+        "perturbation_norm": 1.637629926203772,
         "cap_reached": false
       },
       "input_hashes": {
@@ -554,22 +556,22 @@
       },
       "device": "cpu",
       "selected_restart_tau": 3,
-      "selected_restart_mag": null
+      "selected_restart_mag": 6
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
       "seed": 21060,
       "pool": "Primary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 5.562144269222241,
-      "chi_tau": 0.05789473684210528,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 5.562147613760481,
+      "chi_tau": 0.06315789473684208,
+      "chi_mag": 4.56013432745009,
       "random_member": {
         "alpha": 1.298798382282257,
-        "likelihood_drop": 5.5621437342305455,
+        "likelihood_drop": 5.562147258321737,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": 0.07657403513950278,
+        "chi_mag": 0.07657362824764036,
         "xi_norm": 1.0000001192092896,
         "perturbation_norm": 1.2987985371110895,
         "cap_reached": false
@@ -588,25 +590,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 5,
-      "selected_restart_mag": null
+      "selected_restart_tau": 2,
+      "selected_restart_mag": 5
     },
     {
       "experiment": "PEBBLE_nullspace_phase1_m0.2",
       "seed": 12348,
       "pool": "Secondary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.620261605244053,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.620256623924588,
       "chi_tau": 0.0736842105263158,
-      "chi_mag": null,
+      "chi_mag": 20.935453425616164,
       "random_member": {
-        "alpha": 2.1942824125271727,
-        "likelihood_drop": 8.620259130350021,
+        "alpha": 2.1942819356900145,
+        "likelihood_drop": 8.620256288421686,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": 0.40745574272492924,
+        "chi_mag": 0.40745503105027225,
         "xi_norm": 1.000000238418579,
-        "perturbation_norm": 2.1942829356848677,
+        "perturbation_norm": 2.1942824588475958,
         "cap_reached": false
       },
       "input_hashes": {
@@ -624,24 +626,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_phase1_m0.2",
       "seed": 20011,
       "pool": "Secondary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.011601322587182,
-      "chi_tau": 0.04736842105263156,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.01160605385092,
+      "chi_tau": 0.04210526315789476,
+      "chi_mag": 36.15640417758614,
       "random_member": {
-        "alpha": 1.9316385388374329,
-        "likelihood_drop": 9.011600375941782,
+        "alpha": 1.9316392540931702,
+        "likelihood_drop": 9.011605754104735,
         "chi_tau": 0.010526315789473661,
-        "chi_mag": -0.7879519863237974,
+        "chi_mag": -0.7879535196108662,
         "xi_norm": 0.9999983906745911,
-        "perturbation_norm": 1.9316354302024514,
+        "perturbation_norm": 1.9316361454570377,
         "cap_reached": false
       },
       "input_hashes": {
@@ -658,25 +660,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_tau": 4,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_phase1_m0.2",
       "seed": 20012,
       "pool": "Secondary",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.498442068144353,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.498438954652828,
       "chi_tau": 0.1842105263157895,
-      "chi_mag": null,
+      "chi_mag": 3.301816965711426,
       "random_member": {
-        "alpha": 1.5147423148146117,
-        "likelihood_drop": 8.498440361216794,
+        "alpha": 1.5147415995588744,
+        "likelihood_drop": 8.498435965130454,
         "chi_tau": 0.010526315789473661,
-        "chi_mag": 0.0678275653163265,
+        "chi_mag": 0.06782823635072788,
         "xi_norm": 0.9999995231628418,
-        "perturbation_norm": 1.514741592529191,
+        "perturbation_norm": 1.5147408772737947,
         "cap_reached": false
       },
       "input_hashes": {
@@ -694,24 +696,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 5,
-      "selected_restart_mag": null
+      "selected_restart_mag": 6
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21061,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.4181681415343625,
-      "chi_tau": 0.11578947368421055,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.418169414374254,
+      "chi_tau": 0.12631578947368421,
+      "chi_mag": 15.17148701108523,
       "random_member": {
-        "alpha": 1.6702187657356262,
-        "likelihood_drop": 7.418167145535605,
+        "alpha": 1.6702190041542053,
+        "likelihood_drop": 7.418168500475602,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": 0.35085577887890906,
+        "chi_mag": 0.35085551887797095,
         "xi_norm": 1.0000005960464478,
-        "perturbation_norm": 1.6702197612635885,
+        "perturbation_norm": 1.6702199996823097,
         "cap_reached": false
       },
       "input_hashes": {
@@ -728,25 +730,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_tau": 6,
+      "selected_restart_mag": 3
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21062,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 10.57087167430476,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 10.570875249809847,
       "chi_tau": 0.1473684210526316,
-      "chi_mag": null,
+      "chi_mag": 19.0620406466616,
       "random_member": {
-        "alpha": 2.5719951391201903,
-        "likelihood_drop": 10.57087158111274,
+        "alpha": 2.571994185445874,
+        "likelihood_drop": 10.570873773985468,
         "chi_tau": 0.0,
-        "chi_mag": -1.9339248469976056,
+        "chi_mag": -1.933924856149158,
         "xi_norm": 1.000001072883606,
-        "perturbation_norm": 2.5719978985716097,
+        "perturbation_norm": 2.57199694489627,
         "cap_reached": false
       },
       "input_hashes": {
@@ -764,24 +766,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_mag": 4
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21063,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.0515742262768155,
-      "chi_tau": 0.12105263157894736,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.051576786495591,
+      "chi_tau": 0.12631578947368421,
+      "chi_mag": 19.80927370057355,
       "random_member": {
-        "alpha": 1.9232307076454163,
-        "likelihood_drop": 7.051571845024711,
+        "alpha": 1.9232311844825745,
+        "likelihood_drop": 7.051576372153065,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": 0.5381684131443478,
+        "chi_mag": 0.5381676710451657,
         "xi_norm": 1.0000005960464478,
-        "perturbation_norm": 1.9232318539802478,
+        "perturbation_norm": 1.9232323308176902,
         "cap_reached": false
       },
       "input_hashes": {
@@ -798,25 +800,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_tau": 6,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21064,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.311102336168704,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.311098034292959,
       "chi_tau": 0.20526315789473687,
-      "chi_mag": null,
+      "chi_mag": 22.866857802712666,
       "random_member": {
-        "alpha": 1.7021761536598206,
-        "likelihood_drop": 9.311100395487685,
+        "alpha": 1.7021756768226624,
+        "likelihood_drop": 9.311097931414238,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": 0.2108665363738531,
+        "chi_mag": 0.21086575693732001,
         "xi_norm": 1.000000238418579,
-        "perturbation_norm": 1.7021765594902405,
+        "perturbation_norm": 1.7021760826529686,
         "cap_reached": false
       },
       "input_hashes": {
@@ -834,24 +836,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 5,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21065,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.563741614824742,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.563738551642304,
       "chi_tau": 0.14210526315789473,
-      "chi_mag": null,
+      "chi_mag": 10.426842996588526,
       "random_member": {
-        "alpha": 1.883493602274939,
-        "likelihood_drop": 9.563739359284497,
+        "alpha": 1.8834933638563598,
+        "likelihood_drop": 9.563737124152084,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": -0.3243472502708489,
+        "chi_mag": -0.32434774299112235,
         "xi_norm": 1.0000008344650269,
-        "perturbation_norm": 1.8834951739844783,
+        "perturbation_norm": 1.8834949355657002,
         "cap_reached": false
       },
       "input_hashes": {
@@ -868,25 +870,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 7,
-      "selected_restart_mag": null
+      "selected_restart_tau": 1,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21066,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.526999843778349,
-      "chi_tau": 0.09473684210526317,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.526936418889036,
+      "chi_tau": 0.13157894736842107,
+      "chi_mag": 21.239083652711237,
       "random_member": {
-        "alpha": 1.1087631583204711,
-        "likelihood_drop": 8.526999017597205,
+        "alpha": 1.1087573170661926,
+        "likelihood_drop": 8.526935488309064,
         "chi_tau": 0.0368421052631579,
-        "chi_mag": 0.08046532684041097,
+        "chi_mag": 0.08046525183231878,
         "xi_norm": 1.000000238418579,
-        "perturbation_norm": 1.1087634226702079,
+        "perturbation_norm": 1.1087575814145367,
         "cap_reached": false
       },
       "input_hashes": {
@@ -903,25 +905,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 2,
-      "selected_restart_mag": null
+      "selected_restart_tau": 1,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21067,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 11.325385828018096,
-      "chi_tau": 0.09473684210526317,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 11.325380836927591,
+      "chi_tau": 0.1105263157894737,
+      "chi_mag": 19.737066059449837,
       "random_member": {
-        "alpha": 2.348777174947827,
-        "likelihood_drop": 11.325382260799216,
+        "alpha": 2.3487764596939087,
+        "likelihood_drop": 11.325380631130969,
         "chi_tau": 0.03157894736842104,
-        "chi_mag": 0.33348090521434415,
+        "chi_mag": 0.33348002285356415,
         "xi_norm": 1.0000016689300537,
-        "perturbation_norm": 2.3487810948926438,
+        "perturbation_norm": 2.3487803796375317,
         "cap_reached": false
       },
       "input_hashes": {
@@ -938,25 +940,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_tau": 0,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21068,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.645242242965102,
-      "chi_tau": 0.05263157894736842,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.645244736407314,
+      "chi_tau": 0.08421052631578946,
+      "chi_mag": 23.935964637121998,
       "random_member": {
-        "alpha": 1.8724860548963989,
-        "likelihood_drop": 8.64524161908355,
+        "alpha": 1.872486174106598,
+        "likelihood_drop": 8.645244599118442,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": -0.09108980940911238,
+        "chi_mag": -0.09109001918805149,
         "xi_norm": 0.9999999403953552,
-        "perturbation_norm": 1.8724859432875327,
+        "perturbation_norm": 1.8724860624977246,
         "cap_reached": false
       },
       "input_hashes": {
@@ -973,25 +975,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_tau": 4,
+      "selected_restart_mag": 7
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21069,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.930295324807932,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.930302180873699,
       "chi_tau": 0.11578947368421055,
-      "chi_mag": null,
+      "chi_mag": 19.497520006197494,
       "random_member": {
-        "alpha": 1.536006391047522,
-        "likelihood_drop": 7.930294223533366,
+        "alpha": 1.5360071063032592,
+        "likelihood_drop": 7.930301472993094,
         "chi_tau": 0.02105263157894738,
-        "chi_mag": 0.10947290005585941,
+        "chi_mag": 0.1094729994790633,
         "xi_norm": 1.0000009536743164,
-        "perturbation_norm": 1.5360078558973669,
+        "perturbation_norm": 1.5360085711537863,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1008,25 +1010,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 7,
-      "selected_restart_mag": null
+      "selected_restart_tau": 0,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000",
       "seed": 21070,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.728491012380498,
-      "chi_tau": 0.08421052631578946,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.728488942976051,
+      "chi_tau": 0.10526315789473684,
+      "chi_mag": 20.43213689084478,
       "random_member": {
-        "alpha": 1.9203179478645325,
-        "likelihood_drop": 9.728490220719351,
+        "alpha": 1.9203174710273743,
+        "likelihood_drop": 9.728488543969206,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": -0.6045761393658395,
+        "chi_mag": -0.6045765868830308,
         "xi_norm": 0.9999988079071045,
-        "perturbation_norm": 1.9203156586671497,
+        "perturbation_norm": 1.92031518183056,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1043,25 +1045,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_tau": 4,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21071,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.783914511947009,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.783913189097552,
       "chi_tau": 0.08421052631578946,
-      "chi_mag": null,
+      "chi_mag": 27.971756320271083,
       "random_member": {
-        "alpha": 0.8414653837680817,
-        "likelihood_drop": 9.783914227865154,
+        "alpha": 0.8414653241625274,
+        "likelihood_drop": 9.783911489919703,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": -0.3583985399616765,
+        "chi_mag": -0.3583984582886828,
         "xi_norm": 1.0000020265579224,
-        "perturbation_norm": 0.8414670890464215,
+        "perturbation_norm": 0.8414670294407465,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1079,24 +1081,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_mag": 1
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21072,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.053825633122349,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.053823965536868,
       "chi_tau": 0.10526315789473684,
-      "chi_mag": null,
+      "chi_mag": 15.920051524765467,
       "random_member": {
-        "alpha": 1.6849377751350403,
-        "likelihood_drop": 8.053825268435602,
+        "alpha": 1.6849382519721985,
+        "likelihood_drop": 8.053822993665264,
         "chi_tau": 0.010526315789473661,
-        "chi_mag": -0.5521964816224241,
+        "chi_mag": -0.5521945334302139,
         "xi_norm": 1.0000016689300537,
-        "perturbation_norm": 1.6849405871783318,
+        "perturbation_norm": 1.6849410640162858,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1114,24 +1116,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21073,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.203028202047689,
-      "chi_tau": 0.14210526315789473,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.20302649656734,
+      "chi_tau": 0.13684210526315788,
+      "chi_mag": 16.451139262633887,
       "random_member": {
-        "alpha": 2.055430293081372,
-        "likelihood_drop": 9.203026167353883,
+        "alpha": 2.05543076991853,
+        "likelihood_drop": 9.203026280802774,
         "chi_tau": 0.0368421052631579,
-        "chi_mag": -0.19250808822908283,
+        "chi_mag": -0.19250842121043021,
         "xi_norm": 1.0000007152557373,
-        "perturbation_norm": 2.0554317632396817,
+        "perturbation_norm": 2.055432240077181,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1148,23 +1150,23 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_tau": 3,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21074,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 5.723739097591661,
-      "chi_tau": 0.06842105263157894,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 5.723739118767557,
+      "chi_tau": 0.06315789473684208,
+      "chi_mag": 36.31722715940301,
       "random_member": {
         "alpha": 1.5499481558790649,
-        "likelihood_drop": 5.723738802168398,
+        "likelihood_drop": 5.72373684764581,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": -0.2421702406681554,
+        "chi_mag": -0.24217062888554963,
         "xi_norm": 0.9999992251396179,
         "perturbation_norm": 1.5499469548856446,
         "cap_reached": false
@@ -1183,25 +1185,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 0,
-      "selected_restart_mag": null
+      "selected_restart_tau": 6,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21075,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.724134593570625,
-      "chi_tau": 0.08421052631578946,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.724133420944724,
+      "chi_tau": 0.0736842105263158,
+      "chi_mag": 11.17887884335997,
       "random_member": {
-        "alpha": 1.9003641009321655,
-        "likelihood_drop": 7.724133926772737,
+        "alpha": 1.9003644585609436,
+        "likelihood_drop": 7.72413270513681,
         "chi_tau": 0.026315789473684237,
-        "chi_mag": -0.25661870394134745,
+        "chi_mag": -0.2566187124982502,
         "xi_norm": 1.0000004768371582,
-        "perturbation_norm": 1.900365007096383,
+        "perturbation_norm": 1.9003653647253316,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1218,23 +1220,23 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_tau": 7,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21076,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.236693535691659,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.236693836839923,
       "chi_tau": 0.1894736842105263,
-      "chi_mag": null,
+      "chi_mag": 10.203249799013637,
       "random_member": {
         "alpha": 1.8140187859535217,
-        "likelihood_drop": 8.23669171732368,
+        "likelihood_drop": 8.236693394756529,
         "chi_tau": 0.010526315789473661,
-        "chi_mag": 0.10371724960404194,
+        "chi_mag": 0.1037179250657303,
         "xi_norm": 0.9999998211860657,
         "perturbation_norm": 1.8140184615816857,
         "cap_reached": false
@@ -1253,25 +1255,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 7,
-      "selected_restart_mag": null
+      "selected_restart_tau": 1,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21077,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 6.980277647766805,
-      "chi_tau": 0.1526315789473684,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 6.980273723110757,
+      "chi_tau": 0.1631578947368421,
+      "chi_mag": 3.086036494871127,
       "random_member": {
-        "alpha": 1.665067613123938,
-        "likelihood_drop": 6.980275478970029,
+        "alpha": 1.6650672554969788,
+        "likelihood_drop": 6.980272845377385,
         "chi_tau": 0.02105263157894738,
-        "chi_mag": 0.14435539305876333,
+        "chi_mag": 0.14435613368803857,
         "xi_norm": 0.9999997615814209,
-        "perturbation_norm": 1.6650672161408835,
+        "perturbation_norm": 1.6650668585140096,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1288,25 +1290,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 5,
-      "selected_restart_mag": null
+      "selected_restart_tau": 0,
+      "selected_restart_mag": 6
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21078,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.651053484375352,
-      "chi_tau": 0.1842105263157895,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.651058544633049,
+      "chi_tau": 0.19473684210526315,
+      "chi_mag": 16.514871037717587,
       "random_member": {
-        "alpha": 1.4309013485908508,
-        "likelihood_drop": 7.651053254771199,
+        "alpha": 1.4309012293806518,
+        "likelihood_drop": 7.651053259658255,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": 0.11838782781469526,
+        "chi_mag": 0.11838739471242654,
         "xi_norm": 1.000000238418579,
-        "perturbation_norm": 1.4309016897443172,
+        "perturbation_norm": 1.4309015705340897,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1323,25 +1325,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 7,
-      "selected_restart_mag": null
+      "selected_restart_tau": 4,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21079,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.465795028977441,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.4658000898820625,
       "chi_tau": 0.1842105263157895,
-      "chi_mag": null,
+      "chi_mag": 18.55323866602832,
       "random_member": {
-        "alpha": 1.8587422966957092,
-        "likelihood_drop": 7.465792801816519,
+        "alpha": 1.8587434887886047,
+        "likelihood_drop": 7.465799478268906,
         "chi_tau": 0.0,
-        "chi_mag": -0.07173358027433352,
+        "chi_mag": -0.07173376018480582,
         "xi_norm": 1.0000009536743164,
-        "perturbation_norm": 1.8587440693304984,
+        "perturbation_norm": 1.8587452614245308,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1359,24 +1361,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 1,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
       "seed": 21080,
       "pool": "Report-only",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 10.638526107266555,
-      "chi_tau": 0.16842105263157897,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 10.638527451444695,
+      "chi_tau": 0.13157894736842107,
+      "chi_mag": 10.078776332901313,
       "random_member": {
-        "alpha": 1.880965650080725,
-        "likelihood_drop": 10.638525482268093,
+        "alpha": 1.8809651732435668,
+        "likelihood_drop": 10.638525966119573,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": -0.3519363385422807,
+        "chi_mag": -0.35193629237974733,
         "xi_norm": 0.9999995231628418,
-        "perturbation_norm": 1.8809647531664098,
+        "perturbation_norm": 1.880964276329479,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1393,25 +1395,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 0,
-      "selected_restart_mag": null
+      "selected_restart_tau": 6,
+      "selected_restart_mag": 7
     },
     {
       "experiment": "PEBBLE_nullspace_oracle_m0.0",
       "seed": 12345,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 12.35552652308859,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 12.355526962729853,
       "chi_tau": 0.2578947368421053,
-      "chi_mag": null,
+      "chi_mag": 19.01497421883808,
       "random_member": {
-        "alpha": 2.2473913431167603,
-        "likelihood_drop": 12.355525664327672,
+        "alpha": 2.2473915815335204,
+        "likelihood_drop": 12.355526748385074,
         "chi_tau": 0.01578947368421052,
-        "chi_mag": -0.382394839106297,
+        "chi_mag": -0.38239502990598595,
         "xi_norm": 0.9999992251396179,
-        "perturbation_norm": 2.2473896017022454,
+        "perturbation_norm": 2.247389840118821,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1429,24 +1431,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_oracle_m0.0",
       "seed": 20001,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 10.43358013402989,
-      "chi_tau": 0.4,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 10.433579452270523,
+      "chi_tau": 0.3894736842105263,
+      "chi_mag": 10.805066404442993,
       "random_member": {
-        "alpha": 3.295894503591626,
-        "likelihood_drop": 10.433579240893543,
+        "alpha": 3.295894980428784,
+        "likelihood_drop": 10.433579278537053,
         "chi_tau": 0.0052631578947368585,
-        "chi_mag": -0.3308511314465825,
+        "chi_mag": -0.33085023777767475,
         "xi_norm": 1.0000004768371582,
-        "perturbation_norm": 3.2958960751965947,
+        "perturbation_norm": 3.2958965520339802,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1463,25 +1465,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_tau": 2,
+      "selected_restart_mag": 2
     },
     {
       "experiment": "PEBBLE_nullspace_oracle_m0.0",
       "seed": 20002,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 9.29350892764681,
-      "chi_tau": 0.17368421052631577,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 9.29350690665189,
+      "chi_tau": 0.1842105263157895,
+      "chi_mag": 10.192614366634281,
       "random_member": {
-        "alpha": 2.4431639909744263,
-        "likelihood_drop": 9.293508890991944,
+        "alpha": 2.443163752554028,
+        "likelihood_drop": 9.293501729176292,
         "chi_tau": 0.02105263157894738,
-        "chi_mag": 0.05141843325515083,
+        "chi_mag": 0.051418026846082654,
         "xi_norm": 1.0000004768371582,
-        "perturbation_norm": 2.4431651559658007,
+        "perturbation_norm": 2.443164917545289,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1498,25 +1500,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 6,
-      "selected_restart_mag": null
+      "selected_restart_tau": 3,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_planted_m0.2_bias0",
       "seed": 30001,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.996771145988935,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.996772772753431,
       "chi_tau": 0.09473684210526317,
-      "chi_mag": null,
+      "chi_mag": 18.784466071277812,
       "random_member": {
-        "alpha": 1.868925273417517,
-        "likelihood_drop": 8.99676906421871,
+        "alpha": 1.8689256310462952,
+        "likelihood_drop": 8.996770750065963,
         "chi_tau": 0.03157894736842104,
-        "chi_mag": -0.25895405282919803,
+        "chi_mag": -0.2589549330237606,
         "xi_norm": 1.0000003576278687,
-        "perturbation_norm": 1.8689259417972792,
+        "perturbation_norm": 1.8689262994261853,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1534,24 +1536,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 7,
-      "selected_restart_mag": null
+      "selected_restart_mag": 6
     },
     {
       "experiment": "PEBBLE_nullspace_planted_m0.2_bias0",
       "seed": 30002,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 11.97804465266367,
-      "chi_tau": 0.2,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 11.978046912149539,
+      "chi_tau": 0.24736842105263157,
+      "chi_mag": 18.225659472528008,
       "random_member": {
-        "alpha": 2.6792761087417603,
-        "likelihood_drop": 11.97804204596693,
+        "alpha": 2.6792763471585204,
+        "likelihood_drop": 11.978044534875863,
         "chi_tau": 0.02105263157894738,
-        "chi_mag": -0.9106155425742362,
+        "chi_mag": -0.9106154793899783,
         "xi_norm": 1.0,
-        "perturbation_norm": 2.6792761087417603,
+        "perturbation_norm": 2.6792763471585204,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1568,25 +1570,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 2,
-      "selected_restart_mag": null
+      "selected_restart_tau": 0,
+      "selected_restart_mag": 3
     },
     {
       "experiment": "PEBBLE_nullspace_planted_m0.2_bias0",
       "seed": 30003,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.835929269825197,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.835932754514088,
       "chi_tau": 0.12105263157894736,
-      "chi_mag": null,
+      "chi_mag": 0.13267803927563016,
       "random_member": {
-        "alpha": 2.0231133699417114,
-        "likelihood_drop": 8.83592915209529,
+        "alpha": 2.0231138467788696,
+        "likelihood_drop": 8.835930873092053,
         "chi_tau": 0.026315789473684237,
-        "chi_mag": -0.01115448457132473,
+        "chi_mag": -0.011154236093455339,
         "xi_norm": 1.0000001192092896,
-        "perturbation_norm": 2.023113611115619,
+        "perturbation_norm": 2.023114087952834,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1604,24 +1606,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_planted_m0.2_bias1",
       "seed": 30001,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.812740958606801,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.812745484401667,
       "chi_tau": 0.19473684210526315,
-      "chi_mag": null,
+      "chi_mag": 23.33658373629657,
       "random_member": {
-        "alpha": 1.9455563426008666,
-        "likelihood_drop": 7.812740795818343,
+        "alpha": 1.945557296275183,
+        "likelihood_drop": 7.812745308046715,
         "chi_tau": 0.02105263157894738,
-        "chi_mag": -0.09917318943184839,
+        "chi_mag": -0.09917295723752417,
         "xi_norm": 0.9999994039535522,
-        "perturbation_norm": 1.9455551829589197,
+        "perturbation_norm": 1.9455561366326677,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1639,24 +1641,24 @@
       },
       "device": "cpu",
       "selected_restart_tau": 2,
-      "selected_restart_mag": null
+      "selected_restart_mag": 6
     },
     {
       "experiment": "PEBBLE_nullspace_planted_m0.2_bias1",
       "seed": 30002,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 8.285895208940326,
-      "chi_tau": 0.15789473684210525,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 8.285893263342398,
+      "chi_tau": 0.1631578947368421,
+      "chi_mag": 19.947103854975758,
       "random_member": {
-        "alpha": 1.5475499033918823,
-        "likelihood_drop": 8.285893707810658,
+        "alpha": 1.5475506186476196,
+        "likelihood_drop": 8.285891396401723,
         "chi_tau": 0.04210526315789476,
-        "chi_mag": 0.2653861602526817,
+        "chi_mag": 0.26538467474183847,
         "xi_norm": 1.0000005960464478,
-        "perturbation_norm": 1.547550825803505,
+        "perturbation_norm": 1.5475515410596685,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1673,25 +1675,25 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 4,
-      "selected_restart_mag": null
+      "selected_restart_tau": 7,
+      "selected_restart_mag": 0
     },
     {
       "experiment": "PEBBLE_nullspace_planted_m0.2_bias1",
       "seed": 30003,
       "pool": "Control",
-      "incomplete": true,
-      "incomplete_reason": "chi_mag_undefined",
-      "epsilon": 7.171826960007596,
-      "chi_tau": 0.25263157894736843,
-      "chi_mag": null,
+      "incomplete": false,
+      "incomplete_reason": null,
+      "epsilon": 7.171828072770307,
+      "chi_tau": 0.28421052631578947,
+      "chi_mag": 29.0268247668572,
       "random_member": {
-        "alpha": 1.7402082085609436,
-        "likelihood_drop": 7.17182540003887,
+        "alpha": 1.7402085661879028,
+        "likelihood_drop": 7.171827645782201,
         "chi_tau": 0.02105263157894738,
-        "chi_mag": -0.14899670792424047,
+        "chi_mag": -0.1489957750996922,
         "xi_norm": 0.9999991655349731,
-        "perturbation_norm": 1.7402067564180541,
+        "perturbation_norm": 1.7402071140447148,
         "cap_reached": false
       },
       "input_hashes": {
@@ -1708,8 +1710,8 @@
         "scipy": "1.17.1"
       },
       "device": "cpu",
-      "selected_restart_tau": 0,
-      "selected_restart_mag": null
+      "selected_restart_tau": 4,
+      "selected_restart_mag": 0
     }
   ]
 }

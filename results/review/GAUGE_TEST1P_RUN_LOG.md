@@ -57,3 +57,41 @@ Every run in both implementations is marked INCOMPLETE. Stage A gives the
 reason `primary mag at 1×ε has no feasible selected χ`; the replica gives
 `chi_mag_undefined`. These are computation-status facts from the blind records,
 not outcome-based findings.
+
+## Replacement Stage A — 2026-10-06
+
+Array job `12647610` is Stage A and array job `12647611` is the replica. Both
+are 42 tasks at 48:00:00. sacct reported 84/84 COMPLETED, 0 failed and 0
+cancelled. The copied archive contained 42 JSON records and 42 stdout/stderr
+pairs for each job, and no outcome file.
+
+Every record has `incomplete` false, device `cpu`, and versions torch
+`2.14.0+cpu`, numpy `1.26.4`, scipy `1.17.1`. All 252 input hashes in the
+Stage A records match `results/review/GAUGE_TEST1P_MANIFEST.sha256`, and the
+replica's six filename hashes match the same manifest on every task. No
+stdout or stderr contains exit 93 or exit 94. All 84 stderr files are empty.
+Each Stage A stdout prints `incomplete False`. The replica stdout prints the
+pin and the output path; `incomplete` is false in the JSON. Heartbeat job IDs
+inside a log can differ from `12647610` or `12647611` because SLURM assigns an
+element job ID to each array task.
+
+The per-task records are aggregated in population order into
+`results/gauge/test1p_stage_a.json` and
+`results/gauge/test1p_stage_a_replica.json`. Counts are Primary 10/10,
+Secondary 3/3, Report-only 20/20, and Control 9/9 complete in both files.
+The earlier aggregates from `90da4e7` recorded the pre-repair procedure and
+are not used for a verdict.
+
+Clause comparison uses the locked controls that do not read an outcome. The
+co-primary AUROC clauses and the oracle control are not scored: both read E2
+from `train.csv`.
+
+Random-member χ_τ < 0.10 holds on all 42 runs in both implementations. The
+implementations agree on all 42. Random-member χ_mag < 0.10 · σ(v(r̂)) holds
+on all 42 Stage A runs. The replica JSON does not store σ(v(r̂)), so that
+half of the clause is not scored for the replica.
+
+Planted agreement, strict χ(bias 1) > χ(bias 0) on seeds 30001, 30002, and
+30003: both implementations give the same booleans. χ_mag holds on all three
+seeds. χ_τ holds on 30001 and 30003 and does not hold on 30002. The planted
+control therefore does not hold, and the two implementations agree on that.

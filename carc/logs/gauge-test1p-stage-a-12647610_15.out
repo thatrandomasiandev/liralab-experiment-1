@@ -1,0 +1,8 @@
+[startup 2026-10-04T16:25:30-07:00] heartbeat host=d11-39.hpc.usc.edu job=12647629 task=15
+[pin] 2.14.0+cpu 1.26.4 1.17.1
+primary_restart_s_mean 423.26133238249895
+secondary_restart_s_mean 17.335526454919698
+primary_restarts 64
+secondary_restarts 192
+incomplete False
+wrote /project2/biyik_1165/jjt_373/LIRALab-Experiment-1/results/runs/gauge_test1p/PEBBLE_nullspace_stoc_btmatched_acc0.8_fb1000_seed21063.json

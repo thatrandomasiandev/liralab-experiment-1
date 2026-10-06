@@ -2,18 +2,18 @@
   "experiment": "PEBBLE_nullspace_stoc_beta0.25_fb1000",
   "seed": 21079,
   "pool": "Report-only",
-  "incomplete": true,
-  "incomplete_reason": "chi_mag_undefined",
-  "epsilon": 7.465795028977441,
+  "incomplete": false,
+  "incomplete_reason": null,
+  "epsilon": 7.4658000898820625,
   "chi_tau": 0.1842105263157895,
-  "chi_mag": null,
+  "chi_mag": 18.55323866602832,
   "random_member": {
-    "alpha": 1.8587422966957092,
-    "likelihood_drop": 7.465792801816519,
+    "alpha": 1.8587434887886047,
+    "likelihood_drop": 7.465799478268906,
     "chi_tau": 0.0,
-    "chi_mag": -0.07173358027433352,
+    "chi_mag": -0.07173376018480582,
     "xi_norm": 1.0000009536743164,
-    "perturbation_norm": 1.8587440693304984,
+    "perturbation_norm": 1.8587452614245308,
     "cap_reached": false
   },
   "input_hashes": {
@@ -31,5 +31,5 @@
   },
   "device": "cpu",
   "selected_restart_tau": 1,
-  "selected_restart_mag": null
+  "selected_restart_mag": 0
 }

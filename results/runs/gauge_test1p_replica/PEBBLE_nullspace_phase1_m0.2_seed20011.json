@@ -2,18 +2,18 @@
   "experiment": "PEBBLE_nullspace_phase1_m0.2",
   "seed": 20011,
   "pool": "Secondary",
-  "incomplete": true,
-  "incomplete_reason": "chi_mag_undefined",
-  "epsilon": 9.011601322587182,
-  "chi_tau": 0.04736842105263156,
-  "chi_mag": null,
+  "incomplete": false,
+  "incomplete_reason": null,
+  "epsilon": 9.01160605385092,
+  "chi_tau": 0.04210526315789476,
+  "chi_mag": 36.15640417758614,
   "random_member": {
-    "alpha": 1.9316385388374329,
-    "likelihood_drop": 9.011600375941782,
+    "alpha": 1.9316392540931702,
+    "likelihood_drop": 9.011605754104735,
     "chi_tau": 0.010526315789473661,
-    "chi_mag": -0.7879519863237974,
+    "chi_mag": -0.7879535196108662,
     "xi_norm": 0.9999983906745911,
-    "perturbation_norm": 1.9316354302024514,
+    "perturbation_norm": 1.9316361454570377,
     "cap_reached": false
   },
   "input_hashes": {
@@ -30,6 +30,6 @@
     "scipy": "1.17.1"
   },
   "device": "cpu",
-  "selected_restart_tau": 6,
-  "selected_restart_mag": null
+  "selected_restart_tau": 4,
+  "selected_restart_mag": 0
 }

@@ -3,8 +3,8 @@
   "seed": 12348,
   "pool": "secondary",
   "bias1": false,
-  "incomplete": true,
-  "incomplete_reason": "primary mag at 1\u00d7\u03b5 has no feasible selected \u03c7",
+  "incomplete": false,
+  "incomplete_reason": null,
   "input_hashes": {
     "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348/checkpoints/reward_model_190000_0.pt": "940db749e1ca376d659fb225c2139a585d7c4e7bad9f94beb57ea012dc3e4909",
     "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed12348/checkpoints/reward_model_190000_1.pt": "f620bef9eff229f82ff72008367b5487cfaff9c77b9ffbafef319022171df61a",
@@ -22,7 +22,7 @@
   "n_steps": 400,
   "n_restarts": 8,
   "chi_tau": 0.0736842105263158,
-  "chi_mag": null,
+  "chi_mag": 20.9026996599326,
   "epsilon": 8.620257404138515,
   "random_member": {
     "alpha": 1.6897765994062866,
@@ -40,7 +40,7 @@
   "m_abs_reason": null,
   "restart_sd": {
     "chi_tau": 0.009223942967206992,
-    "chi_mag": null
+    "chi_mag": 2.3538824477504052
   },
   "feasibility_counts": {
     "primary": {
@@ -64,19 +64,19 @@
       },
       "mag": {
         "0.5": {
-          "feasible": 0,
+          "feasible": 8,
           "restarts": 8
         },
         "1": {
-          "feasible": 0,
+          "feasible": 8,
           "restarts": 8
         },
         "2": {
-          "feasible": 0,
+          "feasible": 8,
           "restarts": 8
         },
         "4": {
-          "feasible": 0,
+          "feasible": 8,
           "restarts": 8
         }
       }
@@ -84,11 +84,11 @@
     "secondary": {
       "tau": {
         "0.5": {
-          "feasible": 5,
+          "feasible": 8,
           "restarts": 8
         },
         "1": {
-          "feasible": 7,
+          "feasible": 8,
           "restarts": 8
         },
         "2": {
@@ -102,19 +102,19 @@
       },
       "mag": {
         "0.5": {
-          "feasible": 1,
+          "feasible": 8,
           "restarts": 8
         },
         "1": {
-          "feasible": 1,
+          "feasible": 8,
           "restarts": 8
         },
         "2": {
-          "feasible": 1,
+          "feasible": 8,
           "restarts": 8
         },
         "4": {
-          "feasible": 1,
+          "feasible": 8,
           "restarts": 8
         }
       }
@@ -129,39 +129,39 @@
         "4": 0.08421052631578946
       },
       "mag": {
-        "0.5": null,
-        "1": null,
-        "2": null,
-        "4": null
+        "0.5": 19.387336145392986,
+        "1": 20.9026996599326,
+        "2": 24.461467159669972,
+        "4": 31.180171200952813
       }
     },
     "secondary": {
       "32": {
         "tau": {
-          "0.5": 0.0,
-          "1": 0.0,
-          "2": 0.0,
-          "4": 0.0
+          "0.5": 0.12631578947368421,
+          "1": 0.1631578947368421,
+          "2": 0.1526315789473684,
+          "4": 0.15789473684210525
         },
         "mag": {
-          "0.5": 1.4515731834308099e-06,
-          "1": 1.4515731834308099e-06,
-          "2": 1.4515731834308099e-06,
-          "4": 1.4515731834308099e-06
+          "0.5": 3.2050420946538427,
+          "1": 3.8920926809711656,
+          "2": 4.880167701707537,
+          "4": 6.456011910391188
         }
       },
       "64": {
         "tau": {
-          "0.5": 0.0,
+          "0.5": 0.13684210526315788,
           "1": 0.1631578947368421,
           "2": 0.15789473684210525,
           "4": 0.1894736842105263
         },
         "mag": {
-          "0.5": 1.4515731834308099e-06,
-          "1": 1.4515731834308099e-06,
-          "2": 1.4515731834308099e-06,
-          "4": 1.4515731834308099e-06
+          "0.5": 5.62835701647831,
+          "1": 6.517032457335004,
+          "2": 8.057961080402725,
+          "4": 10.449744923908773
         }
       },
       "128": {
@@ -172,10 +172,10 @@
           "4": 0.17894736842105263
         },
         "mag": {
-          "0.5": 1.4515731834308099e-06,
-          "1": 1.4515731834308099e-06,
-          "2": 1.4515731834308099e-06,
-          "4": 1.4515731834308099e-06
+          "0.5": 12.485620871955506,
+          "1": 14.666486464743157,
+          "2": 16.698228958575896,
+          "4": 21.069008771710486
         }
       }
     }
@@ -189,6 +189,7 @@
       "restart": 0,
       "likelihood_drop": 3.304082909768212,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05263157894736842,
       "score_chi_mag": -0.8564155085856218
@@ -201,6 +202,7 @@
       "restart": 1,
       "likelihood_drop": 4.121134506947612,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05263157894736842,
       "score_chi_mag": 0.569958840692351
@@ -213,6 +215,7 @@
       "restart": 2,
       "likelihood_drop": 3.5185561817290534,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.04736842105263156,
       "score_chi_mag": -0.6745332425488755
@@ -225,6 +228,7 @@
       "restart": 3,
       "likelihood_drop": 3.6492265120549945,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05263157894736842,
       "score_chi_mag": 0.9307306430169255
@@ -237,6 +241,7 @@
       "restart": 4,
       "likelihood_drop": 4.040828273165602,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06315789473684208,
       "score_chi_mag": 0.5143499122170319
@@ -249,6 +254,7 @@
       "restart": 5,
       "likelihood_drop": 3.0549489143150907,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06315789473684208,
       "score_chi_mag": -1.6562018314805158
@@ -261,6 +267,7 @@
       "restart": 6,
       "likelihood_drop": 1.1673840870472958,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0736842105263158,
       "score_chi_mag": -1.6765771500080184
@@ -273,6 +280,7 @@
       "restart": 7,
       "likelihood_drop": 3.5519957160694986,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05789473684210528,
       "score_chi_mag": -0.05201308476270228
@@ -283,11 +291,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 0,
-      "likelihood_drop": 124.06141689682816,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 118.1850900234873
+      "likelihood_drop": 4.310124806957745,
+      "feasible": true,
+      "ray_alpha": 0.2548196166744674,
+      "selected": true,
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 19.387336145392986
     },
     {
       "family": "primary",
@@ -295,11 +304,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 1,
-      "likelihood_drop": 126.17782961827952,
-      "feasible": false,
+      "likelihood_drop": 4.3101245204936305,
+      "feasible": true,
+      "ray_alpha": 0.2189929708829368,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 112.08747391140653
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 15.71976698673535
     },
     {
       "family": "primary",
@@ -307,11 +317,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 2,
-      "likelihood_drop": 125.85475568651749,
-      "feasible": false,
+      "likelihood_drop": 4.310127588766321,
+      "feasible": true,
+      "ray_alpha": 0.20778172463087685,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 116.48862453617346
+      "score_chi_tau": 0.04210526315789476,
+      "score_chi_mag": 12.82989230445469
     },
     {
       "family": "primary",
@@ -319,11 +330,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 3,
-      "likelihood_drop": 128.22984740863615,
-      "feasible": false,
+      "likelihood_drop": 4.310118590215396,
+      "feasible": true,
+      "ray_alpha": 0.2429787889122963,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 115.1209883418216
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 19.564111890634642
     },
     {
       "family": "primary",
@@ -331,11 +343,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 4,
-      "likelihood_drop": 130.5936782342169,
-      "feasible": false,
+      "likelihood_drop": 4.310122729635424,
+      "feasible": true,
+      "ray_alpha": 0.2268555983891929,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 111.91197290367838
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 15.896005664393995
     },
     {
       "family": "primary",
@@ -343,11 +356,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 5,
-      "likelihood_drop": 124.29435978053594,
-      "feasible": false,
+      "likelihood_drop": 4.3101199986501655,
+      "feasible": true,
+      "ray_alpha": 0.2219868227830375,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 126.50772563006947
+      "score_chi_tau": 0.05263157894736842,
+      "score_chi_mag": 17.890261668174873
     },
     {
       "family": "primary",
@@ -355,11 +369,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 6,
-      "likelihood_drop": 131.96928808665933,
-      "feasible": false,
+      "likelihood_drop": 4.310128439629253,
+      "feasible": true,
+      "ray_alpha": 0.23171510547308571,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 121.32824414251346
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 16.216468938697325
     },
     {
       "family": "primary",
@@ -367,11 +382,12 @@
       "eps_multiple": 0.5,
       "width": null,
       "restart": 7,
-      "likelihood_drop": 128.05252217547297,
-      "feasible": false,
+      "likelihood_drop": 4.31012394229181,
+      "feasible": true,
+      "ray_alpha": 0.25087861716656334,
       "selected": false,
-      "score_chi_tau": 0.16842105263157897,
-      "score_chi_mag": 113.29386435190992
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 19.879254393665008
     },
     {
       "family": "primary",
@@ -381,6 +397,7 @@
       "restart": 0,
       "likelihood_drop": 6.888281328611981,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05263157894736842,
       "score_chi_mag": -0.6427664111767779
@@ -393,6 +410,7 @@
       "restart": 1,
       "likelihood_drop": 8.199420469460307,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05263157894736842,
       "score_chi_mag": 0.2508515292844251
@@ -405,6 +423,7 @@
       "restart": 2,
       "likelihood_drop": 8.375663754067944,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.04736842105263156,
       "score_chi_mag": -0.7824240966908746
@@ -417,6 +436,7 @@
       "restart": 3,
       "likelihood_drop": 7.887655758877187,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05263157894736842,
       "score_chi_mag": 0.7308553672874467
@@ -429,6 +449,7 @@
       "restart": 4,
       "likelihood_drop": 8.106757763601593,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06315789473684208,
       "score_chi_mag": 0.44285865031776694
@@ -441,6 +462,7 @@
       "restart": 5,
       "likelihood_drop": 8.284616378467916,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06842105263157894,
       "score_chi_mag": -2.0800600264747136
@@ -453,6 +475,7 @@
       "restart": 6,
       "likelihood_drop": 5.618867720084367,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.0736842105263158,
       "score_chi_mag": -1.9304574220623287
@@ -465,6 +488,7 @@
       "restart": 7,
       "likelihood_drop": 7.927096276468163,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06315789473684208,
       "score_chi_mag": -0.2948856201965704
@@ -475,11 +499,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 0,
-      "likelihood_drop": 126.83250317027189,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 118.36767427171782
+      "likelihood_drop": 8.620244225933448,
+      "feasible": true,
+      "ray_alpha": 0.2718866914501632,
+      "selected": true,
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 20.9026996599326
     },
     {
       "family": "primary",
@@ -487,11 +512,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 1,
-      "likelihood_drop": 121.65563208419788,
-      "feasible": false,
+      "likelihood_drop": 8.62025350726286,
+      "feasible": true,
+      "ray_alpha": 0.23162303119897842,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 113.94885010858718
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 16.871405690282252
     },
     {
       "family": "primary",
@@ -499,11 +525,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 2,
-      "likelihood_drop": 127.9190122522525,
-      "feasible": false,
+      "likelihood_drop": 8.620256645628984,
+      "feasible": true,
+      "ray_alpha": 0.23950005322694778,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 119.8324731253984
+      "score_chi_tau": 0.04210526315789476,
+      "score_chi_mag": 15.884727501305571
     },
     {
       "family": "primary",
@@ -511,11 +538,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 3,
-      "likelihood_drop": 130.80389818390154,
-      "feasible": false,
+      "likelihood_drop": 8.620251777404476,
+      "feasible": true,
+      "ray_alpha": 0.26338525116443634,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 110.7119278280239
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 20.878375039258742
     },
     {
       "family": "primary",
@@ -523,11 +551,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 4,
-      "likelihood_drop": 130.38424326543696,
-      "feasible": false,
+      "likelihood_drop": 8.620256292900763,
+      "feasible": true,
+      "ray_alpha": 0.24029248207716591,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 110.9332249226471
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 16.653697860474495
     },
     {
       "family": "primary",
@@ -535,11 +564,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 5,
-      "likelihood_drop": 131.69775079808738,
-      "feasible": false,
+      "likelihood_drop": 8.620255257703533,
+      "feasible": true,
+      "ray_alpha": 0.23641572147607803,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 119.40930774869162
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 18.690936390292137
     },
     {
       "family": "primary",
@@ -547,11 +577,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 6,
-      "likelihood_drop": 125.8892680759172,
-      "feasible": false,
+      "likelihood_drop": 8.620253435421475,
+      "feasible": true,
+      "ray_alpha": 0.240219615398928,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 120.81254430129755
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 17.274219090450806
     },
     {
       "family": "primary",
@@ -559,11 +590,12 @@
       "eps_multiple": 1.0,
       "width": null,
       "restart": 7,
-      "likelihood_drop": 133.11825868619036,
-      "feasible": false,
+      "likelihood_drop": 8.620251401943861,
+      "feasible": true,
+      "ray_alpha": 0.2601083666086197,
       "selected": false,
-      "score_chi_tau": 0.17368421052631577,
-      "score_chi_mag": 121.57611544098168
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 22.122173846494178
     },
     {
       "family": "primary",
@@ -573,6 +605,7 @@
       "restart": 0,
       "likelihood_drop": 15.269095433997066,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0736842105263158,
       "score_chi_mag": -0.3369392415686825
@@ -585,6 +618,7 @@
       "restart": 1,
       "likelihood_drop": 16.14961484444278,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05789473684210528,
       "score_chi_mag": 0.31729690303911795
@@ -597,6 +631,7 @@
       "restart": 2,
       "likelihood_drop": 17.21503693185457,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.04210526315789476,
       "score_chi_mag": -0.638457641599242
@@ -609,6 +644,7 @@
       "restart": 3,
       "likelihood_drop": 15.3566410166207,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05789473684210528,
       "score_chi_mag": 1.510165728099631
@@ -621,6 +657,7 @@
       "restart": 4,
       "likelihood_drop": 15.899784351826952,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06315789473684208,
       "score_chi_mag": 1.0861022998063419
@@ -633,6 +670,7 @@
       "restart": 5,
       "likelihood_drop": 17.154807156506777,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06842105263157894,
       "score_chi_mag": -2.1474243780876563
@@ -645,6 +683,7 @@
       "restart": 6,
       "likelihood_drop": 14.408224032397627,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.07894736842105265,
       "score_chi_mag": -2.2573855658828332
@@ -657,6 +696,7 @@
       "restart": 7,
       "likelihood_drop": 15.919986591214538,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.06315789473684208,
       "score_chi_mag": 0.19173452419428116
@@ -667,11 +707,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 0,
-      "likelihood_drop": 152.2834740224173,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 122.0028376796605
+      "likelihood_drop": 17.240509905932953,
+      "feasible": true,
+      "ray_alpha": 0.30255527794361115,
+      "selected": true,
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 24.461467159669972
     },
     {
       "family": "primary",
@@ -679,11 +720,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 1,
-      "likelihood_drop": 130.91048393519702,
-      "feasible": false,
+      "likelihood_drop": 17.240513025023077,
+      "feasible": true,
+      "ray_alpha": 0.25636477768421173,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 112.08055641655068
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 19.372440329969855
     },
     {
       "family": "primary",
@@ -691,11 +733,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 2,
-      "likelihood_drop": 138.65753935146728,
-      "feasible": false,
+      "likelihood_drop": 17.240508721335118,
+      "feasible": true,
+      "ray_alpha": 0.25557734072208405,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 117.00100433747363
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 17.049033577120973
     },
     {
       "family": "primary",
@@ -703,11 +746,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 3,
-      "likelihood_drop": 140.40375298625366,
-      "feasible": false,
+      "likelihood_drop": 17.24051181842748,
+      "feasible": true,
+      "ray_alpha": 0.2841693311929703,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 115.35194766180598
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 24.087734822807178
     },
     {
       "family": "primary",
@@ -715,11 +759,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 4,
-      "likelihood_drop": 167.26115827655929,
-      "feasible": false,
+      "likelihood_drop": 17.240514288986887,
+      "feasible": true,
+      "ray_alpha": 0.2731531113377059,
       "selected": false,
-      "score_chi_tau": 0.16842105263157897,
-      "score_chi_mag": 113.70860848107014
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 20.379388653496072
     },
     {
       "family": "primary",
@@ -727,11 +772,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 5,
-      "likelihood_drop": 131.53647589469284,
-      "feasible": false,
+      "likelihood_drop": 17.240507868503087,
+      "feasible": true,
+      "ray_alpha": 0.2555144280186141,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 127.57310804269801
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 21.75481600713183
     },
     {
       "family": "primary",
@@ -739,11 +785,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 6,
-      "likelihood_drop": 137.82183039101295,
-      "feasible": false,
+      "likelihood_drop": 17.24050636548037,
+      "feasible": true,
+      "ray_alpha": 0.27787260711102135,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 120.40300262261212
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 20.977978390308664
     },
     {
       "family": "primary",
@@ -751,11 +798,12 @@
       "eps_multiple": 2.0,
       "width": null,
       "restart": 7,
-      "likelihood_drop": 134.82576258287588,
-      "feasible": false,
+      "likelihood_drop": 17.240509510744815,
+      "feasible": true,
+      "ray_alpha": 0.28224514424709923,
       "selected": false,
-      "score_chi_tau": 0.17368421052631577,
-      "score_chi_mag": 119.54343730554663
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 24.013352999495034
     },
     {
       "family": "primary",
@@ -765,6 +813,7 @@
       "restart": 0,
       "likelihood_drop": 32.77832834180806,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.10526315789473684,
       "score_chi_mag": 0.7225735331227146
@@ -777,6 +826,7 @@
       "restart": 1,
       "likelihood_drop": 34.09943385661401,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.08421052631578946,
       "score_chi_mag": 0.5094177687449495
@@ -789,6 +839,7 @@
       "restart": 2,
       "likelihood_drop": 33.42471880818702,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.08421052631578946,
       "score_chi_mag": -0.7481683665383123
@@ -801,6 +852,7 @@
       "restart": 3,
       "likelihood_drop": 33.33329566471669,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.05789473684210528,
       "score_chi_mag": 2.0868867447260886
@@ -813,6 +865,7 @@
       "restart": 4,
       "likelihood_drop": 34.163090200248476,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0736842105263158,
       "score_chi_mag": 1.4877924169442185
@@ -825,6 +878,7 @@
       "restart": 5,
       "likelihood_drop": 31.97555778314934,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.08947368421052632,
       "score_chi_mag": -1.6212555381694287
@@ -837,6 +891,7 @@
       "restart": 6,
       "likelihood_drop": 33.385025557092874,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.08421052631578946,
       "score_chi_mag": -2.919098895898898
@@ -849,6 +904,7 @@
       "restart": 7,
       "likelihood_drop": 34.19431473912505,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.07894736842105265,
       "score_chi_mag": -0.45530064837077333
@@ -859,11 +915,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 0,
-      "likelihood_drop": 152.24779527308755,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 119.58715098249641
+      "likelihood_drop": 34.48102465840596,
+      "feasible": true,
+      "ray_alpha": 0.35804398357868195,
+      "selected": true,
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 31.180171200952813
     },
     {
       "family": "primary",
@@ -871,11 +928,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 1,
-      "likelihood_drop": 152.84592789980633,
-      "feasible": false,
+      "likelihood_drop": 34.48102656558463,
+      "feasible": true,
+      "ray_alpha": 0.296382799744606,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 113.73817109082316
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 23.75491639524074
     },
     {
       "family": "primary",
@@ -883,11 +941,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 2,
-      "likelihood_drop": 146.3371701823985,
-      "feasible": false,
+      "likelihood_drop": 34.48102260500313,
+      "feasible": true,
+      "ray_alpha": 0.29179979860782623,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 115.78236147243675
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 20.68917905452981
     },
     {
       "family": "primary",
@@ -895,11 +954,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 3,
-      "likelihood_drop": 139.94805503813495,
-      "feasible": false,
+      "likelihood_drop": 34.48101512861764,
+      "feasible": true,
+      "ray_alpha": 0.32651256024746544,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 110.54072705746614
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 27.61198816727564
     },
     {
       "family": "primary",
@@ -907,11 +967,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 4,
-      "likelihood_drop": 154.7674702031032,
-      "feasible": false,
+      "likelihood_drop": 34.48102415692311,
+      "feasible": true,
+      "ray_alpha": 0.3149578720331192,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 109.05519067066585
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 24.10285285972438
     },
     {
       "family": "primary",
@@ -919,11 +980,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 5,
-      "likelihood_drop": 155.16831913885636,
-      "feasible": false,
+      "likelihood_drop": 34.481024711395705,
+      "feasible": true,
+      "ray_alpha": 0.29230286180973053,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 129.9033966733914
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 26.439562778011584
     },
     {
       "family": "primary",
@@ -931,11 +993,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 6,
-      "likelihood_drop": 149.5803528042539,
-      "feasible": false,
+      "likelihood_drop": 34.481025069279866,
+      "feasible": true,
+      "ray_alpha": 0.31365565955547936,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 122.11617998803322
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 25.06747134254553
     },
     {
       "family": "primary",
@@ -943,11 +1006,12 @@
       "eps_multiple": 4.0,
       "width": null,
       "restart": 7,
-      "likelihood_drop": 152.60819012535995,
-      "feasible": false,
+      "likelihood_drop": 34.48102210626659,
+      "feasible": true,
+      "ray_alpha": 0.32591353356747277,
       "selected": false,
-      "score_chi_tau": 0.17368421052631577,
-      "score_chi_mag": 120.49932939047054
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 29.34572923795976
     },
     {
       "family": "secondary",
@@ -957,7 +1021,8 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
     },
@@ -967,11 +1032,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 12.231860985080559,
-      "feasible": false,
+      "likelihood_drop": 4.310126447453811,
+      "feasible": true,
+      "ray_alpha": 0.9326735436907256,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": -0.16908538492292102
+      "score_chi_tau": 0.13157894736842107,
+      "score_chi_mag": -0.26825026533341223
     },
     {
       "family": "secondary",
@@ -979,11 +1045,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 23.295522899843803,
-      "feasible": false,
+      "likelihood_drop": 4.3101286630294595,
+      "feasible": true,
+      "ray_alpha": 0.8474998772144318,
       "selected": false,
-      "score_chi_tau": 0.17368421052631577,
-      "score_chi_mag": -0.5321166224569502
+      "score_chi_tau": 0.11578947368421055,
+      "score_chi_mag": -0.5049470735819135
     },
     {
       "family": "secondary",
@@ -991,11 +1058,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 18.79139483871215,
-      "feasible": false,
+      "likelihood_drop": 4.310122860842952,
+      "feasible": true,
+      "ray_alpha": 0.8920266926288605,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": -0.8586194859027518
+      "score_chi_tau": 0.12631578947368421,
+      "score_chi_mag": -0.8274271185085205
     },
     {
       "family": "secondary",
@@ -1003,11 +1071,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 20.15856130821915,
-      "feasible": false,
+      "likelihood_drop": 4.310128142720927,
+      "feasible": true,
+      "ray_alpha": 0.8707860410204376,
       "selected": false,
-      "score_chi_tau": 0.20526315789473687,
-      "score_chi_mag": -2.426982175989192
+      "score_chi_tau": 0.13157894736842107,
+      "score_chi_mag": -1.9467429118946118
     },
     {
       "family": "secondary",
@@ -1015,11 +1084,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 20.96867053537555,
-      "feasible": false,
+      "likelihood_drop": 4.3101266586163405,
+      "feasible": true,
+      "ray_alpha": 0.8728664219379425,
       "selected": false,
-      "score_chi_tau": 0.2,
-      "score_chi_mag": -1.939831942869759
+      "score_chi_tau": 0.14210526315789473,
+      "score_chi_mag": -1.8372856003158287
     },
     {
       "family": "secondary",
@@ -1027,11 +1097,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 6,
-      "likelihood_drop": 14.392818726671777,
-      "feasible": false,
+      "likelihood_drop": 4.310126443669716,
+      "feasible": true,
+      "ray_alpha": 0.9167052805423737,
       "selected": false,
-      "score_chi_tau": 0.16842105263157897,
-      "score_chi_mag": -1.0790332973640666
+      "score_chi_tau": 0.13684210526315788,
+      "score_chi_mag": -1.1061764595502925
     },
     {
       "family": "secondary",
@@ -1039,11 +1110,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 7,
-      "likelihood_drop": 29.71377349994016,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1842105263157895,
-      "score_chi_mag": -0.6335103725053077
+      "likelihood_drop": 4.310126994833624,
+      "feasible": true,
+      "ray_alpha": 0.8417871296405792,
+      "selected": true,
+      "score_chi_tau": 0.12631578947368421,
+      "score_chi_mag": -0.8121153384534914
     },
     {
       "family": "secondary",
@@ -1053,7 +1125,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -1063,11 +1136,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 219.80546359087612,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 16.372993338265026
+      "likelihood_drop": 4.3101228848009185,
+      "feasible": true,
+      "ray_alpha": 0.621289998292923,
+      "selected": true,
+      "score_chi_tau": 0.04736842105263156,
+      "score_chi_mag": 3.2050420946538427
     },
     {
       "family": "secondary",
@@ -1075,11 +1149,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 219.15713023028786,
-      "feasible": false,
+      "likelihood_drop": 4.310125510424157,
+      "feasible": true,
+      "ray_alpha": 0.6245469748964751,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.68420825576058
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 3.2365520363377396
     },
     {
       "family": "secondary",
@@ -1087,11 +1162,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 216.97927136493865,
-      "feasible": false,
+      "likelihood_drop": 4.310127443202148,
+      "feasible": true,
+      "ray_alpha": 0.617320984601065,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 16.772610659175726
+      "score_chi_tau": 0.04736842105263156,
+      "score_chi_mag": 3.219828522372511
     },
     {
       "family": "secondary",
@@ -1099,11 +1175,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 208.0366108798848,
-      "feasible": false,
+      "likelihood_drop": 4.310125781028077,
+      "feasible": true,
+      "ray_alpha": 0.6264975965013946,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.00511389201369
+      "score_chi_tau": 0.05263157894736842,
+      "score_chi_mag": 3.3062830934367913
     },
     {
       "family": "secondary",
@@ -1111,11 +1188,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 209.63083854542123,
-      "feasible": false,
+      "likelihood_drop": 4.310125637470335,
+      "feasible": true,
+      "ray_alpha": 0.6266169846057892,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 16.389017720559693
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 3.409323709661704
     },
     {
       "family": "secondary",
@@ -1123,11 +1201,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 6,
-      "likelihood_drop": 208.2768601285137,
-      "feasible": false,
+      "likelihood_drop": 4.310126604096581,
+      "feasible": true,
+      "ray_alpha": 0.6237915456285918,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 16.511337760144784
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 3.329168831591426
     },
     {
       "family": "secondary",
@@ -1135,11 +1214,12 @@
       "eps_multiple": 0.5,
       "width": 32,
       "restart": 7,
-      "likelihood_drop": 219.72313756894698,
-      "feasible": false,
+      "likelihood_drop": 4.310125428670474,
+      "feasible": true,
+      "ray_alpha": 0.6198640167713165,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 16.714158450686178
+      "score_chi_tau": 0.05263157894736842,
+      "score_chi_mag": 3.2906582744695907
     },
     {
       "family": "secondary",
@@ -1149,7 +1229,8 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
     },
@@ -1159,11 +1240,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 13.594945396912806,
-      "feasible": false,
+      "likelihood_drop": 8.62025395943563,
+      "feasible": true,
+      "ray_alpha": 0.9660681188097442,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": -1.22859228715172
+      "score_chi_tau": 0.14210526315789473,
+      "score_chi_mag": -1.2105051463099183
     },
     {
       "family": "secondary",
@@ -1171,11 +1253,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 21.775761770830798,
-      "feasible": false,
+      "likelihood_drop": 8.620248371097148,
+      "feasible": true,
+      "ray_alpha": 0.9124980866899932,
       "selected": false,
-      "score_chi_tau": 0.16842105263157897,
-      "score_chi_mag": 0.0923705356649478
+      "score_chi_tau": 0.14210526315789473,
+      "score_chi_mag": -0.027895319482709624
     },
     {
       "family": "secondary",
@@ -1183,11 +1266,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 19.411990317924406,
-      "feasible": false,
+      "likelihood_drop": 8.620255585635292,
+      "feasible": true,
+      "ray_alpha": 0.9287095963945831,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": -0.8575834022807083
+      "score_chi_tau": 0.13157894736842107,
+      "score_chi_mag": -0.8018858110026184
     },
     {
       "family": "secondary",
@@ -1195,11 +1279,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 26.991597287344803,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.20526315789473687,
-      "score_chi_mag": -3.2379729851617878
+      "likelihood_drop": 8.620253998807968,
+      "feasible": true,
+      "ray_alpha": 0.8882310092440093,
+      "selected": true,
+      "score_chi_tau": 0.1631578947368421,
+      "score_chi_mag": -2.626853655986663
     },
     {
       "family": "secondary",
@@ -1207,11 +1292,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 22.171447985704745,
-      "feasible": false,
+      "likelihood_drop": 8.620250984719974,
+      "feasible": true,
+      "ray_alpha": 0.9134790003299713,
       "selected": false,
-      "score_chi_tau": 0.20526315789473687,
-      "score_chi_mag": -1.9710806498170044
+      "score_chi_tau": 0.1473684210526316,
+      "score_chi_mag": -1.8938567135939923
     },
     {
       "family": "secondary",
@@ -1219,11 +1305,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 6,
-      "likelihood_drop": 17.102464283018563,
-      "feasible": false,
+      "likelihood_drop": 8.620257015517936,
+      "feasible": true,
+      "ray_alpha": 0.939207404851004,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": -1.7717912036749794
+      "score_chi_tau": 0.1473684210526316,
+      "score_chi_mag": -1.6982338294271457
     },
     {
       "family": "secondary",
@@ -1231,11 +1318,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 7,
-      "likelihood_drop": 33.48837789914636,
-      "feasible": false,
+      "likelihood_drop": 8.620254669468054,
+      "feasible": true,
+      "ray_alpha": 0.8689111769199371,
       "selected": false,
-      "score_chi_tau": 0.1894736842105263,
-      "score_chi_mag": -0.07440934893336326
+      "score_chi_tau": 0.14210526315789473,
+      "score_chi_mag": -0.5039765620978187
     },
     {
       "family": "secondary",
@@ -1245,7 +1333,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -1255,11 +1344,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 221.97234621568816,
-      "feasible": false,
+      "likelihood_drop": 8.620251959618642,
+      "feasible": true,
+      "ray_alpha": 0.6536326706409454,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 16.52185749433955
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 3.843000378960065
     },
     {
       "family": "secondary",
@@ -1267,11 +1357,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 221.57005314595955,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.799953078303275
+      "likelihood_drop": 8.620251539862508,
+      "feasible": true,
+      "ray_alpha": 0.6574583351612091,
+      "selected": true,
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 3.8920926809711656
     },
     {
       "family": "secondary",
@@ -1279,11 +1370,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 219.33874144539078,
-      "feasible": false,
+      "likelihood_drop": 8.620254012557425,
+      "feasible": true,
+      "ray_alpha": 0.6517768800249542,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 16.912421019626343
+      "score_chi_tau": 0.05789473684210528,
+      "score_chi_mag": 3.9091019036125214
     },
     {
       "family": "secondary",
@@ -1291,11 +1383,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 210.92248339221737,
-      "feasible": false,
+      "likelihood_drop": 8.620251548982495,
+      "feasible": true,
+      "ray_alpha": 0.6601976454257965,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.113921142428573
+      "score_chi_tau": 0.05263157894736842,
+      "score_chi_mag": 3.9629678683930987
     },
     {
       "family": "secondary",
@@ -1303,11 +1396,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 212.6089754418138,
-      "feasible": false,
+      "likelihood_drop": 8.620256328971763,
+      "feasible": true,
+      "ray_alpha": 0.6594448387622833,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.615720641816637
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 4.100796280480106
     },
     {
       "family": "secondary",
@@ -1315,11 +1409,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 6,
-      "likelihood_drop": 211.50309037731097,
-      "feasible": false,
+      "likelihood_drop": 8.620255245365072,
+      "feasible": true,
+      "ray_alpha": 0.657276064157486,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 16.764941644101725
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 4.041973852583707
     },
     {
       "family": "secondary",
@@ -1327,11 +1422,12 @@
       "eps_multiple": 1.0,
       "width": 32,
       "restart": 7,
-      "likelihood_drop": 222.36123136332412,
-      "feasible": false,
+      "likelihood_drop": 8.62025144536868,
+      "feasible": true,
+      "ray_alpha": 0.6537651717653716,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 16.865993305566334
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 3.96899570984006
     },
     {
       "family": "secondary",
@@ -1341,7 +1437,8 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
     },
@@ -1351,11 +1448,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 19.965417880277712,
-      "feasible": false,
-      "selected": false,
+      "likelihood_drop": 17.24051178263055,
+      "feasible": true,
+      "ray_alpha": 0.9845949113359893,
+      "selected": true,
       "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": -1.2741745659700765
+      "score_chi_mag": -1.273514327586783
     },
     {
       "family": "secondary",
@@ -1363,11 +1461,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 33.617980210926575,
-      "feasible": false,
+      "likelihood_drop": 17.240512263996038,
+      "feasible": true,
+      "ray_alpha": 0.9322235286226714,
       "selected": false,
-      "score_chi_tau": 0.19473684210526315,
-      "score_chi_mag": -0.2030294825659933
+      "score_chi_tau": 0.17368421052631577,
+      "score_chi_mag": -0.374468475421482
     },
     {
       "family": "secondary",
@@ -1375,11 +1474,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 29.943266380681123,
-      "feasible": false,
+      "likelihood_drop": 17.240510921670392,
+      "feasible": true,
+      "ray_alpha": 0.9409576952457428,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 0.11723003023351275
+      "score_chi_tau": 0.1473684210526316,
+      "score_chi_mag": -0.042655943012851694
     },
     {
       "family": "secondary",
@@ -1387,11 +1487,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 33.35961851108122,
-      "feasible": false,
+      "likelihood_drop": 17.24050964413462,
+      "feasible": true,
+      "ray_alpha": 0.926295667886734,
       "selected": false,
-      "score_chi_tau": 0.2,
-      "score_chi_mag": -2.3940908874923768
+      "score_chi_tau": 0.1526315789473684,
+      "score_chi_mag": -2.135656457373292
     },
     {
       "family": "secondary",
@@ -1399,11 +1500,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 36.543968748597536,
-      "feasible": false,
+      "likelihood_drop": 17.2405121302849,
+      "feasible": true,
+      "ray_alpha": 0.9217577874651397,
       "selected": false,
-      "score_chi_tau": 0.1894736842105263,
-      "score_chi_mag": -1.8094476019328471
+      "score_chi_tau": 0.16842105263157897,
+      "score_chi_mag": -1.7545987568757404
     },
     {
       "family": "secondary",
@@ -1411,23 +1513,25 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 6,
-      "likelihood_drop": 27.38162638471232,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.19473684210526315,
-      "score_chi_mag": -2.5725087927062518
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 2.0,
-      "width": 32,
-      "restart": 7,
-      "likelihood_drop": 42.32630427335776,
-      "feasible": false,
+      "likelihood_drop": 17.240509892772792,
+      "feasible": true,
+      "ray_alpha": 0.9488428533068145,
       "selected": false,
       "score_chi_tau": 0.17894736842105263,
-      "score_chi_mag": -0.5510580922655208
+      "score_chi_mag": -2.5046938153635594
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 2.0,
+      "width": 32,
+      "restart": 7,
+      "likelihood_drop": 17.240508124689953,
+      "feasible": true,
+      "ray_alpha": 0.9025956690311432,
+      "selected": false,
+      "score_chi_tau": 0.14210526315789473,
+      "score_chi_mag": -0.7663175118735897
     },
     {
       "family": "secondary",
@@ -1437,7 +1541,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -1447,11 +1552,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 227.13911384280834,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.765995416623646
+      "likelihood_drop": 17.240507288293387,
+      "feasible": true,
+      "ray_alpha": 0.697530061006546,
+      "selected": true,
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 4.880167701707537
     },
     {
       "family": "secondary",
@@ -1459,11 +1565,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 226.68438784601773,
-      "feasible": false,
+      "likelihood_drop": 17.24051011669343,
+      "feasible": true,
+      "ray_alpha": 0.7012933790683746,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 17.01054967873928
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 4.948316439524474
     },
     {
       "family": "secondary",
@@ -1471,11 +1578,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 224.62104229597827,
-      "feasible": false,
+      "likelihood_drop": 17.240514545436994,
+      "feasible": true,
+      "ray_alpha": 0.69680866598992,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 17.208885493030486
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 5.00839949854676
     },
     {
       "family": "secondary",
@@ -1483,11 +1591,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 215.90137791839754,
-      "feasible": false,
+      "likelihood_drop": 17.240514528760187,
+      "feasible": true,
+      "ray_alpha": 0.7044905126085723,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 16.263356139281257
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 4.97353904608447
     },
     {
       "family": "secondary",
@@ -1495,11 +1604,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 219.09152584691748,
-      "feasible": false,
+      "likelihood_drop": 17.240504285010175,
+      "feasible": true,
+      "ray_alpha": 0.7023449242115021,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 16.932026239008906
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 5.159098672485092
     },
     {
       "family": "secondary",
@@ -1507,11 +1617,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 6,
-      "likelihood_drop": 216.53684431651027,
-      "feasible": false,
+      "likelihood_drop": 17.24050406321345,
+      "feasible": true,
+      "ray_alpha": 0.7010078728199005,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 16.78006272205885
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 5.014254135321481
     },
     {
       "family": "secondary",
@@ -1519,11 +1630,12 @@
       "eps_multiple": 2.0,
       "width": 32,
       "restart": 7,
-      "likelihood_drop": 227.36110196146922,
-      "feasible": false,
+      "likelihood_drop": 17.240503954828654,
+      "feasible": true,
+      "ray_alpha": 0.696956068277359,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 17.025641062504803
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 4.992347896593602
     },
     {
       "family": "secondary",
@@ -1533,7 +1645,8 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
     },
@@ -1543,11 +1656,12 @@
       "eps_multiple": 4.0,
       "width": 32,
       "restart": 1,
-      "likelihood_drop": 44.77293311177917,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.17368421052631577,
-      "score_chi_mag": -2.2896686075774504
+      "likelihood_drop": 34.481023821406566,
+      "feasible": true,
+      "ray_alpha": 0.9685921967029572,
+      "selected": true,
+      "score_chi_tau": 0.15789473684210525,
+      "score_chi_mag": -2.231033741578253
     },
     {
       "family": "secondary",
@@ -1555,11 +1669,12 @@
       "eps_multiple": 4.0,
       "width": 32,
       "restart": 2,
-      "likelihood_drop": 51.570589063546436,
-      "feasible": false,
+      "likelihood_drop": 34.4810179865061,
+      "feasible": true,
+      "ray_alpha": 0.9540764391422272,
       "selected": false,
-      "score_chi_tau": 0.2368421052631579,
-      "score_chi_mag": 1.2679116806513164
+      "score_chi_tau": 0.2210526315789474,
+      "score_chi_mag": 0.7982321148570399
     },
     {
       "family": "secondary",
@@ -1567,11 +1682,12 @@
       "eps_multiple": 4.0,
       "width": 32,
       "restart": 3,
-      "likelihood_drop": 53.49247081976743,
-      "feasible": false,
+      "likelihood_drop": 34.48102403152264,
+      "feasible": true,
+      "ray_alpha": 0.9484883248796905,
       "selected": false,
-      "score_chi_tau": 0.23157894736842105,
-      "score_chi_mag": -0.2269705984524908
+      "score_chi_tau": 0.2,
+      "score_chi_mag": -0.5287643744325159
     },
     {
       "family": "secondary",
@@ -1579,11 +1695,12 @@
       "eps_multiple": 4.0,
       "width": 32,
       "restart": 4,
-      "likelihood_drop": 48.883281538707834,
-      "feasible": false,
+      "likelihood_drop": 34.4810195894524,
+      "feasible": true,
+      "ray_alpha": 0.9556787908068145,
       "selected": false,
       "score_chi_tau": 0.20526315789473687,
-      "score_chi_mag": -1.62949985195303
+      "score_chi_mag": -1.6348592135286761
     },
     {
       "family": "secondary",
@@ -1591,323 +1708,350 @@
       "eps_multiple": 4.0,
       "width": 32,
       "restart": 5,
-      "likelihood_drop": 52.74646004470203,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.20526315789473687,
-      "score_chi_mag": -1.8620992623044152
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 6,
-      "likelihood_drop": 46.831660107182,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.21052631578947367,
-      "score_chi_mag": -1.1587465059139959
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 7,
-      "likelihood_drop": 55.14226890547023,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.19473684210526315,
-      "score_chi_mag": -1.073764623925383
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 0,
-      "likelihood_drop": -2.573386041149206e-06,
+      "likelihood_drop": 34.48102809309687,
       "feasible": true,
-      "selected": true,
-      "score_chi_tau": 0.0,
-      "score_chi_mag": 1.4515731834308099e-06
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 1,
-      "likelihood_drop": 236.67612861089117,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 17.13640069940839
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 2,
-      "likelihood_drop": 236.39993306712313,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 17.348924853745636
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 3,
-      "likelihood_drop": 234.1104708393126,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 17.542975672258606
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 4,
-      "likelihood_drop": 226.20577419921892,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 16.64458354834153
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 5,
-      "likelihood_drop": 228.8047444801365,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 17.3071648386639
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 6,
-      "likelihood_drop": 226.87499168952615,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 16.902363965962067
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 4.0,
-      "width": 32,
-      "restart": 7,
-      "likelihood_drop": 237.90371746447283,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 17.41885577238294
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 0,
-      "likelihood_drop": -1.312262014607768e-06,
-      "feasible": true,
-      "selected": true,
-      "score_chi_tau": 0.0,
-      "score_chi_mag": -2.3152164239093054e-06
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 1,
-      "likelihood_drop": 5.183435094479478,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 4.4299066262166225
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 2,
-      "likelihood_drop": 5.7588973524940315,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 1.4141475450495324
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 3,
-      "likelihood_drop": 5.395232717350709,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": -0.26817556822056154
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 4,
-      "likelihood_drop": 4.611523337964499,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 0.1909199859887245
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 5,
-      "likelihood_drop": 9.50425799285047,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 0.9454935592013172
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 6,
-      "likelihood_drop": 4.428538657184376,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 0.9386967964887631
-    },
-    {
-      "family": "secondary",
-      "objective": "tau",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 7,
-      "likelihood_drop": 4.42921398925759,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 0.29393538058570456
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 0,
-      "likelihood_drop": -2.573386041149206e-06,
-      "feasible": true,
-      "selected": true,
-      "score_chi_tau": 0.0,
-      "score_chi_mag": 1.4515731834308099e-06
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 1,
-      "likelihood_drop": 281.8733569859073,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 27.458973274301883
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 2,
-      "likelihood_drop": 283.5142949350079,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 30.384000920988996
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 3,
-      "likelihood_drop": 283.8850268376798,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 30.34635346979502
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 4,
-      "likelihood_drop": 282.8620502879166,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 29.655858128550157
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 5,
-      "likelihood_drop": 285.13957570897423,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 31.18465534171937
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 6,
-      "likelihood_drop": 281.92514244861445,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 29.011052750881326
-    },
-    {
-      "family": "secondary",
-      "objective": "mag",
-      "eps_multiple": 0.5,
-      "width": 64,
-      "restart": 7,
-      "likelihood_drop": 283.2075978814288,
-      "feasible": false,
+      "ray_alpha": 0.9503909647464752,
       "selected": false,
       "score_chi_tau": 0.16842105263157897,
-      "score_chi_mag": 29.541365043463543
+      "score_chi_mag": -1.8285370250914603
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 6,
+      "likelihood_drop": 34.481019379980154,
+      "feasible": true,
+      "ray_alpha": 0.9627211391925812,
+      "selected": false,
+      "score_chi_tau": 0.20526315789473687,
+      "score_chi_mag": -1.2563520806586546
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 7,
+      "likelihood_drop": 34.481025562455144,
+      "feasible": true,
+      "ray_alpha": 0.9419837892046417,
+      "selected": false,
+      "score_chi_tau": 0.17368421052631577,
+      "score_chi_mag": -1.1721354115231168
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 0,
+      "likelihood_drop": -2.573386041149206e-06,
+      "feasible": true,
+      "ray_alpha": 1.0,
+      "selected": false,
+      "score_chi_tau": 0.0,
+      "score_chi_mag": 1.4515731834308099e-06
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 1,
+      "likelihood_drop": 34.48102097889307,
+      "feasible": true,
+      "ray_alpha": 0.7514722049227203,
+      "selected": true,
+      "score_chi_tau": 0.10526315789473684,
+      "score_chi_mag": 6.456011910391188
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 2,
+      "likelihood_drop": 34.48102437852269,
+      "feasible": true,
+      "ray_alpha": 0.7551921308031524,
+      "selected": false,
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 6.562745188668648
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 3,
+      "likelihood_drop": 34.48102741143255,
+      "feasible": true,
+      "ray_alpha": 0.7520192563524688,
+      "selected": false,
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 6.6444643515323865
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 4,
+      "likelihood_drop": 34.481020901084165,
+      "feasible": true,
+      "ray_alpha": 0.7578518688678741,
+      "selected": false,
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 6.509156027392477
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 5,
+      "likelihood_drop": 34.48101569985364,
+      "feasible": true,
+      "ray_alpha": 0.756362110376358,
+      "selected": false,
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 6.771282516713184
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 6,
+      "likelihood_drop": 34.48102876909259,
+      "feasible": true,
+      "ray_alpha": 0.7551831901064361,
+      "selected": false,
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 6.493046272273565
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 4.0,
+      "width": 32,
+      "restart": 7,
+      "likelihood_drop": 34.48102155531629,
+      "feasible": true,
+      "ray_alpha": 0.7508808076372588,
+      "selected": false,
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 6.580409108916667
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 0,
+      "likelihood_drop": -1.312262014607768e-06,
+      "feasible": true,
+      "ray_alpha": 1.0,
+      "selected": false,
+      "score_chi_tau": 0.0,
+      "score_chi_mag": -2.3152164239093054e-06
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 1,
+      "likelihood_drop": 4.310126995985385,
+      "feasible": true,
+      "ray_alpha": 0.9906583726397002,
+      "selected": false,
+      "score_chi_tau": 0.12631578947368421,
+      "score_chi_mag": 4.272970631434861
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 2,
+      "likelihood_drop": 4.310128679878417,
+      "feasible": true,
+      "ray_alpha": 0.9865093529224396,
+      "selected": false,
+      "score_chi_tau": 0.13157894736842107,
+      "score_chi_mag": 1.337255841655617
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 3,
+      "likelihood_drop": 4.310124140221873,
+      "feasible": true,
+      "ray_alpha": 0.9900354444980621,
+      "selected": false,
+      "score_chi_tau": 0.12105263157894736,
+      "score_chi_mag": -0.27889067648538735
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 4,
+      "likelihood_drop": 4.310120819338678,
+      "feasible": true,
+      "ray_alpha": 0.9970176517963409,
+      "selected": false,
+      "score_chi_tau": 0.12631578947368421,
+      "score_chi_mag": 0.18541023277621171
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 5,
+      "likelihood_drop": 4.31012820780164,
+      "feasible": true,
+      "ray_alpha": 0.955890566110611,
+      "selected": false,
+      "score_chi_tau": 0.12105263157894736,
+      "score_chi_mag": 0.7565860285598962
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 6,
+      "likelihood_drop": 4.310121444998742,
+      "feasible": true,
+      "ray_alpha": 0.998884648083731,
+      "selected": false,
+      "score_chi_tau": 0.1473684210526316,
+      "score_chi_mag": 0.9332474750789164
+    },
+    {
+      "family": "secondary",
+      "objective": "tau",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 7,
+      "likelihood_drop": 4.310122007930872,
+      "feasible": true,
+      "ray_alpha": 0.9988254606723785,
+      "selected": true,
+      "score_chi_tau": 0.13684210526315788,
+      "score_chi_mag": 0.2905870895371745
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 0,
+      "likelihood_drop": -2.573386041149206e-06,
+      "feasible": true,
+      "ray_alpha": 1.0,
+      "selected": false,
+      "score_chi_tau": 0.0,
+      "score_chi_mag": 1.4515731834308099e-06
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 1,
+      "likelihood_drop": 4.310124690947674,
+      "feasible": true,
+      "ray_alpha": 0.59518101811409,
+      "selected": false,
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 4.668033701110074
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 2,
+      "likelihood_drop": 4.310122493585581,
+      "feasible": true,
+      "ray_alpha": 0.5989259183397735,
+      "selected": false,
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 5.373392403904928
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 3,
+      "likelihood_drop": 4.310124039185467,
+      "feasible": true,
+      "ray_alpha": 0.5945540964603424,
+      "selected": false,
+      "score_chi_tau": 0.06315789473684208,
+      "score_chi_mag": 5.238718736258944
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 4,
+      "likelihood_drop": 4.310126101698259,
+      "feasible": true,
+      "ray_alpha": 0.594966977833792,
+      "selected": false,
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 4.977267710992157
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 5,
+      "likelihood_drop": 4.310122705140174,
+      "feasible": true,
+      "ray_alpha": 0.6004035770893097,
+      "selected": true,
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 5.62835701647831
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 6,
+      "likelihood_drop": 4.31012416316922,
+      "feasible": true,
+      "ray_alpha": 0.5937596261492217,
+      "selected": false,
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 4.753418135080684
+    },
+    {
+      "family": "secondary",
+      "objective": "mag",
+      "eps_multiple": 0.5,
+      "width": 64,
+      "restart": 7,
+      "likelihood_drop": 4.310124748867878,
+      "feasible": true,
+      "ray_alpha": 0.6026289761066437,
+      "selected": false,
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 5.424801853291539
     },
     {
       "family": "secondary",
@@ -1917,6 +2061,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -1927,11 +2072,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 1,
-      "likelihood_drop": 8.728908313280115,
-      "feasible": false,
+      "likelihood_drop": 8.620249627237612,
+      "feasible": true,
+      "ray_alpha": 0.9990577399721587,
       "selected": false,
       "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 4.800102900539732
+      "score_chi_mag": 4.782462671439708
     },
     {
       "family": "secondary",
@@ -1939,11 +2085,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 2,
-      "likelihood_drop": 8.77866737696263,
-      "feasible": false,
+      "likelihood_drop": 8.620255936632063,
+      "feasible": true,
+      "ray_alpha": 0.9987812340259552,
       "selected": false,
       "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 1.4355536770518071
+      "score_chi_mag": 1.4282086340367321
     },
     {
       "family": "secondary",
@@ -1951,11 +2098,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 3,
-      "likelihood_drop": 8.629951324336545,
-      "feasible": false,
+      "likelihood_drop": 8.620253771756822,
+      "feasible": true,
+      "ray_alpha": 0.9999282658100128,
       "selected": false,
       "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 0.006411966573411476
+      "score_chi_mag": 0.006193957051245036
     },
     {
       "family": "secondary",
@@ -1965,6 +2113,7 @@
       "restart": 4,
       "likelihood_drop": 8.617496289723945,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1473684210526316,
       "score_chi_mag": 0.30576136219481675
@@ -1975,11 +2124,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 5,
-      "likelihood_drop": 9.774736211574194,
-      "feasible": false,
+      "likelihood_drop": 8.620249452702595,
+      "feasible": true,
+      "ray_alpha": 0.9913850724688018,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 0.6408086980955048
+      "score_chi_tau": 0.13684210526315788,
+      "score_chi_mag": 0.6096036089701258
     },
     {
       "family": "secondary",
@@ -1989,6 +2139,7 @@
       "restart": 6,
       "likelihood_drop": 8.483240117298152,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.1631578947368421,
       "score_chi_mag": 0.16472474683093807
@@ -2001,6 +2152,7 @@
       "restart": 7,
       "likelihood_drop": 8.19311903570376,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.14210526315789473,
       "score_chi_mag": 0.03160527752193509
@@ -2013,7 +2165,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -2023,11 +2176,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 1,
-      "likelihood_drop": 283.5319423536328,
-      "feasible": false,
+      "likelihood_drop": 8.620250200841312,
+      "feasible": true,
+      "ray_alpha": 0.625293225049063,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 27.882390204870617
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 5.598483327145695
     },
     {
       "family": "secondary",
@@ -2035,11 +2189,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 2,
-      "likelihood_drop": 285.1899951320771,
-      "feasible": false,
+      "likelihood_drop": 8.620251975796819,
+      "feasible": true,
+      "ray_alpha": 0.6283569037905181,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 30.47393074223082
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 6.361814636743324
     },
     {
       "family": "secondary",
@@ -2047,11 +2202,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 3,
-      "likelihood_drop": 285.8912388241758,
-      "feasible": false,
+      "likelihood_drop": 8.620250433252622,
+      "feasible": true,
+      "ray_alpha": 0.6243571937075103,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 30.099371642558786
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 6.134523291142349
     },
     {
       "family": "secondary",
@@ -2059,11 +2215,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 4,
-      "likelihood_drop": 287.64398970692923,
-      "feasible": false,
+      "likelihood_drop": 8.620243473594073,
+      "feasible": true,
+      "ray_alpha": 0.6251714527606964,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 29.533409546988572
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 5.818310259025997
     },
     {
       "family": "secondary",
@@ -2071,11 +2228,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 5,
-      "likelihood_drop": 287.69422587398606,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 30.96550634630576
+      "likelihood_drop": 8.62025703083718,
+      "feasible": true,
+      "ray_alpha": 0.6292384564867461,
+      "selected": true,
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 6.517032457335004
     },
     {
       "family": "secondary",
@@ -2083,11 +2241,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 6,
-      "likelihood_drop": 284.1035096315701,
-      "feasible": false,
+      "likelihood_drop": 8.62025079839718,
+      "feasible": true,
+      "ray_alpha": 0.6246457397937775,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 29.10906983432927
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 5.715894821979811
     },
     {
       "family": "secondary",
@@ -2095,11 +2254,12 @@
       "eps_multiple": 1.0,
       "width": 64,
       "restart": 7,
-      "likelihood_drop": 288.447788137064,
-      "feasible": false,
+      "likelihood_drop": 8.620243949800667,
+      "feasible": true,
+      "ray_alpha": 0.6288965046405792,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 29.656876969939937
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 6.286011846671437
     },
     {
       "family": "secondary",
@@ -2109,6 +2269,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -2121,6 +2282,7 @@
       "restart": 1,
       "likelihood_drop": 16.598000981802343,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.13157894736842107,
       "score_chi_mag": 4.223288899995103
@@ -2133,6 +2295,7 @@
       "restart": 2,
       "likelihood_drop": 17.115901642841393,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.16842105263157897,
       "score_chi_mag": 1.5806454951144513
@@ -2145,6 +2308,7 @@
       "restart": 3,
       "likelihood_drop": 17.160354626906766,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.17894736842105263,
       "score_chi_mag": -0.11443861635511787
@@ -2157,6 +2321,7 @@
       "restart": 4,
       "likelihood_drop": 16.70311305081765,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.13684210526315788,
       "score_chi_mag": 0.4127040789883143
@@ -2169,6 +2334,7 @@
       "restart": 5,
       "likelihood_drop": 16.99432856527487,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.15789473684210525,
       "score_chi_mag": 0.733671523810429
@@ -2181,6 +2347,7 @@
       "restart": 6,
       "likelihood_drop": 15.63646683942737,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.17894736842105263,
       "score_chi_mag": -0.07522674276786034
@@ -2193,6 +2360,7 @@
       "restart": 7,
       "likelihood_drop": 15.077755499992435,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1631578947368421,
       "score_chi_mag": -1.0942911420723291
@@ -2205,7 +2373,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -2215,11 +2384,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 1,
-      "likelihood_drop": 291.4236232271561,
-      "feasible": false,
+      "likelihood_drop": 17.240500935505153,
+      "feasible": true,
+      "ray_alpha": 0.6647737920275176,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 28.44602251370594
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 7.058517463783632
     },
     {
       "family": "secondary",
@@ -2227,11 +2397,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 2,
-      "likelihood_drop": 290.8969722168129,
-      "feasible": false,
+      "likelihood_drop": 17.240503305605202,
+      "feasible": true,
+      "ray_alpha": 0.6693429648867095,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 29.818437363861904
+      "score_chi_tau": 0.1105263157894737,
+      "score_chi_mag": 7.568585253852531
     },
     {
       "family": "secondary",
@@ -2239,11 +2410,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 3,
-      "likelihood_drop": 288.4757771880105,
-      "feasible": false,
+      "likelihood_drop": 17.240504852179754,
+      "feasible": true,
+      "ray_alpha": 0.6674053966999054,
       "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 30.22154831602772
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 7.765974723255534
     },
     {
       "family": "secondary",
@@ -2251,11 +2423,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 4,
-      "likelihood_drop": 292.99247140320085,
-      "feasible": false,
+      "likelihood_drop": 17.240512572928466,
+      "feasible": true,
+      "ray_alpha": 0.66593137383461,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 29.877962294819575
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 7.35861927574623
     },
     {
       "family": "secondary",
@@ -2263,11 +2436,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 5,
-      "likelihood_drop": 293.6733226345165,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 31.220768740028582
+      "likelihood_drop": 17.240508332714896,
+      "feasible": true,
+      "ray_alpha": 0.6695819795122588,
+      "selected": true,
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 8.057961080402725
     },
     {
       "family": "secondary",
@@ -2275,11 +2449,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 6,
-      "likelihood_drop": 290.06670917567646,
-      "feasible": false,
+      "likelihood_drop": 17.2405123631368,
+      "feasible": true,
+      "ray_alpha": 0.6664629876604522,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 28.791773288620377
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 7.069719645173501
     },
     {
       "family": "secondary",
@@ -2287,11 +2462,12 @@
       "eps_multiple": 2.0,
       "width": 64,
       "restart": 7,
-      "likelihood_drop": 293.41611106032974,
-      "feasible": false,
+      "likelihood_drop": 17.24050016953261,
+      "feasible": true,
+      "ray_alpha": 0.6688178479662383,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 29.73187068724024
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 7.720051527563223
     },
     {
       "family": "secondary",
@@ -2301,6 +2477,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -2313,6 +2490,7 @@
       "restart": 1,
       "likelihood_drop": 32.89608103809806,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.13684210526315788,
       "score_chi_mag": 3.1369484658264124
@@ -2325,6 +2503,7 @@
       "restart": 2,
       "likelihood_drop": 30.347969052407365,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1842105263157895,
       "score_chi_mag": 1.3611877041505416
@@ -2337,6 +2516,7 @@
       "restart": 3,
       "likelihood_drop": 33.44841874615905,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.20526315789473687,
       "score_chi_mag": 0.9445028652738934
@@ -2349,6 +2529,7 @@
       "restart": 4,
       "likelihood_drop": 31.084195676364857,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.15789473684210525,
       "score_chi_mag": -0.046721888046270976
@@ -2361,6 +2542,7 @@
       "restart": 5,
       "likelihood_drop": 33.759955233393285,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.1894736842105263,
       "score_chi_mag": 1.2833820332361547
@@ -2373,6 +2555,7 @@
       "restart": 6,
       "likelihood_drop": 31.870590750468708,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.2,
       "score_chi_mag": -0.7889865701695644
@@ -2385,6 +2568,7 @@
       "restart": 7,
       "likelihood_drop": 30.54926476484924,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.17894736842105263,
       "score_chi_mag": -0.41721500409537526
@@ -2397,7 +2581,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -2407,11 +2592,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 1,
-      "likelihood_drop": 302.1423287728164,
-      "feasible": false,
+      "likelihood_drop": 34.481027341586454,
+      "feasible": true,
+      "ray_alpha": 0.7163248360157013,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 28.669541019139125
+      "score_chi_tau": 0.1105263157894737,
+      "score_chi_mag": 9.220328461196099
     },
     {
       "family": "secondary",
@@ -2419,11 +2605,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 2,
-      "likelihood_drop": 302.02205691480106,
-      "feasible": false,
+      "likelihood_drop": 34.48102498986219,
+      "feasible": true,
+      "ray_alpha": 0.7202710807314361,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 29.3026624837346
+      "score_chi_tau": 0.12105263157894736,
+      "score_chi_mag": 9.52700553134054
     },
     {
       "family": "secondary",
@@ -2431,11 +2618,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 3,
-      "likelihood_drop": 301.75924201597877,
-      "feasible": false,
+      "likelihood_drop": 34.48101315148803,
+      "feasible": true,
+      "ray_alpha": 0.7170821130266631,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 29.973095457248824
+      "score_chi_tau": 0.09999999999999998,
+      "score_chi_mag": 9.739522770930888
     },
     {
       "family": "secondary",
@@ -2443,11 +2631,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 4,
-      "likelihood_drop": 304.5690997101828,
-      "feasible": false,
+      "likelihood_drop": 34.48102006523287,
+      "feasible": true,
+      "ray_alpha": 0.717172771692276,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 29.37559615058356
+      "score_chi_tau": 0.10526315789473684,
+      "score_chi_mag": 9.332630107637689
     },
     {
       "family": "secondary",
@@ -2455,11 +2644,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 5,
-      "likelihood_drop": 303.2911716781377,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 31.410224372616597
+      "likelihood_drop": 34.48102336022839,
+      "feasible": true,
+      "ray_alpha": 0.7215581834307159,
+      "selected": true,
+      "score_chi_tau": 0.10526315789473684,
+      "score_chi_mag": 10.449744923908773
     },
     {
       "family": "secondary",
@@ -2467,11 +2657,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 6,
-      "likelihood_drop": 302.7896145150863,
-      "feasible": false,
+      "likelihood_drop": 34.48102631853767,
+      "feasible": true,
+      "ray_alpha": 0.7179369628420318,
       "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 28.848416177096986
+      "score_chi_tau": 0.11578947368421055,
+      "score_chi_mag": 9.119796123065912
     },
     {
       "family": "secondary",
@@ -2479,11 +2670,12 @@
       "eps_multiple": 4.0,
       "width": 64,
       "restart": 7,
-      "likelihood_drop": 302.46874563267954,
-      "feasible": false,
+      "likelihood_drop": 34.48102403388937,
+      "feasible": true,
+      "ray_alpha": 0.7190084755420685,
       "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 30.196978528384683
+      "score_chi_tau": 0.10526315789473684,
+      "score_chi_mag": 10.070548596288306
     },
     {
       "family": "secondary",
@@ -2493,6 +2685,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -2505,6 +2698,7 @@
       "restart": 1,
       "likelihood_drop": 4.2820250679702525,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.10526315789473684,
       "score_chi_mag": 1.3981823346583635
@@ -2515,11 +2709,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 2,
-      "likelihood_drop": 4.376977578581986,
-      "feasible": false,
+      "likelihood_drop": 4.310128227626038,
+      "feasible": true,
+      "ray_alpha": 0.9993468224993194,
       "selected": false,
       "score_chi_tau": 0.11578947368421055,
-      "score_chi_mag": 1.1618627450053882
+      "score_chi_mag": 1.1583107276684323
     },
     {
       "family": "secondary",
@@ -2529,6 +2724,7 @@
       "restart": 3,
       "likelihood_drop": 4.268726116651706,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1473684210526316,
       "score_chi_mag": 1.0548786697300354
@@ -2541,6 +2737,7 @@
       "restart": 4,
       "likelihood_drop": 4.273864764095947,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.13157894736842107,
       "score_chi_mag": -0.13149583298147505
@@ -2553,6 +2750,7 @@
       "restart": 5,
       "likelihood_drop": 4.116344822162105,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.13684210526315788,
       "score_chi_mag": 0.7011953710224841
@@ -2563,11 +2761,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 6,
-      "likelihood_drop": 4.687316413372329,
-      "feasible": false,
+      "likelihood_drop": 4.3101269149164665,
+      "feasible": true,
+      "ray_alpha": 0.9963289201250518,
       "selected": false,
       "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 0.5674742475555679
+      "score_chi_mag": 0.5520566305903571
     },
     {
       "family": "secondary",
@@ -2575,11 +2774,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 7,
-      "likelihood_drop": 4.469047272829684,
-      "feasible": false,
+      "likelihood_drop": 4.310125013504944,
+      "feasible": true,
+      "ray_alpha": 0.998440951108023,
       "selected": false,
       "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": -0.4191127419311389
+      "score_chi_mag": -0.42024377292485937
     },
     {
       "family": "secondary",
@@ -2589,7 +2789,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -2599,11 +2800,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 1,
-      "likelihood_drop": 424.11033184762664,
-      "feasible": false,
+      "likelihood_drop": 4.310125159101148,
+      "feasible": true,
+      "ray_alpha": 0.5387212336063385,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 75.11691675142136
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 10.524333721422598
     },
     {
       "family": "secondary",
@@ -2611,11 +2813,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 2,
-      "likelihood_drop": 414.2574159623529,
-      "feasible": false,
+      "likelihood_drop": 4.310126164602437,
+      "feasible": true,
+      "ray_alpha": 0.5431396663179839,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 83.56616125049095
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 11.957777064426347
     },
     {
       "family": "secondary",
@@ -2623,11 +2826,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 3,
-      "likelihood_drop": 413.7372662721124,
-      "feasible": false,
+      "likelihood_drop": 4.310121599313206,
+      "feasible": true,
+      "ray_alpha": 0.5483346283435822,
       "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 73.7935171439047
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 10.963461156947483
     },
     {
       "family": "secondary",
@@ -2635,11 +2839,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 4,
-      "likelihood_drop": 418.31378494554144,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 85.38138991968088
+      "likelihood_drop": 4.31012207334814,
+      "feasible": true,
+      "ray_alpha": 0.5458500087252105,
+      "selected": true,
+      "score_chi_tau": 0.09999999999999998,
+      "score_chi_mag": 12.485620871955506
     },
     {
       "family": "secondary",
@@ -2647,11 +2852,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 5,
-      "likelihood_drop": 439.64669170068294,
-      "feasible": false,
+      "likelihood_drop": 4.310124553973139,
+      "feasible": true,
+      "ray_alpha": 0.5404527485370636,
       "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 82.76894752469542
+      "score_chi_tau": 0.06842105263157894,
+      "score_chi_mag": 12.113927585226952
     },
     {
       "family": "secondary",
@@ -2659,11 +2865,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 6,
-      "likelihood_drop": 422.11343759591983,
-      "feasible": false,
+      "likelihood_drop": 4.310126145557163,
+      "feasible": true,
+      "ray_alpha": 0.5524567067614043,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 78.95318397887094
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 12.235658162799256
     },
     {
       "family": "secondary",
@@ -2671,11 +2878,12 @@
       "eps_multiple": 0.5,
       "width": 128,
       "restart": 7,
-      "likelihood_drop": 420.32324554093,
-      "feasible": false,
+      "likelihood_drop": 4.3101265714722246,
+      "feasible": true,
+      "ray_alpha": 0.5407062470903838,
       "selected": false,
-      "score_chi_tau": 0.12105263157894736,
-      "score_chi_mag": 81.39787277407498
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 11.651613010001372
     },
     {
       "family": "secondary",
@@ -2685,6 +2893,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -2695,11 +2904,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 1,
-      "likelihood_drop": 8.845596353424725,
-      "feasible": false,
+      "likelihood_drop": 8.620251600550091,
+      "feasible": true,
+      "ray_alpha": 0.9982246458530426,
       "selected": false,
       "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 2.0978673726374932
+      "score_chi_mag": 2.083328526396217
     },
     {
       "family": "secondary",
@@ -2709,6 +2919,7 @@
       "restart": 2,
       "likelihood_drop": 8.546691653744944,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.12631578947368421,
       "score_chi_mag": 1.355029557269793
@@ -2721,6 +2932,7 @@
       "restart": 3,
       "likelihood_drop": 8.586072930366228,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1526315789473684,
       "score_chi_mag": 1.218930567522703
@@ -2733,6 +2945,7 @@
       "restart": 4,
       "likelihood_drop": 8.4264352076856,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1473684210526316,
       "score_chi_mag": -0.4662832328966946
@@ -2745,6 +2958,7 @@
       "restart": 5,
       "likelihood_drop": 7.982002048583652,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.13684210526315788,
       "score_chi_mag": 1.1235743854716436
@@ -2757,6 +2971,7 @@
       "restart": 6,
       "likelihood_drop": 8.609414455501067,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.1526315789473684,
       "score_chi_mag": 0.3227634589667989
@@ -2769,6 +2984,7 @@
       "restart": 7,
       "likelihood_drop": 8.332004693790225,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.15789473684210525,
       "score_chi_mag": -0.6809692158090783
@@ -2781,7 +2997,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -2791,11 +3008,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 1,
-      "likelihood_drop": 414.9200717384677,
-      "feasible": false,
+      "likelihood_drop": 8.620252426290492,
+      "feasible": true,
+      "ray_alpha": 0.5625694692125762,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 74.74826735903224
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 11.99303330029309
     },
     {
       "family": "secondary",
@@ -2803,11 +3021,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 2,
-      "likelihood_drop": 426.2966158055407,
-      "feasible": false,
+      "likelihood_drop": 8.620253743966245,
+      "feasible": true,
+      "ray_alpha": 0.5661843717089141,
       "selected": false,
-      "score_chi_tau": 0.1473684210526316,
-      "score_chi_mag": 84.81212651903925
+      "score_chi_tau": 0.09999999999999998,
+      "score_chi_mag": 13.878110978466948
     },
     {
       "family": "secondary",
@@ -2815,11 +3034,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 3,
-      "likelihood_drop": 425.6302389128545,
-      "feasible": false,
+      "likelihood_drop": 8.62024814149278,
+      "feasible": true,
+      "ray_alpha": 0.5667034685611725,
       "selected": false,
-      "score_chi_tau": 0.12105263157894736,
-      "score_chi_mag": 77.07200144174247
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 12.832829360525936
     },
     {
       "family": "secondary",
@@ -2827,11 +3047,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 4,
-      "likelihood_drop": 420.04727363899013,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.1631578947368421,
-      "score_chi_mag": 86.71907561952337
+      "likelihood_drop": 8.620249568136515,
+      "feasible": true,
+      "ray_alpha": 0.5702086389055694,
+      "selected": true,
+      "score_chi_tau": 0.10526315789473684,
+      "score_chi_mag": 14.666486464743157
     },
     {
       "family": "secondary",
@@ -2839,11 +3060,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 5,
-      "likelihood_drop": 431.18547538683777,
-      "feasible": false,
+      "likelihood_drop": 8.620252540159328,
+      "feasible": true,
+      "ray_alpha": 0.5652585327625275,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 80.62741630908536
+      "score_chi_tau": 0.07894736842105265,
+      "score_chi_mag": 13.480185463979408
     },
     {
       "family": "secondary",
@@ -2851,11 +3073,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 6,
-      "likelihood_drop": 429.42889833005097,
-      "feasible": false,
+      "likelihood_drop": 8.620247751660273,
+      "feasible": true,
+      "ray_alpha": 0.5717919766893829,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 78.9115475354656
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 13.614280632688741
     },
     {
       "family": "secondary",
@@ -2863,11 +3086,12 @@
       "eps_multiple": 1.0,
       "width": 128,
       "restart": 7,
-      "likelihood_drop": 417.9456164068084,
-      "feasible": false,
+      "likelihood_drop": 8.62024707400353,
+      "feasible": true,
+      "ray_alpha": 0.5654138028612579,
       "selected": false,
-      "score_chi_tau": 0.12105263157894736,
-      "score_chi_mag": 79.21974409842231
+      "score_chi_tau": 0.0736842105263158,
+      "score_chi_mag": 13.027062086806472
     },
     {
       "family": "secondary",
@@ -2877,6 +3101,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -2889,6 +3114,7 @@
       "restart": 1,
       "likelihood_drop": 16.92468328979396,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.14210526315789473,
       "score_chi_mag": 2.5089921658856458
@@ -2901,6 +3127,7 @@
       "restart": 2,
       "likelihood_drop": 17.23422251458247,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1473684210526316,
       "score_chi_mag": 1.3228335518055676
@@ -2913,6 +3140,7 @@
       "restart": 3,
       "likelihood_drop": 17.230863563708766,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1631578947368421,
       "score_chi_mag": 1.5890785013756936
@@ -2925,6 +3153,7 @@
       "restart": 4,
       "likelihood_drop": 16.693997786151087,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1526315789473684,
       "score_chi_mag": -0.5744156067853652
@@ -2937,6 +3166,7 @@
       "restart": 5,
       "likelihood_drop": 15.409432377482602,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.15789473684210525,
       "score_chi_mag": 0.06029904979733658
@@ -2949,6 +3179,7 @@
       "restart": 6,
       "likelihood_drop": 16.6932133100766,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1631578947368421,
       "score_chi_mag": -0.5671633640984286
@@ -2961,6 +3192,7 @@
       "restart": 7,
       "likelihood_drop": 15.52858017678534,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.16842105263157897,
       "score_chi_mag": -0.4937923222310072
@@ -2973,7 +3205,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -2983,11 +3216,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 1,
-      "likelihood_drop": 435.91437161883323,
-      "feasible": false,
+      "likelihood_drop": 17.240510060041615,
+      "feasible": true,
+      "ray_alpha": 0.6004641354084015,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 74.37498814346115
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 14.78664430944181
     },
     {
       "family": "secondary",
@@ -2995,11 +3229,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 2,
-      "likelihood_drop": 431.5010386074715,
-      "feasible": false,
+      "likelihood_drop": 17.240504645444204,
+      "feasible": true,
+      "ray_alpha": 0.5950934588900054,
       "selected": false,
-      "score_chi_tau": 0.1526315789473684,
-      "score_chi_mag": 83.26457538288008
+      "score_chi_tau": 0.10526315789473684,
+      "score_chi_mag": 15.927586750425446
     },
     {
       "family": "secondary",
@@ -3007,11 +3242,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 3,
-      "likelihood_drop": 425.6093433356469,
-      "feasible": false,
+      "likelihood_drop": 17.240503669256313,
+      "feasible": true,
+      "ray_alpha": 0.6016286313524688,
       "selected": false,
-      "score_chi_tau": 0.12631578947368421,
-      "score_chi_mag": 75.76668377294268
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 15.253655544917196
     },
     {
       "family": "secondary",
@@ -3019,11 +3255,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 4,
-      "likelihood_drop": 432.2800862373034,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 84.19725083656547
+      "likelihood_drop": 17.24050686975376,
+      "feasible": true,
+      "ray_alpha": 0.6016860902300323,
+      "selected": true,
+      "score_chi_tau": 0.1105263157894737,
+      "score_chi_mag": 16.698228958575896
     },
     {
       "family": "secondary",
@@ -3031,11 +3268,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 5,
-      "likelihood_drop": 435.69026083196906,
-      "feasible": false,
+      "likelihood_drop": 17.24050611837167,
+      "feasible": true,
+      "ray_alpha": 0.5959219634523834,
       "selected": false,
-      "score_chi_tau": 0.14210526315789473,
-      "score_chi_mag": 80.78881475316483
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 16.021446761467068
     },
     {
       "family": "secondary",
@@ -3043,11 +3281,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 6,
-      "likelihood_drop": 427.4245053633559,
-      "feasible": false,
+      "likelihood_drop": 17.240510272099698,
+      "feasible": true,
+      "ray_alpha": 0.6035983264437164,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 78.94454997496815
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 16.157493047185483
     },
     {
       "family": "secondary",
@@ -3055,11 +3294,12 @@
       "eps_multiple": 2.0,
       "width": 128,
       "restart": 7,
-      "likelihood_drop": 424.6852293747663,
-      "feasible": false,
+      "likelihood_drop": 17.240502494117408,
+      "feasible": true,
+      "ray_alpha": 0.5977112352848053,
       "selected": false,
-      "score_chi_tau": 0.11578947368421055,
-      "score_chi_mag": 79.41989039642196
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 15.656105268904758
     },
     {
       "family": "secondary",
@@ -3069,6 +3309,7 @@
       "restart": 0,
       "likelihood_drop": -1.312262014607768e-06,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": -2.3152164239093054e-06
@@ -3081,6 +3322,7 @@
       "restart": 1,
       "likelihood_drop": 32.06242368825987,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.16842105263157897,
       "score_chi_mag": 2.9140045235265593
@@ -3093,6 +3335,7 @@
       "restart": 2,
       "likelihood_drop": 33.59752716844828,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1894736842105263,
       "score_chi_mag": 1.374443122740301
@@ -3105,6 +3348,7 @@
       "restart": 3,
       "likelihood_drop": 34.3948487346409,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1894736842105263,
       "score_chi_mag": 2.5309540536676653
@@ -3117,6 +3361,7 @@
       "restart": 4,
       "likelihood_drop": 30.898780344279288,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.1842105263157895,
       "score_chi_mag": -0.6322791393798504
@@ -3129,6 +3374,7 @@
       "restart": 5,
       "likelihood_drop": 30.42889132135636,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": true,
       "score_chi_tau": 0.17894736842105263,
       "score_chi_mag": -0.36685631434314914
@@ -3141,6 +3387,7 @@
       "restart": 6,
       "likelihood_drop": 28.79171179243049,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.17894736842105263,
       "score_chi_mag": -0.4383058460034004
@@ -3153,6 +3400,7 @@
       "restart": 7,
       "likelihood_drop": 30.630073816420733,
       "feasible": true,
+      "ray_alpha": 1.0,
       "selected": false,
       "score_chi_tau": 0.19473684210526315,
       "score_chi_mag": -0.062488987147045094
@@ -3165,7 +3413,8 @@
       "restart": 0,
       "likelihood_drop": -2.573386041149206e-06,
       "feasible": true,
-      "selected": true,
+      "ray_alpha": 1.0,
+      "selected": false,
       "score_chi_tau": 0.0,
       "score_chi_mag": 1.4515731834308099e-06
     },
@@ -3175,11 +3424,12 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 1,
-      "likelihood_drop": 440.34129182540016,
-      "feasible": false,
+      "likelihood_drop": 34.48101375774611,
+      "feasible": true,
+      "ray_alpha": 0.6493645012378693,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 72.51661374425183
+      "score_chi_tau": 0.09999999999999998,
+      "score_chi_mag": 18.370970068772678
     },
     {
       "family": "secondary",
@@ -3187,11 +3437,12 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 2,
-      "likelihood_drop": 443.09458525253774,
-      "feasible": false,
+      "likelihood_drop": 34.48100270672954,
+      "feasible": true,
+      "ray_alpha": 0.64045849442482,
       "selected": false,
-      "score_chi_tau": 0.13684210526315788,
-      "score_chi_mag": 84.89291954208909
+      "score_chi_tau": 0.1105263157894737,
+      "score_chi_mag": 20.718113615712205
     },
     {
       "family": "secondary",
@@ -3199,11 +3450,12 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 3,
-      "likelihood_drop": 432.17726479673763,
-      "feasible": false,
+      "likelihood_drop": 34.48102115652107,
+      "feasible": true,
+      "ray_alpha": 0.6463907659044708,
       "selected": false,
-      "score_chi_tau": 0.11578947368421055,
-      "score_chi_mag": 74.85660519387426
+      "score_chi_tau": 0.08421052631578946,
+      "score_chi_mag": 18.950339401491448
     },
     {
       "family": "secondary",
@@ -3211,11 +3463,12 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 4,
-      "likelihood_drop": 448.9769106836678,
-      "feasible": false,
-      "selected": false,
-      "score_chi_tau": 0.15789473684210525,
-      "score_chi_mag": 84.44666262928384
+      "likelihood_drop": 34.481024803557276,
+      "feasible": true,
+      "ray_alpha": 0.646015733479544,
+      "selected": true,
+      "score_chi_tau": 0.12105263157894736,
+      "score_chi_mag": 21.069008771710486
     },
     {
       "family": "secondary",
@@ -3223,11 +3476,12 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 5,
-      "likelihood_drop": 451.4560880179097,
-      "feasible": false,
+      "likelihood_drop": 34.48102551848193,
+      "feasible": true,
+      "ray_alpha": 0.6420380175113678,
       "selected": false,
-      "score_chi_tau": 0.13157894736842107,
-      "score_chi_mag": 79.47684030322
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 19.88328137882892
     },
     {
       "family": "secondary",
@@ -3235,11 +3489,12 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 6,
-      "likelihood_drop": 431.41288646063504,
-      "feasible": false,
+      "likelihood_drop": 34.48101182255586,
+      "feasible": true,
+      "ray_alpha": 0.6517604291429961,
       "selected": false,
-      "score_chi_tau": 0.12105263157894736,
-      "score_chi_mag": 78.48294668615064
+      "score_chi_tau": 0.09473684210526317,
+      "score_chi_mag": 20.615502150747837
     },
     {
       "family": "secondary",
@@ -3247,273 +3502,274 @@
       "eps_multiple": 4.0,
       "width": 128,
       "restart": 7,
-      "likelihood_drop": 431.93499412485147,
-      "feasible": false,
+      "likelihood_drop": 34.48101055589292,
+      "feasible": true,
+      "ray_alpha": 0.6471888720980132,
       "selected": false,
-      "score_chi_tau": 0.1105263157894737,
-      "score_chi_mag": 78.62516930365341
+      "score_chi_tau": 0.08947368421052632,
+      "score_chi_mag": 20.017715541123067
     }
   ],
   "timing_s": {
     "primary_restart": [
-      381.24766599861323,
-      381.24766599861323,
-      381.24766599861323,
-      381.24766599861323,
-      381.24766599861323,
-      381.24766599861323,
-      381.24766599861323,
-      381.24766599861323,
-      379.99663861925364,
-      379.99663861925364,
-      379.99663861925364,
-      379.99663861925364,
-      379.99663861925364,
-      379.99663861925364,
-      379.99663861925364,
-      379.99663861925364,
-      380.91027650787146,
-      380.91027650787146,
-      380.91027650787146,
-      380.91027650787146,
-      380.91027650787146,
-      380.91027650787146,
-      380.91027650787146,
-      380.91027650787146,
-      384.09671038150555,
-      384.09671038150555,
-      384.09671038150555,
-      384.09671038150555,
-      384.09671038150555,
-      384.09671038150555,
-      384.09671038150555,
-      384.09671038150555,
-      389.413986105239,
-      389.413986105239,
-      389.413986105239,
-      389.413986105239,
-      389.413986105239,
-      389.413986105239,
-      389.413986105239,
-      389.413986105239,
-      407.97412632539636,
-      407.97412632539636,
-      407.97412632539636,
-      407.97412632539636,
-      407.97412632539636,
-      407.97412632539636,
-      407.97412632539636,
-      407.97412632539636,
-      410.8648319171334,
-      410.8648319171334,
-      410.8648319171334,
-      410.8648319171334,
-      410.8648319171334,
-      410.8648319171334,
-      410.8648319171334,
-      410.8648319171334,
-      398.0748652530019,
-      398.0748652530019,
-      398.0748652530019,
-      398.0748652530019,
-      398.0748652530019,
-      398.0748652530019,
-      398.0748652530019,
-      398.0748652530019
+      418.0640955824929,
+      418.0640955824929,
+      418.0640955824929,
+      418.0640955824929,
+      418.0640955824929,
+      418.0640955824929,
+      418.0640955824929,
+      418.0640955824929,
+      430.24273563176394,
+      430.24273563176394,
+      430.24273563176394,
+      430.24273563176394,
+      430.24273563176394,
+      430.24273563176394,
+      430.24273563176394,
+      430.24273563176394,
+      416.7331130792445,
+      416.7331130792445,
+      416.7331130792445,
+      416.7331130792445,
+      416.7331130792445,
+      416.7331130792445,
+      416.7331130792445,
+      416.7331130792445,
+      428.30698215262964,
+      428.30698215262964,
+      428.30698215262964,
+      428.30698215262964,
+      428.30698215262964,
+      428.30698215262964,
+      428.30698215262964,
+      428.30698215262964,
+      418.00943592275144,
+      418.00943592275144,
+      418.00943592275144,
+      418.00943592275144,
+      418.00943592275144,
+      418.00943592275144,
+      418.00943592275144,
+      418.00943592275144,
+      428.3713304568955,
+      428.3713304568955,
+      428.3713304568955,
+      428.3713304568955,
+      428.3713304568955,
+      428.3713304568955,
+      428.3713304568955,
+      428.3713304568955,
+      418.49368376249913,
+      418.49368376249913,
+      418.49368376249913,
+      418.49368376249913,
+      418.49368376249913,
+      418.49368376249913,
+      418.49368376249913,
+      418.49368376249913,
+      428.64704856061144,
+      428.64704856061144,
+      428.64704856061144,
+      428.64704856061144,
+      428.64704856061144,
+      428.64704856061144,
+      428.64704856061144,
+      428.64704856061144
     ],
     "secondary_restart": [
-      6.407833616860444,
-      6.407833616860444,
-      6.407833616860444,
-      6.407833616860444,
-      6.407833616860444,
-      6.407833616860444,
-      6.407833616860444,
-      6.407833616860444,
-      6.286554574879119,
-      6.286554574879119,
-      6.286554574879119,
-      6.286554574879119,
-      6.286554574879119,
-      6.286554574879119,
-      6.286554574879119,
-      6.286554574879119,
-      6.389812873356277,
-      6.389812873356277,
-      6.389812873356277,
-      6.389812873356277,
-      6.389812873356277,
-      6.389812873356277,
-      6.389812873356277,
-      6.389812873356277,
-      6.290205399505794,
-      6.290205399505794,
-      6.290205399505794,
-      6.290205399505794,
-      6.290205399505794,
-      6.290205399505794,
-      6.290205399505794,
-      6.290205399505794,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.4120857283705845,
-      6.292358674370917,
-      6.292358674370917,
-      6.292358674370917,
-      6.292358674370917,
-      6.292358674370917,
-      6.292358674370917,
-      6.292358674370917,
-      6.292358674370917,
-      6.408536955888849,
-      6.408536955888849,
-      6.408536955888849,
-      6.408536955888849,
-      6.408536955888849,
-      6.408536955888849,
-      6.408536955888849,
-      6.408536955888849,
-      6.280999238253571,
-      6.280999238253571,
-      6.280999238253571,
-      6.280999238253571,
-      6.280999238253571,
-      6.280999238253571,
-      6.280999238253571,
-      6.280999238253571,
-      11.976598706882214,
-      11.976598706882214,
-      11.976598706882214,
-      11.976598706882214,
-      11.976598706882214,
-      11.976598706882214,
-      11.976598706882214,
-      11.976598706882214,
-      11.8366389311268,
-      11.8366389311268,
-      11.8366389311268,
-      11.8366389311268,
-      11.8366389311268,
-      11.8366389311268,
-      11.8366389311268,
-      11.8366389311268,
-      11.990832432755269,
-      11.990832432755269,
-      11.990832432755269,
-      11.990832432755269,
-      11.990832432755269,
-      11.990832432755269,
-      11.990832432755269,
-      11.990832432755269,
-      11.838978394516744,
-      11.838978394516744,
-      11.838978394516744,
-      11.838978394516744,
-      11.838978394516744,
-      11.838978394516744,
-      11.838978394516744,
-      11.838978394516744,
-      11.987339573272038,
-      11.987339573272038,
-      11.987339573272038,
-      11.987339573272038,
-      11.987339573272038,
-      11.987339573272038,
-      11.987339573272038,
-      11.987339573272038,
-      11.842589189618593,
-      11.842589189618593,
-      11.842589189618593,
-      11.842589189618593,
-      11.842589189618593,
-      11.842589189618593,
-      11.842589189618593,
-      11.842589189618593,
-      11.987978370510973,
-      11.987978370510973,
-      11.987978370510973,
-      11.987978370510973,
-      11.987978370510973,
-      11.987978370510973,
-      11.987978370510973,
-      11.987978370510973,
-      11.853064059017925,
-      11.853064059017925,
-      11.853064059017925,
-      11.853064059017925,
-      11.853064059017925,
-      11.853064059017925,
-      11.853064059017925,
-      11.853064059017925,
-      26.770961027243175,
-      26.770961027243175,
-      26.770961027243175,
-      26.770961027243175,
-      26.770961027243175,
-      26.770961027243175,
-      26.770961027243175,
-      26.770961027243175,
-      26.545975349494256,
-      26.545975349494256,
-      26.545975349494256,
-      26.545975349494256,
-      26.545975349494256,
-      26.545975349494256,
-      26.545975349494256,
-      26.545975349494256,
-      26.747131265234202,
-      26.747131265234202,
-      26.747131265234202,
-      26.747131265234202,
-      26.747131265234202,
-      26.747131265234202,
-      26.747131265234202,
-      26.747131265234202,
-      26.629301581619075,
-      26.629301581619075,
-      26.629301581619075,
-      26.629301581619075,
-      26.629301581619075,
-      26.629301581619075,
-      26.629301581619075,
-      26.629301581619075,
-      26.756662731379038,
-      26.756662731379038,
-      26.756662731379038,
-      26.756662731379038,
-      26.756662731379038,
-      26.756662731379038,
-      26.756662731379038,
-      26.756662731379038,
-      26.621032071998343,
-      26.621032071998343,
-      26.621032071998343,
-      26.621032071998343,
-      26.621032071998343,
-      26.621032071998343,
-      26.621032071998343,
-      26.621032071998343,
-      26.757439947512466,
-      26.757439947512466,
-      26.757439947512466,
-      26.757439947512466,
-      26.757439947512466,
-      26.757439947512466,
-      26.757439947512466,
-      26.757439947512466,
-      26.631752078741556,
-      26.631752078741556,
-      26.631752078741556,
-      26.631752078741556,
-      26.631752078741556,
-      26.631752078741556,
-      26.631752078741556,
-      26.631752078741556
+      6.961569765757304,
+      6.961569765757304,
+      6.961569765757304,
+      6.961569765757304,
+      6.961569765757304,
+      6.961569765757304,
+      6.961569765757304,
+      6.961569765757304,
+      6.709091587137664,
+      6.709091587137664,
+      6.709091587137664,
+      6.709091587137664,
+      6.709091587137664,
+      6.709091587137664,
+      6.709091587137664,
+      6.709091587137664,
+      6.820818043255713,
+      6.820818043255713,
+      6.820818043255713,
+      6.820818043255713,
+      6.820818043255713,
+      6.820818043255713,
+      6.820818043255713,
+      6.820818043255713,
+      6.660753068252234,
+      6.660753068252234,
+      6.660753068252234,
+      6.660753068252234,
+      6.660753068252234,
+      6.660753068252234,
+      6.660753068252234,
+      6.660753068252234,
+      6.769160643510986,
+      6.769160643510986,
+      6.769160643510986,
+      6.769160643510986,
+      6.769160643510986,
+      6.769160643510986,
+      6.769160643510986,
+      6.769160643510986,
+      6.634581034857547,
+      6.634581034857547,
+      6.634581034857547,
+      6.634581034857547,
+      6.634581034857547,
+      6.634581034857547,
+      6.634581034857547,
+      6.634581034857547,
+      6.795889249886386,
+      6.795889249886386,
+      6.795889249886386,
+      6.795889249886386,
+      6.795889249886386,
+      6.795889249886386,
+      6.795889249886386,
+      6.795889249886386,
+      6.728993014752632,
+      6.728993014752632,
+      6.728993014752632,
+      6.728993014752632,
+      6.728993014752632,
+      6.728993014752632,
+      6.728993014752632,
+      6.728993014752632,
+      12.928456012479728,
+      12.928456012479728,
+      12.928456012479728,
+      12.928456012479728,
+      12.928456012479728,
+      12.928456012479728,
+      12.928456012479728,
+      12.928456012479728,
+      13.030318582605105,
+      13.030318582605105,
+      13.030318582605105,
+      13.030318582605105,
+      13.030318582605105,
+      13.030318582605105,
+      13.030318582605105,
+      13.030318582605105,
+      13.026729465374956,
+      13.026729465374956,
+      13.026729465374956,
+      13.026729465374956,
+      13.026729465374956,
+      13.026729465374956,
+      13.026729465374956,
+      13.026729465374956,
+      13.06074217101559,
+      13.06074217101559,
+      13.06074217101559,
+      13.06074217101559,
+      13.06074217101559,
+      13.06074217101559,
+      13.06074217101559,
+      13.06074217101559,
+      12.93762294476619,
+      12.93762294476619,
+      12.93762294476619,
+      12.93762294476619,
+      12.93762294476619,
+      12.93762294476619,
+      12.93762294476619,
+      12.93762294476619,
+      13.23034842836205,
+      13.23034842836205,
+      13.23034842836205,
+      13.23034842836205,
+      13.23034842836205,
+      13.23034842836205,
+      13.23034842836205,
+      13.23034842836205,
+      13.113980422494933,
+      13.113980422494933,
+      13.113980422494933,
+      13.113980422494933,
+      13.113980422494933,
+      13.113980422494933,
+      13.113980422494933,
+      13.113980422494933,
+      13.239781107375165,
+      13.239781107375165,
+      13.239781107375165,
+      13.239781107375165,
+      13.239781107375165,
+      13.239781107375165,
+      13.239781107375165,
+      13.239781107375165,
+      29.55006076701102,
+      29.55006076701102,
+      29.55006076701102,
+      29.55006076701102,
+      29.55006076701102,
+      29.55006076701102,
+      29.55006076701102,
+      29.55006076701102,
+      29.853522718360182,
+      29.853522718360182,
+      29.853522718360182,
+      29.853522718360182,
+      29.853522718360182,
+      29.853522718360182,
+      29.853522718360182,
+      29.853522718360182,
+      29.28975456999615,
+      29.28975456999615,
+      29.28975456999615,
+      29.28975456999615,
+      29.28975456999615,
+      29.28975456999615,
+      29.28975456999615,
+      29.28975456999615,
+      29.71890078036813,
+      29.71890078036813,
+      29.71890078036813,
+      29.71890078036813,
+      29.71890078036813,
+      29.71890078036813,
+      29.71890078036813,
+      29.71890078036813,
+      29.185284858511295,
+      29.185284858511295,
+      29.185284858511295,
+      29.185284858511295,
+      29.185284858511295,
+      29.185284858511295,
+      29.185284858511295,
+      29.185284858511295,
+      29.71903212586767,
+      29.71903212586767,
+      29.71903212586767,
+      29.71903212586767,
+      29.71903212586767,
+      29.71903212586767,
+      29.71903212586767,
+      29.71903212586767,
+      29.06094769385527,
+      29.06094769385527,
+      29.06094769385527,
+      29.06094769385527,
+      29.06094769385527,
+      29.06094769385527,
+      29.06094769385527,
+      29.06094769385527,
+      29.736346134974156,
+      29.736346134974156,
+      29.736346134974156,
+      29.736346134974156,
+      29.736346134974156,
+      29.736346134974156,
+      29.736346134974156,
+      29.736346134974156
     ]
   },
   "sigma_ref_score": 14.504416156982563,

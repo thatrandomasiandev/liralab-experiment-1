@@ -2,11 +2,11 @@
   "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
   "seed": 21057,
   "pool": "Primary",
-  "incomplete": true,
-  "incomplete_reason": "chi_mag_undefined",
+  "incomplete": false,
+  "incomplete_reason": null,
   "epsilon": 7.997247695854251,
   "chi_tau": 0.06842105263157894,
-  "chi_mag": null,
+  "chi_mag": 13.96197854463324,
   "random_member": {
     "alpha": 1.2924109101295471,
     "likelihood_drop": 7.997246611662661,
@@ -31,5 +31,5 @@
   },
   "device": "cpu",
   "selected_restart_tau": 4,
-  "selected_restart_mag": null
+  "selected_restart_mag": 5
 }
