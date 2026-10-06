@@ -1,0 +1,22 @@
+{
+  "name": "gauge_test1p_stage_b",
+  "utc": "20261006T200000Z",
+  "extra": {
+    "test1p_e2_positives": 2,
+    "test1p_e2_negatives": 8,
+    "test1p_e1_not_e2": 1,
+    "test1p_stage_a_tau_auroc": 0.25,
+    "test1p_stage_a_tau_p": 0.8666666666666667,
+    "test1p_stage_a_tau_adj": 0.8666666666666667,
+    "test1p_stage_a_mag_auroc": 0.75,
+    "test1p_stage_a_mag_p": 0.2,
+    "test1p_stage_a_mag_adj": 0.4,
+    "test1p_replica_tau_auroc": 0.3125,
+    "test1p_replica_tau_p": 0.8,
+    "test1p_replica_tau_adj": 0.8,
+    "test1p_replica_mag_auroc": 0.9375,
+    "test1p_replica_mag_p": 0.044444444444444446,
+    "test1p_replica_mag_adj": 0.08888888888888889,
+    "test1p_heldout_auroc": 0.9375
+  }
+}

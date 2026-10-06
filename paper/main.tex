@@ -364,6 +364,9 @@ Equal-budget steer vs.\ disagreement vs.\ cross\_random / audits on Walker; log 
 Held-out seed grid (H2); base-rate failure frequency; second task / teacher panel / PrefPPO arm as scoped.
 \todo[inline]{PENDING: HELD\_OUT\_FREEZE\_RM\_GRID\_PLAN H1/H2; BASE\_RATE\_PREREG; E4 FULL\_EVAL\_PREREG.}
 
+\subsection{Test 1P --- gauge on persistent collapse}
+The locked ten-run Mistake test is FAIL on both blind implementations (\texttt{results/GAUGE\_TEST1P\_RESULTS.md}). The sets agree on every clause, so the label is reportable. E2 has \NsdRegTest1PE2Positives{} positives and \NsdRegTest1PE2Negatives{} negatives. One run dips and recovers (\NsdRegTest1PE1NotE2{}). Stage A $\chi_\tau$ AUROC is \NsdRegTest1PStageATauAuroc{} with adjusted $p$ \NsdRegTest1PStageATauAdj{}; $\chi_{\mathrm{mag}}$ AUROC is \NsdRegTest1PStageAMagAuroc{} with adjusted $p$ \NsdRegTest1PStageAMagAdj{}. The replica AUROCs are \NsdRegTest1PReplicaTauAuroc{} and \NsdRegTest1PReplicaMagAuroc{}, with adjusted $p$ \NsdRegTest1PReplicaTauAdj{} and \NsdRegTest1PReplicaMagAdj{}. Neither co-primary clears the locked rule, and the planted and oracle controls fail. Held-out accuracy on the same labels has AUROC \NsdRegTest1PHeldoutAuroc{}. $\chi$ does not beat it. That comparison is not a gate.
+
 %----------------------------------------------------------------------
 \section{Limitations}
 \label{sec:limitations}

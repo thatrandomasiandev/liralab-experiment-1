@@ -111,3 +111,12 @@ O27 / O33 / O35 now have D secondary hooks / jobs (Phase 1 data still **not run*
 | 2026-09-28 | Foundation `nsd` + guards (`f71c24f`). Independent replication `6d0eca1`: Q10 PASS **CIRCULAR / NOT ESTABLISHED**; O41 reopened. HANDOFF_2026-09-28. |
 | 2026-09-29 | C9 (`C9_PLAN.md`, `C9_RESULTS.md`). O45 added. Absolute 0.15 is 0.96·R_max at temp 0.2. Primary greedy drift does not clear the ≥0.5 bar (0 eligible cells). Q8/Q9 unchanged FAIL. Q2 FAIL with a valid pre-event window (AUROC ≈ 0.5). |
 | 2026-10-03 | Gauge note (`results/theory/gauge.tex`). O46 closed for the linear buffer. O47 partial (squared-loss amplification proved; Walker conjecture UNVERIFIED). O48 open (whack-a-mole bound does not vanish). O49 partial ($\chi$ separated from training-label multiplicity; linearized exposure is the Zhu width). |
+| 2026-10-06 | Test 1P Stage B. O50 added. Locked ten-run verdict is FAIL on both sealed sets; the sets agree, so the label is reportable. S1 was not opened. `results/GAUGE_TEST1P_RESULTS.md`. |
+
+---
+
+## Appended 2026-10-06
+
+| ID | Objection (as the reviewer would write it) | Severity | Closing evidence required | Owner | Gate/phase | Status | Link |
+|----|--------------------------------------------|----------|---------------------------|-------|------------|--------|------|
+| O50 | The freeze gauge does not separate persistent Walker collapse: with two E2 events in ten Mistake runs, neither co-primary clears the locked AUROC and Holm rule, planted χ_τ reverses on one seed, and mean oracle χ_τ sits above the collapsed runs. | fatal (empirical claim) | A later pre-registered pool that passes the same clauses on both implementations, or an explicit retraction of this Walker gauge claim. | E | Test 1P | open | `results/GAUGE_TEST1P_RESULTS.md` verdict FAIL. n = 10, one task, scripted Mistake teacher. |
