@@ -141,3 +141,5 @@ The F-STOC replica's returned file-access log includes the analysis script, the 
 | ID | Failure | Cause | Fix | Dev result | Status |
 |----|---------|-------|-----|------------|--------|
 | REPLICA-ALLOWLIST | replica reads outside its allowlist | Allowlists were enforced only by instruction. | Guard: replicas run inside a sandbox that contains only allowlisted files (`tools/replica_sandbox.py`). Mandatory for future replica launches (`docs/ENGINEERING.md` §10). | `tests/test_replica_sandbox.py`: a forbidden file is absent from the sandbox; a destination inside the repo is refused before any copy. | closed (class guarded) |
+
+The sandbox removes forbidden files from the replica's working tree but does not confine a subagent, whose tools can still read the rest of the disk (shown by the F-STOC rerun, e01ad86). For any replica whose blindness a verdict depends on, the replicator must be a separate top-level session whose workspace root is the sandbox directory, launched by Josh rather than spawned by the analysis agent. Its returned object is committed before comparison, as now.
