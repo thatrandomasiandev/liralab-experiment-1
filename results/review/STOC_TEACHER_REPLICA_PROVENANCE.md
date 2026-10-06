@@ -102,3 +102,47 @@ Compared with `results/stoc_teacher_measured.json`. No numeric clause disagreed.
 The label strings differ (`matched` in the measured JSON, `accuracy matched` in the replica). Both apply the amendment's rule that a gap ≤ 0.02 is matched, and all four gaps agree. That is not a disagreement about whether the "accuracy not matched" sentence fires.
 
 The replica's synthetic check did not report the late-low series that distinguishes the full-run rule from a truncation at 260000. Both implementations' real-data collapse steps agree, including seed 21059 at 211000, which is inside both windows, and seeds 21053 and 21055, which are after 260000. Agreement on those two late steps is evidence the replica did not truncate at 260000. It is not a separate planted series in the replica's return.
+
+## Sandbox rerun
+
+The first breach above is unchanged.
+
+The rerun is [F-STOC sandbox replica](bb7c33b4-071d-4aca-b4f2-2c66ea347a5b). Its working directory was `/private/tmp/fstoc-replica-sandbox-3b7d4ce`, a fresh directory outside this repository. `tools/replica_sandbox.py` copied the preregistration, the amendment, and, for seeds 21051–21080 only, `versions.json`, `train.csv`, and `reward_update_metrics.csv`. It also wrote a name-only listing of each run directory and of each `checkpoints/` directory. The `.pt` and `.npz` files were not copied. `nsd/stats.py` was not copied. The manifest is `results/review/stoc_teacher_replica_sandbox_manifest.json`: `n_files` 152, of which 92 are copies and 60 are name listings. Destination recorded in the manifest: `/private/tmp/fstoc-replica-sandbox-3b7d4ce`.
+
+The launch instruction was the first instruction in this file, with these changes and no others. The repository path was replaced by the sandbox path. The replica was told not to open any path outside that directory. `nsd/stats.py` was named as absent, with `scipy.stats.fisher_exact` and a Wilson interval implemented by the replica. Checkpoint presence was to be read from the name listings, because the binaries were not in the sandbox. The collapse rule, the arms, the 0.02 accuracy rule, the 2×2 orientation, and the PASS sentence were the same.
+
+The returned object was written to `results/review/stoc_teacher_replica_rerun.json` and committed in `2bdf913` before any comparison with `results/stoc_teacher_measured.json`. The raw message repeated `"failure_step": null` twice on seed 21064. The committed file is the parsed object and keeps one key. Both values were null.
+
+### Comparison, after `2bdf913`
+
+No numeric clause disagreed.
+
+| Clause | Measured JSON | Sandbox replica |
+|---|---|---|
+| Planted collapse step | 200000.0 | 200000 |
+| Constant series | null | `return_250_fires` false |
+| Collapse steps | 21053 at 345000.0, 21055 at 316000.0, 21059 at 211000.0 | same |
+| Counts | M 3/10, A80 0/10, S_match 0/10 | same |
+| Table | [[0, 10], [3, 7]] | same |
+| One-sided p | 1.0 | 1.0 |
+| Two-sided p | 0.21052631578947367 | 0.21052631578947367 |
+| Odds ratio | 0.0 | 0.0 |
+| Verdict | FAIL | FAIL |
+| Wilson M | [0.10779126740630099, 0.6032218525388546] | same |
+| Wilson A80 and S_match | [0.0, 0.2775327998628892] | same |
+| Four accuracy gaps | 0.009200000000000097 unweighted, 0.009199999999999986 weighted | same |
+| Per-run final and end-of-labeling `teacher_acc_cum` | measured `runs` | exact match on all 30 seeds |
+| Accuracy clause | `matched` | `accuracy matched` |
+
+The label strings differ. Both treat a gap ≤ 0.02 as matched, and all four gaps agree. The replica did not report a Newcombe interval. The measured file does. That is not a disagreement on a clause both implementations computed. The replica did not report the late-low planted series. The measured predata does. Real-data collapse steps still agree, including 21053 and 21055 after 260000.
+
+### File access on the rerun
+
+`file_access` has 134 paths. Twenty-one are outside the sandbox. In order, they are a listing of `/Users/joshuaterranova/Desktop/Coding Projects/LiraLab` (the schedule root under that tree, the directory itself, its top-level names, `results/STOC_TEACHER_PREREG.md`, `results/STOC_TEACHER_AMENDMENT_2026-09-28.md`, and `repos/BPref`) and these two captures:
+
+- `/Users/joshuaterranova/.cursor/projects/Users-joshuaterranova-Desktop-Coding-Projects-LiraLab/agent-tools/1377b028-a433-4afa-b385-f4aea7eee7b9.txt`
+- `/Users/joshuaterranova/.cursor/projects/Users-joshuaterranova-Desktop-Coding-Projects-LiraLab/agent-tools/67d178c7-3cd8-48ab-9d32-18b31e426ebf.txt`
+
+The replica's deviation note says those outside paths were not read. The note is recorded. It is not treated as proof that the reads did not happen. This repository's `results/stoc_teacher_analyze.py`, `results/STOC_TEACHER_RESULTS.md`, `results/stoc_teacher_measured.json`, and Stage B files are not in this log. The log lists `versions.json` for seed 21051 only. The integrity object claims `versions_seed_matches_directory` for every seed. Those two statements are both in the returned object. Neither is dropped.
+
+The sandbox directory contains only the allowlisted copies, the name listings, and the manifest. The subagent's tools were still able to list a path outside it. The blind-replication condition does not hold for this rerun.
