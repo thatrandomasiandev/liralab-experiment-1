@@ -10,7 +10,7 @@ header_comment: |
   # Seeds 21104–21153. Empty-check those directories before sbatch.
   # Do not submit carc/jobs/rime_walker.job. That file has no seeds.
 body: |
-  SEED=$((21104 + SLURM_ARRAY_TASK_ID))
+  SEED=$((21104 + ${SLURM_ARRAY_TASK_ID}))
 
   cd "${ROOT}/BPref"
 

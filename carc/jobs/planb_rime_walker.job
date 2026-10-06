@@ -80,7 +80,7 @@ fi
 echo "[startup-watchdog] OK host=$(hostname) gpu=${NSD_GPU_NAME:-unknown}"
 # --- end startup watchdog ---
 
-SEED=$((21154 + SLURM_ARRAY_TASK_ID))
+SEED=$((21154 + ${SLURM_ARRAY_TASK_ID}))
 
 cd "${ROOT}/BPref"
 
