@@ -1,0 +1,493 @@
+{
+  "alpha": 0.05,
+  "pilot": {
+    "source": "results/gauge/test1p_stage_b_scores.json",
+    "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+    "key": "events[].e2_detail.last20_mean",
+    "rows": [
+      {
+        "seed": 21051,
+        "last20_mean": 573.6909222713606,
+        "e2": false
+      },
+      {
+        "seed": 21052,
+        "last20_mean": 442.2004595642631,
+        "e2": false
+      },
+      {
+        "seed": 21053,
+        "last20_mean": 92.72793031150107,
+        "e2": true
+      },
+      {
+        "seed": 21054,
+        "last20_mean": 413.99510212822736,
+        "e2": false
+      },
+      {
+        "seed": 21055,
+        "last20_mean": 62.94848114355911,
+        "e2": true
+      },
+      {
+        "seed": 21056,
+        "last20_mean": 548.1052618977964,
+        "e2": false
+      },
+      {
+        "seed": 21057,
+        "last20_mean": 552.2090549895927,
+        "e2": false
+      },
+      {
+        "seed": 21058,
+        "last20_mean": 873.6438663477636,
+        "e2": false
+      },
+      {
+        "seed": 21059,
+        "last20_mean": 503.85665906039503,
+        "e2": false
+      },
+      {
+        "seed": 21060,
+        "last20_mean": 352.36379262566084,
+        "e2": false
+      }
+    ],
+    "mean": 441.57415303401194,
+    "variance_population": 50537.77183553194,
+    "variance_sample": 56153.07981725771,
+    "collapse_mean": 77.8382057275301,
+    "success_mean": 532.5081398606325,
+    "n_e2": 2
+  },
+  "wallclock": {
+    "source": "train.csv column duration, summed, opened Stoc Mistake pool only",
+    "rows": [
+      {
+        "seed": 21051,
+        "n_episodes": 498,
+        "duration_sum_s": 11474.002115249634
+      },
+      {
+        "seed": 21052,
+        "n_episodes": 498,
+        "duration_sum_s": 11638.46904039383
+      },
+      {
+        "seed": 21053,
+        "n_episodes": 498,
+        "duration_sum_s": 11857.898992300034
+      },
+      {
+        "seed": 21054,
+        "n_episodes": 498,
+        "duration_sum_s": 10757.238293170929
+      },
+      {
+        "seed": 21055,
+        "n_episodes": 498,
+        "duration_sum_s": 11874.221217393875
+      },
+      {
+        "seed": 21056,
+        "n_episodes": 498,
+        "duration_sum_s": 11883.923555374146
+      },
+      {
+        "seed": 21057,
+        "n_episodes": 498,
+        "duration_sum_s": 10843.668498277664
+      },
+      {
+        "seed": 21058,
+        "n_episodes": 498,
+        "duration_sum_s": 11749.284359931946
+      },
+      {
+        "seed": 21059,
+        "n_episodes": 498,
+        "duration_sum_s": 11034.901133060455
+      },
+      {
+        "seed": 21060,
+        "n_episodes": 498,
+        "duration_sum_s": 11637.21047258377
+      }
+    ],
+    "min_s": 10757.238293170929,
+    "median_s": 11637.8397564888,
+    "max_s": 11883.923555374146,
+    "mean_s": 11475.081767773629,
+    "slurm_limit_rule": "ceil_to_minute(2.5 * median_s)",
+    "slurm_limit_s": 29100.0
+  },
+  "fisher": {
+    "test": "scipy.stats.fisher_exact alternative=less, rows (B, A), columns (E2, not E2)",
+    "p_a": 0.2,
+    "headline": {
+      "n20_elimination": 0.3703517360973315,
+      "n40_elimination": 0.924085504550108,
+      "n40_halving": 0.24454457854046785
+    },
+    "scan": [
+      {
+        "n": 10,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.12087388160000005,
+        "halving_p_b_0_1": 0.04478570046254487
+      },
+      {
+        "n": 15,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.3518378954260483,
+        "halving_p_b_0_1": 0.09462764512613885
+      },
+      {
+        "n": 20,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.3703517360973315,
+        "halving_p_b_0_1": 0.10922389538162477
+      },
+      {
+        "n": 25,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.5793256907478694,
+        "halving_p_b_0_1": 0.15851444459701222
+      },
+      {
+        "n": 30,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.7447667452596822,
+        "halving_p_b_0_1": 0.1616464338480275
+      },
+      {
+        "n": 35,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.8565082903071674,
+        "halving_p_b_0_1": 0.2031957927654826
+      },
+      {
+        "n": 40,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.924085504550108,
+        "halving_p_b_0_1": 0.24454457854046785
+      },
+      {
+        "n": 45,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9617640016997474,
+        "halving_p_b_0_1": 0.27218214417458364
+      },
+      {
+        "n": 50,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9815039849397935,
+        "halving_p_b_0_1": 0.30541130715771264
+      },
+      {
+        "n": 55,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9913491708521661,
+        "halving_p_b_0_1": 0.3384312333219298
+      },
+      {
+        "n": 60,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9960674069212669,
+        "halving_p_b_0_1": 0.37113637248476333
+      },
+      {
+        "n": 65,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9982552481871445,
+        "halving_p_b_0_1": 0.38831781745087907
+      },
+      {
+        "n": 70,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9992420195372563,
+        "halving_p_b_0_1": 0.41618884582593846
+      },
+      {
+        "n": 75,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9996766900008343,
+        "halving_p_b_0_1": 0.4450736057272604
+      },
+      {
+        "n": 80,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9998643009001023,
+        "halving_p_b_0_1": 0.4720110028975465
+      },
+      {
+        "n": 85,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999438525742432,
+        "halving_p_b_0_1": 0.4917210153122205
+      },
+      {
+        "n": 90,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999770623763661,
+        "halving_p_b_0_1": 0.5183888690745494
+      },
+      {
+        "n": 95,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999907359438638,
+        "halving_p_b_0_1": 0.5427931937100705
+      },
+      {
+        "n": 100,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999962968269479,
+        "halving_p_b_0_1": 0.5672979505019508
+      },
+      {
+        "n": 105,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999985334889828,
+        "halving_p_b_0_1": 0.5909530493185102
+      },
+      {
+        "n": 110,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999994241651565,
+        "halving_p_b_0_1": 0.6049738535433699
+      },
+      {
+        "n": 115,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999997756488067,
+        "halving_p_b_0_1": 0.6252221606778295
+      },
+      {
+        "n": 120,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999999132130467,
+        "halving_p_b_0_1": 0.6419892520307502
+      },
+      {
+        "n": 150,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999999997427289,
+        "halving_p_b_0_1": 0.7436449533740553
+      },
+      {
+        "n": 200,
+        "p_a": 0.2,
+        "elimination_p_b_0": 0.9999999999999996,
+        "halving_p_b_0_1": 0.8541454406807667
+      },
+      {
+        "n": 250,
+        "p_a": 0.2,
+        "elimination_p_b_0": 1.000000000000014,
+        "halving_p_b_0_1": 0.9192531477315742
+      },
+      {
+        "n": 300,
+        "p_a": 0.2,
+        "elimination_p_b_0": 1.000000000000017,
+        "halving_p_b_0_1": 0.9567666018394041
+      }
+    ],
+    "smallest_n_elimination_power_0_8": {
+      "n": 33,
+      "power": 0.8178742614203363,
+      "power_at_n_minus_1": 0.7956160995139854
+    },
+    "smallest_n_halving_power_0_8": {
+      "n": 173,
+      "power": 0.8002559946774451,
+      "power_at_n_minus_1": 0.7977256198479664
+    }
+  },
+  "continuous": {
+    "rng": "numpy.random.Generator(PCG64)",
+    "rng_seed": 20261006,
+    "n_sim": 2000,
+    "n_perm": 1999,
+    "n_boot": 999,
+    "a_distribution": "uniform resample of the 10 pilot last-20 means",
+    "elimination_b": "uniform resample of the 8 pilot last-20 means with e2 false",
+    "halving_b": "mixture, probability 0.1 the 2 e2 means, else the 8 non-e2 means",
+    "arms": [
+      {
+        "n": 10,
+        "alpha": 0.05,
+        "n_perm": 1999,
+        "n_boot": 999,
+        "elimination": {
+          "mean_permutation": {
+            "power": 0.249,
+            "se": 0.009669513948487793,
+            "n_sim": 2000,
+            "n_reject": 498
+          },
+          "cvar20_bootstrap": {
+            "power": 0.2535,
+            "se": 0.009727223396221554,
+            "n_sim": 2000,
+            "n_reject": 507
+          }
+        },
+        "halving": {
+          "mean_permutation": {
+            "power": 0.1195,
+            "se": 0.007253266505513223,
+            "n_sim": 2000,
+            "n_reject": 239
+          },
+          "cvar20_bootstrap": {
+            "power": 0.093,
+            "se": 0.0064942667022536114,
+            "n_sim": 2000,
+            "n_reject": 186
+          }
+        }
+      },
+      {
+        "n": 20,
+        "alpha": 0.05,
+        "n_perm": 1999,
+        "n_boot": 999,
+        "elimination": {
+          "mean_permutation": {
+            "power": 0.429,
+            "se": 0.011067045676240792,
+            "n_sim": 2000,
+            "n_reject": 858
+          },
+          "cvar20_bootstrap": {
+            "power": 0.7675,
+            "se": 0.009445733163709422,
+            "n_sim": 2000,
+            "n_reject": 1535
+          }
+        },
+        "halving": {
+          "mean_permutation": {
+            "power": 0.164,
+            "se": 0.0082796135175502,
+            "n_sim": 2000,
+            "n_reject": 328
+          },
+          "cvar20_bootstrap": {
+            "power": 0.202,
+            "se": 0.008977638887814545,
+            "n_sim": 2000,
+            "n_reject": 404
+          }
+        }
+      },
+      {
+        "n": 30,
+        "alpha": 0.05,
+        "n_perm": 1999,
+        "n_boot": 999,
+        "elimination": {
+          "mean_permutation": {
+            "power": 0.5715,
+            "se": 0.011065436051055557,
+            "n_sim": 2000,
+            "n_reject": 1143
+          },
+          "cvar20_bootstrap": {
+            "power": 0.9375,
+            "se": 0.005412658773652742,
+            "n_sim": 2000,
+            "n_reject": 1875
+          }
+        },
+        "halving": {
+          "mean_permutation": {
+            "power": 0.205,
+            "se": 0.009027042705116665,
+            "n_sim": 2000,
+            "n_reject": 410
+          },
+          "cvar20_bootstrap": {
+            "power": 0.2725,
+            "se": 0.00995599693652022,
+            "n_sim": 2000,
+            "n_reject": 545
+          }
+        }
+      },
+      {
+        "n": 40,
+        "alpha": 0.05,
+        "n_perm": 1999,
+        "n_boot": 999,
+        "elimination": {
+          "mean_permutation": {
+            "power": 0.6845,
+            "se": 0.010391336535787877,
+            "n_sim": 2000,
+            "n_reject": 1369
+          },
+          "cvar20_bootstrap": {
+            "power": 0.9835,
+            "se": 0.002848486440199423,
+            "n_sim": 2000,
+            "n_reject": 1967
+          }
+        },
+        "halving": {
+          "mean_permutation": {
+            "power": 0.235,
+            "se": 0.009480901855836289,
+            "n_sim": 2000,
+            "n_reject": 470
+          },
+          "cvar20_bootstrap": {
+            "power": 0.3435,
+            "se": 0.010618562755853544,
+            "n_sim": 2000,
+            "n_reject": 687
+          }
+        }
+      },
+      {
+        "n": 50,
+        "alpha": 0.05,
+        "n_perm": 1999,
+        "n_boot": 999,
+        "elimination": {
+          "mean_permutation": {
+            "power": 0.77,
+            "se": 0.009410100955887773,
+            "n_sim": 2000,
+            "n_reject": 1540
+          },
+          "cvar20_bootstrap": {
+            "power": 0.9965,
+            "se": 0.0013205585939290896,
+            "n_sim": 2000,
+            "n_reject": 1993
+          }
+        },
+        "halving": {
+          "mean_permutation": {
+            "power": 0.2765,
+            "se": 0.010001193678756551,
+            "n_sim": 2000,
+            "n_reject": 553
+          },
+          "cvar20_bootstrap": {
+            "power": 0.383,
+            "se": 0.010869935602385139,
+            "n_sim": 2000,
+            "n_reject": 766
+          }
+        }
+      }
+    ]
+  },
+  "mc_standard_error": "sqrt(power * (1 - power) / n_sim)"
+}
