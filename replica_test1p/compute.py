@@ -8,8 +8,10 @@ import numpy as np
 import torch
 
 from replica_test1p.epsilon import epsilon_from_logp
-from replica_test1p.model import models_from_state_dicts
+from replica_test1p.model import ensemble_mean, models_from_state_dicts
 from replica_test1p.search import (
+    _episode_sums,
+    population_std,
     random_member,
     reference_pack,
     reported_chi_mag,
@@ -78,6 +80,29 @@ def _record(
         "selected_restart_tau": selected_restart_tau,
         "selected_restart_mag": selected_restart_mag,
     }
+
+
+def sigma_v_reference(
+    state_dicts: list[dict[str, torch.Tensor]],
+    sa_flat: np.ndarray,
+    episode_starts: np.ndarray,
+    episode_lengths: np.ndarray,
+    device: torch.device,
+) -> float:
+    """σ(v(r̂)) on one score archive.
+
+    r̂ is the mean of the three frozen members' per-step outputs. Episode
+    return is the sum of those outputs over that episode's rows in
+    ``sa_flat``, and σ(v) = sqrt(mean((v − mean v)²)), dividing by n.
+    """
+    models = models_from_state_dicts(state_dicts, device)
+    sa = torch.as_tensor(np.asarray(sa_flat), dtype=torch.float32, device=device)
+    starts, lengths = _as_index(episode_starts, episode_lengths, device)
+    with torch.no_grad():
+        per_step = ensemble_mean(models, sa)
+        episode_returns = _episode_sums(per_step, starts, lengths)
+        sigma = population_std(episode_returns)
+    return float(sigma)
 
 
 def archive_problem(

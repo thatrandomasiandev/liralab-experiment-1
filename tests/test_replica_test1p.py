@@ -16,7 +16,7 @@ import torch
 import torch.nn as nn
 from scipy.stats import kendalltau
 
-from replica_test1p.compute import compute_gauge
+from replica_test1p.compute import compute_gauge, sigma_v_reference
 from replica_test1p.epsilon import epsilon_from_logp
 from replica_test1p.kendall import kendall_tau_b
 from replica_test1p.loader import ForbiddenKeyError, load_allowed_npz
@@ -275,6 +275,60 @@ def _state_dicts(readout: np.ndarray) -> list[dict[str, torch.Tensor]]:
         state["4.weight"][unit, unit] = 1.0
     state["6.weight"][0, :in_features] = torch.tensor(readout, dtype=torch.float32)
     return [{key: value.clone() for key, value in state.items()} for _ in range(3)]
+
+
+def test_sigma_v_reference_is_population_std_of_episode_sums() -> None:
+    """σ(v(r̂)) = sqrt(mean((v − mean v)²)) on the score archive, divide by n."""
+    readouts = (1.0, 0.5, 0.25)
+    state_dicts = [
+        _state_dicts(np.array([weight, 0.0, 0.0, 0.0, 0.0], dtype=np.float32))[0]
+        for weight in readouts
+    ]
+    feature0 = np.array([0.0, 0.0, 1.0, 2.0, 2.0], dtype=np.float32)
+    sa_flat = np.zeros((feature0.shape[0], 5), dtype=np.float32)
+    sa_flat[:, 0] = feature0
+    episode_starts = np.array([0, 2, 3], dtype=np.int64)
+    episode_lengths = np.array([2, 1, 2], dtype=np.int64)
+
+    def reference_step(step: float) -> float:
+        # Nonnegative feature 0, identity trunk, then tanh of each readout.
+        # The ensemble mean is the float32 sum of the three outputs, divided by 3.
+        total = None
+        step_t = torch.tensor(step, dtype=torch.float32)
+        for weight in readouts:
+            output = torch.tanh(torch.tensor(weight, dtype=torch.float32) * step_t)
+            total = output if total is None else total + output
+        assert total is not None
+        return float((total / float(len(readouts))).double())
+
+    per_step = np.array([reference_step(float(step)) for step in feature0], dtype=np.float64)
+    v = np.array(
+        [per_step[0] + per_step[1], per_step[2], per_step[3] + per_step[4]],
+        dtype=np.float64,
+    )
+    assert v[0] == 0.0
+    assert not np.allclose(v, v[0])
+    mean = float(v.mean())
+    expected = math.sqrt(float(np.mean((v - mean) ** 2)))
+    step_mean = float(per_step.mean())
+    step_sigma = math.sqrt(float(np.mean((per_step - step_mean) ** 2)))
+    assert expected != pytest.approx(step_sigma)
+
+    device = torch.device("cpu")
+    got = sigma_v_reference(state_dicts, sa_flat, episode_starts, episode_lengths, device)
+    assert isinstance(got, float)
+    assert got == pytest.approx(expected)
+
+    constant_sa = np.zeros((4, 5), dtype=np.float32)
+    constant_sa[:, 0] = 1.0
+    constant = sigma_v_reference(
+        state_dicts,
+        constant_sa,
+        np.array([0, 2], dtype=np.int64),
+        np.array([2, 2], dtype=np.int64),
+        device,
+    )
+    assert constant == 0.0
 
 
 def _problem(kind: str) -> dict:
