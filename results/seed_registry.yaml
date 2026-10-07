@@ -52,13 +52,14 @@ blocks:
     status: used-completed
     job_ids: ["12455000"]
   - block: "21084-21088"
-    purpose: "Held-out H2 paper-scale (+5 → n=8)"
-    status: reserved
-    job_ids: []
+    purpose: "Held-out H2 paper-scale (+5 -> n=8); excluded from Plan B H_H; possibly seen (see erratum)"
+    status: used-completed
+    job_ids: ["12616246"]
     note: >
-      CARC empty-check PENDING before submit (AMENDMENT2: check CARC before use).
-      Josh must verify no BPref/exp dirs matching seed2108[4-8] exist; then sbatch
-      carc/jobs/nullspace_heldout_h2_walker.job (P100, 08:00:00 measured-runtime rule).
+      Completed 2026-10-03 as job 12616246, array 0-4, per Josh's CARC
+      commands on 2026-10-06. Excluded from Plan B H_H because unopened
+      status cannot be established; possibly seen. See
+      results/PLANB_RIME_ERRATUM_H2_2026-10-06.md.
   - block: "21104-21153"
     purpose: "Plan B arm A: PEBBLE rime=false, Walker Mistake ε=0.2"
     status: reserved
@@ -165,18 +166,20 @@ submissions:
         state: COMPLETED
         node: e22-03
         walltime: "01:48:35"
+  nullspace_heldout_h2_erratum_2026_10_06:
+    name: nullspace_heldout_h2
+    job_id: "12616246"
+    array: "0-4"
+    seeds: [21084, 21085, 21086, 21087, 21088]
+    state: COMPLETED
+    completed_date: "2026-10-03"
+    planb_h_h_status: "excluded; possibly seen"
+    note: >
+      Job/submission status was absent from the repo until
+      results/PLANB_RIME_ERRATUM_H2_2026-10-06.md. Do not use these runs in
+      any later confirmatory test without a new pre-registration that treats
+      them as possibly seen.
   pending:
-    - name: nullspace_heldout_h2
-      job_file: carc/jobs/nullspace_heldout_h2_walker.job
-      array: "0-4"
-      seeds: [21084, 21085, 21086, 21087, 21088]
-      gpu: P100
-      time_limit: "08:00:00"
-      experiment: PEBBLE_nullspace_heldout_h2_m0.2
-      carc_empty_check: pending
-      note: >
-        Prepared 2026-09-29; do not sbatch until Josh confirms CARC has no
-        seed21084–21088 run directories (expected ls: No such file or directory).
     - name: nullspace_baserate
       job_file: carc/jobs/nullspace_baserate_walker.job
       array: "0-19"

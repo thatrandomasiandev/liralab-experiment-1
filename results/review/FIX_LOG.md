@@ -143,3 +143,12 @@ The F-STOC replica's returned file-access log includes the analysis script, the 
 | REPLICA-ALLOWLIST | replica reads outside its allowlist | Allowlists were enforced only by instruction. | Guard: replicas run inside a sandbox that contains only allowlisted files (`tools/replica_sandbox.py`). Mandatory for future replica launches (`docs/ENGINEERING.md` §10). | `tests/test_replica_sandbox.py`: a forbidden file is absent from the sandbox; a destination inside the repo is refused before any copy. | closed (class guarded) |
 
 The sandbox removes forbidden files from the replica's working tree but does not confine a subagent, whose tools can still read the rest of the disk (shown by the F-STOC rerun, e01ad86). For any replica whose blindness a verdict depends on, the replicator must be a separate top-level session whose workspace root is the sandbox directory, launched by Josh rather than spawned by the analysis agent. Its returned object is committed before comparison, as now.
+
+## Plan B H2 submission-state erratum — 2026-10-06
+
+The facts below come from Josh's CARC commands on 2026-10-06 and are recorded in `results/PLANB_RIME_ERRATUM_H2_2026-10-06.md`. No H2 outcome file was opened for this fix log entry.
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| JOB-STATE-DIVERGENCE | repo record of a job's submission state diverges from CARC | The Plan B prereg copied the repo state at `bfa60bd` ("empty-check pending") without a dated CARC check; the H2 submission itself was never recorded the same day. | Guard: any prereg that names a reserved or unsubmitted block must include Josh's dated `sacct` output for that block's job name. | Erratum records that H2 job `12616246` completed on 2026-10-03, then excludes H2 from Plan B H_H rather than retrofitting it into the pool. | closed |
+| CARC-BLINDING-ATIME | blinding of CARC outputs cannot be verified after the fact | Access times on `/project2` are not recorded for reads: Josh's positive control read an already-opened Stoc Mistake `eval.csv`, and its access time still equaled modification time. | Guard: every CARC submission is recorded in the repo the same day, with the job id and the statement "outputs not opened"; any later opening is recorded when it happens. | H2 is marked possibly seen and excluded from Plan B H_H; future confirmatory reuse requires a new pre-registration that treats it as possibly seen. | closed |

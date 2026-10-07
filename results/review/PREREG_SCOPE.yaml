@@ -215,3 +215,9 @@ documents:
     experiments:
       - "PEBBLE_planb_control_m0.2_fb1000*"
       - "PEBBLE_rime_walker_m0.2_fb1000*"
+
+  - path: results/PLANB_RIME_ERRATUM_H2_2026-10-06.md
+    note: Erratum excludes H2 from the Plan B H_H pool; H2 contributes no input files.
+    experiments:
+      - "PEBBLE_nullspace_heldout_h2*"
+    inputs: []
