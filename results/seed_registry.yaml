@@ -3,7 +3,7 @@
 # Status: used-completed | prepared | queued | reserved | retired | unknown
 
 version: 1
-updated: "2026-10-06"
+updated: "2026-10-07"
 blocks:
   - block: "12345"
     purpose: "Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline"
@@ -28,11 +28,13 @@ blocks:
   - block: "21031-21040"
     purpose: "Base-rate S1"
     status: used-completed
-    job_ids: ["12560025"]
+    job_ids: ["12560025", "12730801", "12730802"]
     note: >
       Base-rate S1/S2 job 12560025, array 0-19, completed. S1 outcomes are
-      unopened, and S1 is in the Plan B H_H pool. Source: Josh's
-      sacct/sbatch/tail output on 2026-10-06.
+      unopened, and S1 is in the Plan B H_H pool. Both blind S1 chi arrays
+      completed 10/10 with exit 0:0 on 2026-10-07 and were sealed in commit
+      fd089c94dc8d804607693559f49132fda31336b1. Sources: Josh's
+      sacct/sbatch/tail output on 2026-10-06 and sacct report on 2026-10-07.
   - block: "21041-21050"
     purpose: "Base-rate S2"
     status: used-completed
@@ -233,10 +235,15 @@ submissions:
     n_tasks_each: 10
     device: CPU
     submitted_date: "2026-10-06"
+    state: COMPLETED
+    completed_date: "2026-10-07"
+    sacct_state_summary: "Stage A 10/10 and replica 10/10 COMPLETED 0:0"
+    copied_back_and_sealed_commit: fd089c94dc8d804607693559f49132fda31336b1
     scope: "χ only; no outcomes"
     note: >
-      S1 χ arrays only. No S1 outcome file was opened. Source: Josh's
-      sacct/sbatch/tail output on 2026-10-06.
+      S1 chi arrays only. No S1 outcome file was opened. Submitted-state
+      source: Josh's sacct/sbatch/tail output on 2026-10-06. Completion
+      source: Josh's sacct report on 2026-10-07.
   gauge_test1p_arrays_2026_10_06:
     name: gauge_test1p
     jobs:

@@ -225,3 +225,7 @@ documents:
   - path: results/review/PLANB_BLINDING_LOG.md
     note: Review ledger for Plan B blinding deviations; not a preregistration and governs no run outputs.
     experiments: []
+
+  - path: results/review/BASE_RATE_SEQUENCING_2026-10-07.md
+    note: Sequencing record only; defers both base-rate settings until Plan B Stage B scores H_H and changes no rule.
+    experiments: []
