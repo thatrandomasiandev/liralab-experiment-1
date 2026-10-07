@@ -244,10 +244,14 @@ submissions:
         label: Stage A
       - job_id: "12647611"
         label: replica
-    state: COMPLETED
-    completed_date: "2026-10-06"
+    submitted_date: "2026-10-04"
+    sacct_found_date: "2026-10-06"
+    sacct_state_summary: "COMPLETED 84/84 0:0"
+    completion_time_recorded: false
     copied_back_and_sealed_commit: a3ee87e
     note: >
-      Test 1P arrays completed 2026-10-06, copied back, and sealed in a3ee87e.
-      Source: Josh's sacct/sbatch/tail output on 2026-10-06.
+      Test 1P arrays 12647610/12647611 were submitted 2026-10-04 and found
+      COMPLETED 84/84 0:0 by sacct on 2026-10-06. Exact completion time is not
+      recorded. They were copied back and sealed in a3ee87e. Source: Josh's
+      sacct/sbatch/tail output on 2026-10-06.
 

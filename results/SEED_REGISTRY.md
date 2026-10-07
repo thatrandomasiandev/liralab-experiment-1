@@ -60,5 +60,5 @@ Source for every fact in this section: Josh's sacct/sbatch/tail output on 2026-1
 | Plan B arm B | 21154-21203 | 12747853 / 0-49 | running | outputs not opened except the runtime tail deviation recorded in `results/review/PLANB_BLINDING_LOG.md` |
 | S1 χ Stage A | 21031-21040 | 12730801 / 10 tasks | submitted | χ only; no outcomes |
 | S1 χ replica | 21031-21040 | 12730802 / 10 tasks | submitted | χ only; no outcomes |
-| Test 1P Stage A | locked Test 1P population | 12647610 | COMPLETED 2026-10-06 | copied back and sealed in `a3ee87e` |
-| Test 1P replica | locked Test 1P population | 12647611 | COMPLETED 2026-10-06 | copied back and sealed in `a3ee87e` |
+| Test 1P Stage A | locked Test 1P population | 12647610 | submitted 2026-10-04; found COMPLETED 84/84 0:0 by sacct on 2026-10-06; exact completion time not recorded | copied back and sealed in `a3ee87e` |
+| Test 1P replica | locked Test 1P population | 12647611 | submitted 2026-10-04; found COMPLETED 84/84 0:0 by sacct on 2026-10-06; exact completion time not recorded | copied back and sealed in `a3ee87e` |
