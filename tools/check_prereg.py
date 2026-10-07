@@ -4,7 +4,8 @@
 A document must be committed before the runs it governs start, or it must
 carry a Data-present declaration plus a SHA-256 manifest of its in-scope
 inputs. Run start is the ``start`` field of versions.json, else the
-modification time of train.csv (never its contents).
+modification time of versions.json, else the modification time of train.csv
+(never the contents of either fallback).
 """
 from __future__ import annotations
 
@@ -84,12 +85,19 @@ def versions_start(path: Path) -> datetime | None:
 
 
 def run_start(run_dir: Path) -> tuple[datetime | None, str]:
-    """(timestamp, source). source is 'start', 'train.csv mtime', or 'missing'."""
+    """Return the run-start timestamp and the artifact that established it.
+
+    ``versions.json`` is written at run initialization. Its mtime is therefore
+    the outcome-blind fallback when older records omit the explicit ``start``
+    field and a blinded local copy intentionally excludes ``train.csv``.
+    """
     versions = run_dir / "versions.json"
     if versions.is_file():
         started = versions_start(versions)
         if started is not None:
             return started, "start"
+        started = datetime.fromtimestamp(versions.stat().st_mtime).astimezone()
+        return started, "versions.json mtime"
     train = run_dir / "train.csv"
     if train.is_file():
         started = datetime.fromtimestamp(train.stat().st_mtime).astimezone()

@@ -5,6 +5,7 @@ These tests build a fake run tree. They do not read BPref/exp.
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -65,6 +66,18 @@ def test_document_committed_before_data_passes(tmp_path: Path):
     _, target = _tree(tmp_path)
     result = _assess(tmp_path, target, COMMIT_BEFORE, declaration="")
     assert result.ok, result.messages
+
+
+def test_versions_mtime_is_outcome_blind_fallback_when_start_is_absent(tmp_path: Path):
+    run, _ = _tree(tmp_path)
+    versions = run / "versions.json"
+    versions.write_text('{"seed": 1}\n')
+    os.utime(versions, (RUN_START.timestamp(), RUN_START.timestamp()))
+
+    observed, source = check_prereg.run_start(run)
+
+    assert observed == RUN_START
+    assert source == "versions.json mtime"
 
 
 def test_document_committed_after_data_without_declaration_fails(tmp_path: Path):
