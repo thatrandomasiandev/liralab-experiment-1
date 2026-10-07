@@ -1,0 +1,153 @@
+{
+  "clauses": {
+    "h_b_verdict": {
+      "agreement": false,
+      "own": "UNDERPOWERED",
+      "replica": "PASS"
+    },
+    "h_h": {
+      "agreement": true,
+      "own": "UNDERPOWERED",
+      "replica": "UNDERPOWERED"
+    },
+    "harm": {
+      "agreement": true,
+      "own": "no_harm_point_estimate",
+      "replica": "no_harm_point_estimate"
+    },
+    "incompleteness": {
+      "agreement": true,
+      "own": "COMPLETE",
+      "replica": "COMPLETE"
+    },
+    "primary_bootstrap": {
+      "agreement": true,
+      "own": "PASS",
+      "replica": "PASS"
+    },
+    "reported_mean_permutation": {
+      "agreement": true,
+      "own": "PASS",
+      "replica": "PASS"
+    },
+    "reported_reproduction_auroc": {
+      "agreement": true,
+      "own": "UNDEFINED",
+      "replica": "UNDEFINED"
+    },
+    "reproduction_summary": {
+      "agreement": true,
+      "own": "informative",
+      "replica": "informative"
+    },
+    "secondary_fisher": {
+      "agreement": true,
+      "own": "FAIL",
+      "replica": "FAIL"
+    }
+  },
+  "comparison_rule": "Clause outcomes, not float equality.",
+  "disagreements": [
+    "h_b_verdict"
+  ],
+  "final_verdicts": {
+    "h_b": "implementation-sensitive",
+    "h_h": "UNDERPOWERED",
+    "harm": "no_harm_point_estimate",
+    "mechanism": "informative"
+  },
+  "float_differences": {
+    "cvar20_a": {
+      "own": 297.1315281755607,
+      "own_minus_replica": 0.0,
+      "replica": 297.1315281755607
+    },
+    "cvar20_b": {
+      "own": 465.73158493825974,
+      "own_minus_replica": 0.0,
+      "replica": 465.73158493825974
+    },
+    "cvar20_difference": {
+      "own": 168.60005676269907,
+      "own_minus_replica": 0.0,
+      "replica": 168.60005676269907
+    },
+    "fisher_p": {
+      "own": 1.0,
+      "own_minus_replica": 0.0,
+      "replica": 1.0
+    },
+    "mean_a": {
+      "own": 525.6036708134816,
+      "own_minus_replica": 1.1368683772161603e-13,
+      "replica": 525.6036708134815
+    },
+    "mean_b": {
+      "own": 646.4732911518512,
+      "own_minus_replica": 0.0,
+      "replica": 646.4732911518512
+    },
+    "mean_difference": {
+      "own": 120.8696203383696,
+      "own_minus_replica": -1.1368683772161603e-13,
+      "replica": 120.86962033836971
+    },
+    "mean_permutation_p": {
+      "own": 0.0005,
+      "own_minus_replica": 0.0,
+      "replica": 0.0005
+    },
+    "per_run_ensemble_std": {
+      "maximum_absolute_difference": 0.0,
+      "population": "s1",
+      "seed": 21040,
+      "signed_own_minus_replica_at_maximum": 0.0
+    },
+    "per_run_final_return": {
+      "maximum_absolute_difference": 2.2737367544323206e-13,
+      "population": "arm_b",
+      "seed": 21203,
+      "signed_own_minus_replica_at_maximum": 2.2737367544323206e-13
+    },
+    "per_run_heldout_one_minus": {
+      "maximum_absolute_difference": 0.0,
+      "population": "s1",
+      "seed": 21040,
+      "signed_own_minus_replica_at_maximum": 0.0
+    },
+    "per_run_reproduction": {
+      "maximum_absolute_difference": 0.0,
+      "population": "arm_b",
+      "seed": 21203,
+      "signed_own_minus_replica_at_maximum": 0.0
+    },
+    "primary_p": {
+      "own": 0.001,
+      "own_minus_replica": 0.0,
+      "replica": 0.001
+    },
+    "reproduction_mean_a": {
+      "own": 0.9697318094108823,
+      "own_minus_replica": -1.1102230246251565e-16,
+      "replica": 0.9697318094108824
+    },
+    "reproduction_mean_b": {
+      "own": 0.4414874423027226,
+      "own_minus_replica": -5.551115123125783e-17,
+      "replica": 0.44148744230272263
+    }
+  },
+  "implementation_sensitive_verdicts": [
+    "H_B"
+  ],
+  "replica_file_access": {
+    "absolute_or_parent_paths": [],
+    "outside_manifest": [],
+    "qualification": "This checks the returned file_access list against the committed sandbox manifest; it does not prove process-level confinement.",
+    "reported_path_count": 232,
+    "sandbox_manifest_path_count": 562,
+    "stayed_in_sandbox_according_to_reported_list": true
+  },
+  "schema_version": 1,
+  "study": "PLANB_RIME"
+}

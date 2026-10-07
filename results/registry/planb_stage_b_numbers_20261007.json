@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-07",
+  "display_rule": "float(format(source, \".6g\"))",
+  "extra": {
+    "planb_complete_n_a": 50,
+    "planb_complete_n_b": 50,
+    "planb_cvar_a_own": 297.132,
+    "planb_cvar_a_replica": 297.132,
+    "planb_cvar_b_own": 465.732,
+    "planb_cvar_b_replica": 465.732,
+    "planb_cvar_diff_own": 168.6,
+    "planb_cvar_diff_replica": 168.6,
+    "planb_e2_a_own": 0,
+    "planb_e2_b_own": 0,
+    "planb_fisher_p_own": 1,
+    "planb_fisher_p_replica": 1,
+    "planb_halving_power": 0.383,
+    "planb_halving_power_se": 0.0108699,
+    "planb_hh_events": 0,
+    "planb_hh_n": 63,
+    "planb_hh_non_events": 63,
+    "planb_max_return_float_diff": 2.27374e-13,
+    "planb_mean_a_float_diff": 1.13687e-13,
+    "planb_mean_a_own": 525.604,
+    "planb_mean_a_replica": 525.604,
+    "planb_mean_b_own": 646.473,
+    "planb_mean_b_replica": 646.473,
+    "planb_mean_diff_own": 120.87,
+    "planb_mean_diff_replica": 120.87,
+    "planb_mean_p_own": 0.0005,
+    "planb_mean_p_replica": 0.0005,
+    "planb_primary_p_own": 0.001,
+    "planb_primary_p_replica": 0.001,
+    "planb_replica_access_count": 232,
+    "planb_reproduction_mean_a_float_diff": -1.11022e-16,
+    "planb_reproduction_mean_a_own": 0.969732,
+    "planb_reproduction_mean_a_replica": 0.969732,
+    "planb_reproduction_mean_b_own": 0.441487,
+    "planb_reproduction_mean_b_replica": 0.441487,
+    "planb_reproduction_n_a": 50,
+    "planb_reproduction_n_b": 50
+  },
+  "git_commit": "5183345edf20bf9d613f1e128a5e23335b5550e5",
+  "inputs": {
+    "comparison": {
+      "path": "results/planb/planb_replication_comparison.json",
+      "sha256": "8abd8b3e89cf10c10ef0c89f476a8345beb01ee4fbb0652fa27f3f9058917a87"
+    },
+    "replica": {
+      "path": "results/planb/planb_replica_return.json",
+      "sha256": "2465072b918f945f8490c3e086bcfb7332e8bf1d9a7158d8a2c3b1d31df61f04"
+    },
+    "stage_b": {
+      "path": "results/planb/planb_stage_b_scores.json",
+      "sha256": "9ea30030566edaf9a79cf56e517d7be2e1b5546611792063ef52efddc75cc712"
+    }
+  },
+  "name": "planb_stage_b_numbers"
+}
