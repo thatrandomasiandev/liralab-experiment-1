@@ -10,6 +10,17 @@ amendment:
 - "The analysis is forbidden to read ... prefbuf r_seg arrays (r_seg1, r_seg2,
   val_r_seg*); archive r_flat and targets."
 
+Plan B has a narrower experiment-specific exception in
+``results/PLANB_RIME_PREREG.md`` §7:
+
+- "Reproduction fraction from the preference buffer and the frozen reward
+  model at step 190000, via nsd.memorization.flipped_label_reproduction, for
+  arms A and B."
+
+The ``planb_pref`` mode therefore permits the two train-buffer ``r_seg``
+arrays required by that function. It never permits validation reward arrays,
+archive rewards, or targets.
+
 Requesting a forbidden name raises before any byte of that array is read.
 """
 from __future__ import annotations
@@ -23,8 +34,15 @@ import torch
 import torch.nn as nn
 
 PREF_KEYS = ("buffer_seg1", "buffer_seg2", "buffer_label")
+PLANB_PREF_KEYS = PREF_KEYS + ("r_seg1", "r_seg2")
 ARCHIVE_KEYS = ("sa_flat", "episode_starts", "episode_lengths", "n_episodes")
 FORBIDDEN_EXACT = frozenset({"r_seg1", "r_seg2", "r_flat", "targets"})
+PLANB_R_SEG_KEYS = frozenset({"r_seg1", "r_seg2"})
+ALLOWED_KEYS_BY_KIND = {
+    "pref": frozenset(PREF_KEYS),
+    "planb_pref": frozenset(PLANB_PREF_KEYS),
+    "archive": frozenset(ARCHIVE_KEYS),
+}
 
 
 class PermittedArrayError(KeyError):
@@ -41,10 +59,11 @@ def is_forbidden(key: str) -> bool:
 
 def assert_permitted(key: str, kind: str) -> None:
     """Raise before any read if ``key`` is not on the allow-list for ``kind``."""
-    if is_forbidden(key):
+    allowed = ALLOWED_KEYS_BY_KIND.get(kind)
+    if allowed is None or key not in allowed:
         raise PermittedArrayError(key)
-    allowed = PREF_KEYS if kind == "pref" else ARCHIVE_KEYS
-    if key not in allowed:
+    planb_r_seg = kind == "planb_pref" and key in PLANB_R_SEG_KEYS
+    if is_forbidden(key) and not planb_r_seg:
         raise PermittedArrayError(key)
 
 
