@@ -221,3 +221,7 @@ documents:
     experiments:
       - "PEBBLE_nullspace_heldout_h2*"
     inputs: []
+
+  - path: results/review/PLANB_BLINDING_LOG.md
+    note: Review ledger for Plan B blinding deviations; not a preregistration and governs no run outputs.
+    experiments: []
