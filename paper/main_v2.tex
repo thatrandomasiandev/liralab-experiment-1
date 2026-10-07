@@ -20,6 +20,17 @@
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
+\usepackage{placeins}
+
+% Quiet links. The class default draws a box around every citation and URL.
+\definecolor{CiteBlue}{RGB}{20,72,110}
+\hypersetup{
+  colorlinks=true,
+  citecolor=CiteBlue,
+  urlcolor=CiteBlue,
+  linkcolor=black,
+  filecolor=CiteBlue
+}
 
 \input{generated/numbers}
 % Digit-bearing macro names are \csname definitions. \nv invokes them.
@@ -27,37 +38,66 @@
 
 \graphicspath{{../results/figures/}}
 
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
 \newtheorem{assumption}{Assumption}
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
+
+% Figures stay inside the measure. The width lives here so the results
+% section does not contain a bare decimal.
+\newcommand{\FigW}{0.86\linewidth}
+\newcommand{\howtoread}{\textbf{How to read.}}
+\newcommand{\TabStretch}{1.12}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\inner}[2]{\langle #1,#2\rangle}
 \newcommand{\norm}[1]{\|#1\|}
 \newcommand{\SigD}{\Sigma_{\mathcal{D}}}
 
+% A left rule, not a boxed paragraph. The three branches stay visibly marked.
 \newcommand{\PLANBBRANCH}[2]{%
-  \par\medskip
-  \noindent\fbox{\parbox{0.97\linewidth}{\textbf{Plan B branch: #1.}\par #2}}%
-  \par\medskip
+  \par\addvspace{0.85em}%
+  \noindent
+  \hbox to \linewidth{%
+    \vrule width 1.6pt
+    \hspace{0.75em}%
+    \vbox{%
+      \hsize=\dimexpr\linewidth-1.6pt-0.75em\relax
+      \noindent{\bfseries Plan B branch.\enspace #1}\par
+      \vspace{0.28em}%
+      \noindent #2\par
+    }%
+  }%
+  \par\addvspace{0.85em}%
 }
 \newcommand{\PLANBRESULTS}{%
-  \textbf{Plan B results are not in this draft.}
-  The locked Stage~B order is incompleteness, then the two harm point estimates, then the primary CVaR bootstrap, then the secondary Fisher test, then the reported mean permutation, then the reported reproduction summary, then the held-out diagnostic on the control pool only.
-  No outcome file from either arm is used here.%
+  \par\addvspace{0.85em}%
+  \noindent
+  \hbox to \linewidth{%
+    \vrule width 1.6pt
+    \hspace{0.75em}%
+    \vbox{%
+      \hsize=\dimexpr\linewidth-1.6pt-0.75em\relax
+      \noindent{\bfseries Plan B results are not in this draft.}\par
+      \vspace{0.28em}%
+      \noindent The locked Stage~B order is incompleteness, then the two harm point estimates, then the primary CVaR bootstrap, then the secondary Fisher test, then the reported mean permutation, then the reported reproduction summary, then the held-out diagnostic on the control pool only.
+      No outcome file from either arm is used here.\par
+    }%
+  }%
+  \par\addvspace{0.55em}%
 }
 
 \title{The Preference Gauge Does Not Predict\\Post-Freeze Collapse}
 
 \author{
-  Anonymous Authors\\
-  Affiliation\\
-  Address\\
-  \texttt{email}
+  Joshua Terranova\\
+  University of Southern California\\
+  \texttt{jjt\_373@usc.edu}
 }
 
 \begin{document}
@@ -87,6 +127,7 @@ The evaluation question is whether the policy is still achieving true return aft
 True return is the environment's own episode return.
 It is an evaluation label.
 The learner never trains on it.
+The scope is one task, Walker-walk, with scripted teachers, in PEBBLE.
 
 The pattern that started this project was a development triple at Mistake noise $\varepsilon{=}0.2$.
 One seed finished at true return $\NsdFailFinalTrue$ on the last-twenty-episode mean, while the other two finished at $\NsdOkAFinalTrue$ and $\NsdOkBFinalTrue$, with freeze held-out accuracies $\NsdFailHeldout$, $\NsdOkAHeldout$, and $\NsdOkBHeldout$.
@@ -112,7 +153,7 @@ At the freeze, search the set of reward perturbations the stored preferences can
 Call the two scores $\chi_\tau$ and $\chi_{\mathrm{mag}}$.
 If the gauge story is the reason some runs stay down, at least one of those scores should rank persistent collapse above runs that stay up, on a threshold fixed before the outcomes were opened, in two independent implementations.
 Section~\ref{sec:results} reports that test.
-Both implementations fail every clause.
+Neither co-primary passes on either set, the planted and oracle controls fail on both, and the random-member control holds on both.
 The same section reports a matched-accuracy teacher contrast whose pre-registered prediction also fails, and whose point estimate is the opposite of that prediction.
 Explanations we can rule out with the files already opened are a one-episode leverage account of the Pearson--Spearman gap on the original pair, a location-specific memorization reading that named the wrong seed, and a freeze probe whose collapse label did not reproduce.
 What remains is a lead, not a confirmation: held-out preference error at the freeze, and the type of label noise, each on ten runs and two collapse events.
@@ -156,7 +197,7 @@ Zhu, Jordan, and Jiao bound the error of a linear Bradley--Terry maximum likelih
 Zhan, Uehara, Kallus, Lee, and Sun plan pessimistically over the set of rewards whose pairwise differences stay close to the fitted model, the likelihood sublevel set they call FREEHAND \citep{zhan2024freehand}.
 Those three facts are the static underdetermination result.
 They are not a result of this paper.
-The internal review that checked them records the same conclusion: the static fact is pre-empted, and claiming it would be a desk reject (\texttt{results/review/NOVELTY\_VERDICT\_GAUGE.md}, \S1).
+The internal review that checked them records the same conclusion: the static fact is pre-empted, and claiming it would be a desk reject (\path{results/review/NOVELTY_VERDICT_GAUGE.md}, \S1).
 
 What that literature does not state is the specialization we tested.
 Under windowed on-policy queries, the shared component of the current policy cancels in every pair, so the direction of policy progress is the direction the likelihood constrains least.
@@ -233,7 +274,7 @@ They are not substituted for each other.
 \section{Theory}
 \label{sec:theory}
 
-The statements in this section are the linear results in \texttt{results/theory/gauge.tex}.
+The statements in this section are the linear results in \path{results/theory/gauge.tex}.
 They explain why a gauge hypothesis was a reasonable thing to lock before seeing outcomes.
 They do not identify the Walker reward network, and they do not predict the Test~1P table.
 
@@ -329,7 +370,7 @@ Under a deterministic teacher with symmetric flips, membership of the true param
 \section{Protocol}
 \label{sec:protocol}
 
-The pass rule, the events, and the controls were locked in \texttt{results/GAUGE\_TEST1P\_PREREG.md} before any Test~1P $\chi$ computation.
+The pass rule, the events, and the controls were locked in \path{results/GAUGE_TEST1P_PREREG.md} before any Test~1P $\chi$ computation.
 A co-primary passes if its AUROC is at least $\nv{NsdRegPv2AurocBar}$ and its Holm-adjusted $p$ is at most $0.05$.
 The two co-primaries are $\chi_\tau$ and $\chi_{\mathrm{mag}}$ at the primary gauge and at one times the likelihood tolerance.
 The positive class is E2 on the ten primary Mistake runs.
@@ -393,9 +434,16 @@ E2 has $\nv{NsdRegPv2NPos}$ positives and $\nv{NsdRegPv2NNeg}$ negatives, so the
 The $p$-values below are exact, over $\nv{NsdRegPv2NAssign}$ assignments.
 Adjusted $p$ is the Holm value.
 
-\begin{center}
-\small
-\begin{tabular}{lccc}
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{9pt}
+  \renewcommand{\arraystretch}{\TabStretch}
+  \caption{Test~1P clauses on the ten primary Mistake runs.
+  A co-primary passes only if both the AUROC bar and the Holm-adjusted $p$ bar hold.
+  Agreement is of the clause, not of the float.}
+  \label{tab:test1p}
+  \begin{tabular}{@{}lccc@{}}
 \toprule
 Clause & Stage A & Replica & Agree \\
 \midrule
@@ -410,8 +458,8 @@ Planted & fails & fails & yes \\
 Oracle & fails & fails & yes \\
 Verdict & FAIL & FAIL & yes \\
 \bottomrule
-\end{tabular}
-\end{center}
+  \end{tabular}
+\end{table}
 
 Stage A $\chi_{\mathrm{mag}}$ meets the AUROC bar and misses the adjusted-$p$ bar: the raw count is $\nv{NsdRegPv2SaMagNge}$ assignments at least as large as observed, out of $\nv{NsdRegPv2NAssign}$, and Holm doubles the smaller of the two raw $p$-values.
 The replica's raw $\chi_{\mathrm{mag}}$ $p$ is $\nv{NsdRegPv2ReMagP}$, from $\nv{NsdRegPv2ReMagNge}$ assignments, and the adjusted value $\nv{NsdRegPv2ReMagAdj}$ is above $0.05$.
@@ -452,21 +500,21 @@ Figure~\ref{fig:fstoc-ret} is the last-twenty true returns the collapse labels a
 The Wilson interval on the Mistake rate $\nv{NsdRegPv2FstocRateM}$ is $[\nv{NsdRegPv2WilsonMLo},\nv{NsdRegPv2WilsonMHi}]$.
 The pass rule does not use the interval.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{stoc_teacher_accuracy.png}
+  \includegraphics[width=\FigW]{stoc_teacher_accuracy.png}
   \caption{Realized cumulative teacher accuracy.
-  How to read: each thin line is one run, and each thick line is the unweighted mean of \texttt{teacher\_acc\_cum} on the logged steps, with no interpolation.
+  \howtoread\ Each thin line is one run, and each thick line is the unweighted mean of \texttt{teacher\_acc\_cum} on the logged steps, with no interpolation.
   The primary contrast is matched if the Mistake and A80 means finish within the pre-registered gap.
   The fixed-$\beta$ arm is secondary and finishes lower.}
   \label{fig:fstoc-acc}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{stoc_teacher_final_returns.png}
+  \includegraphics[width=\FigW]{stoc_teacher_final_returns.png}
   \caption{Last-twenty true return by teacher.
-  How to read: each point is one run.
+  \howtoread\ Each point is one run.
   The dashed line is the E2 threshold of $100$, drawn by the analysis script.
   The pre-registered teacher endpoint is the roll-20 collapse anywhere after the locked step floor, which counts one Mistake run that dips and finishes above the line.
   E2 counts only runs that finish below the line.}
@@ -559,9 +607,15 @@ A mechanism comparison is uninformative if reproduction does not strictly fall o
 It is refuted if reproduction falls and neither the primary nor the secondary test rejects.
 Harm is a point estimate on the wrong side, whether or not a test in that direction rejects.
 
-\begin{center}
-\small
-\begin{tabular}{lc}
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{\TabStretch}
+  \caption{Power of the locked Plan~B tests under the pre-declared halving.
+  The elimination row is reported because an earlier calculation used it.
+  It is not the effect the study is sized to.}
+  \label{tab:power}
+  \begin{tabular}{@{}p{0.74\linewidth}r@{}}
 \toprule
 Quantity under the halving alternative & Value \\
 \midrule
@@ -572,15 +626,15 @@ Fisher power at the same $n$ & $\nv{NsdRegPv2FishHalf50}$ \\
 Fisher power if collapse were eliminated, same $n$ & $\nv{NsdRegPv2FishElim50}$ \\
 Smallest $n$ whose Fisher halving power is $\nv{NsdRegPv2FishPow80}$ & $\nv{NsdRegPv2FishN80}$ \\
 \bottomrule
-\end{tabular}
-\end{center}
+  \end{tabular}
+\end{table}
 
 The primary is underpowered for a halving.
 None of the three halving powers at the registered $n$ is the power the Fisher test first reaches at $n{=}\nv{NsdRegPv2FishN80}$.
 The study is not resized to the elimination column in order to clear a higher power.
 The elimination power is in the table because a first-pass calculation used it.
 It is not the effect the study is sized to.
-The full scan of Fisher powers is in \texttt{results/planb/planb\_rime\_power.json}.
+The full scan of Fisher powers is in \path{results/planb/planb_rime_power.json}.
 The pilot numbers that entered the power calculation are the opened Mistake pool.
 They are design inputs.
 They are not evidence for the Plan~B hypotheses.
@@ -639,8 +693,8 @@ That load decodes every array in the file, including \texttt{r\_flat}.
 Later reads that needed the reference scale used the sealed $\sigma$ file rather than reopening the archives.
 The scorer's own inputs are the outcome files and the three Stage A JSON files.
 
-Both replica allowlist breaches are the ones in the limitations.
-The fix is \texttt{tools/replica\_sandbox.py}, which builds a working directory from an explicit allowlist and refuses a destination inside the repository.
+Both replica allow\-list breaches are the ones in the limitations.
+The fix is \path{tools/replica_sandbox.py}, which builds a working directory from an explicit allowlist and refuses a destination inside the repository.
 A unit test checks that a forbidden file is absent and that a destination inside the repository is refused before any copy.
 The F-STOC sandbox rerun is the evidence that the sandbox does not bind a subagent.
 The engineering note now requires, for any replica whose blindness a verdict depends on, a separate top-level session launched with the sandbox as its workspace, and a returned object committed before comparison.
@@ -686,11 +740,11 @@ Figure~\ref{fig:eps} plots the Stage A AUROCs.
 The replica record does not contain these curves.
 A point on the AUROC bar is not a pass: the pass also requires the adjusted $p$, and Stage A $\chi_{\mathrm{mag}}$ at the locked multiple is the point that meets the bar and misses the $p$.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{test1p_primary_eps_auroc.png}
+  \includegraphics[width=\FigW]{test1p_primary_eps_auroc.png}
   \caption{Stage A AUROC against E2 on the ten primary Mistake runs, primary gauge.
-  How to read: the horizontal axis is the likelihood tolerance as a multiple of the locked $\varepsilon$.
+  \howtoread\ The horizontal axis is the likelihood tolerance as a multiple of the locked $\varepsilon$.
   The vertical line is the multiple that enters the pass rule.
   The dashed line is the pre-registered AUROC bar.
   Circles are $\chi_\tau$ and squares are $\chi_{\mathrm{mag}}$.
@@ -700,6 +754,7 @@ A point on the AUROC bar is not a pass: the pass also requires the adjusted $p$,
   \label{fig:eps}
 \end{figure}
 
+\FloatBarrier
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
