@@ -1,0 +1,706 @@
+% Gauge paper, draft v2. NeurIPS 2027 target.
+% Style file: neurips_2026.sty. Replace it with the NeurIPS 2027 style
+% when that file is released. Do not edit paper/main.tex; that file is the
+% superseded unchecked-gain draft.
+% Numbers in results-bearing text are macros from paper/generated/numbers.tex.
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
+
+\input{generated/numbers}
+% Digit-bearing macro names are \csname definitions. \nv invokes them.
+\newcommand{\nv}[1]{\csname #1\endcsname}
+
+\graphicspath{{../results/figures/}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\SigD}{\Sigma_{\mathcal{D}}}
+
+\newcommand{\PLANBBRANCH}[2]{%
+  \par\medskip
+  \noindent\fbox{\parbox{0.97\linewidth}{\textbf{Plan B branch: #1.}\par #2}}%
+  \par\medskip
+}
+\newcommand{\PLANBRESULTS}{%
+  \textbf{Plan B results are not in this draft.}
+  The locked Stage~B order is incompleteness, then the two harm point estimates, then the primary CVaR bootstrap, then the secondary Fisher test, then the reported mean permutation, then the reported reproduction summary, then the held-out diagnostic on the control pool only.
+  No outcome file from either arm is used here.%
+}
+
+\title{The Preference Gauge Does Not Predict\\Post-Freeze Collapse}
+
+\author{
+  Anonymous Authors\\
+  Affiliation\\
+  Address\\
+  \texttt{email}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Preference-based reinforcement learning fits a reward model from pairwise segment comparisons and then optimizes a policy against that model.
+On Walker-walk, with a scripted teacher that flips labels, some runs remain at low true return after the reward model stops being updated.
+A geometric account of that pattern is that both segments of a query come from one recent window, so the direction the policy has just moved is weakly checked by the preference likelihood.
+We prove when that freedom exists for linear rewards and i.i.d.\ windows, and we state the noise-gap claim that is not verified on Walker.
+We then test, under a locked protocol with two-stage blinding and two implementations, whether a freeze-time measurement of the freedom predicts persistent collapse.
+It does not.
+A second locked contrast, at matched label accuracy, was predicted to make a soft Bradley--Terry teacher collapse more often than uniform flips.
+The point estimate goes the other way, and the pre-registered test fails.
+The remaining mechanism is that the reward model reproduces blatant flips.
+That mechanism is assigned to a concurrent comparison of PEBBLE against PEBBLE plus RIME \citep{cheng2024rime}, which is an existing method and not a method of this paper.
+That comparison is pre-registered and is not scored here.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A preference-based learner does not observe the environment reward it is evaluated on.
+It stores pairwise labels on short segments, fits a reward model, relabels its replay buffer with that model, and updates a soft actor-critic policy \citep{lee2021pebble,lee2021bpref}.
+On the Walker-walk configuration used here, queries stop at a fixed feedback budget and the reward model is then held fixed while the policy keeps training.
+The evaluation question is whether the policy is still achieving true return after that freeze.
+True return is the environment's own episode return.
+It is an evaluation label.
+The learner never trains on it.
+
+The pattern that started this project was a development triple at Mistake noise $\varepsilon{=}0.2$.
+One seed finished at true return $\NsdFailFinalTrue$ on the last-twenty-episode mean, while the other two finished at $\NsdOkAFinalTrue$ and $\NsdOkBFinalTrue$, with freeze held-out accuracies $\NsdFailHeldout$, $\NsdOkAHeldout$, and $\NsdOkBHeldout$.
+That triple is an autopsy of three runs.
+It is not a rate.
+A later deterministic re-run of the same three seeds did not preserve which seed collapsed: the seed that had finished low did not meet the collapse rule, and seed $20011$ did, at training step $\nv{NsdRegCollapse20011Train}$.
+A statistic aimed at one unstable seed cannot be the paper's test.
+The test below is on a pre-registered population endpoint.
+
+The geometric account is as follows.
+A pairwise likelihood sees the difference of two segment features.
+If both segments are drawn from the same recent window of one policy, a component those segments share cancels in the difference \citep{skalse2023invariance,zhu2023principled,zhan2024freehand}.
+Under that cancellation, the direction the policy has just moved can be a direction the stored preferences barely constrain.
+Call that freedom the gauge.
+If the freedom is large on the policy's own episodes, optimizing the frozen reward can move true return without the preferences having checked the move.
+Section~\ref{sec:theory} proves a linear version of the cancellation, and it separates the statistic we measure from training-label multiplicity and from the Zhu confidence width.
+The Walker network, the soft actor-critic, and the collapse rule are outside those proofs.
+The proofs are why the hypothesis was reasonable to pre-register.
+They are not, by themselves, a finding about Walker.
+
+The hypothesis we tested is narrower than the geometry.
+At the freeze, search the set of reward perturbations the stored preferences cannot reject, and score how far the selected perturbation reorders or rescales the current policy's own episodes.
+Call the two scores $\chi_\tau$ and $\chi_{\mathrm{mag}}$.
+If the gauge story is the reason some runs stay down, at least one of those scores should rank persistent collapse above runs that stay up, on a threshold fixed before the outcomes were opened, in two independent implementations.
+Section~\ref{sec:results} reports that test.
+Both implementations fail every clause.
+The same section reports a matched-accuracy teacher contrast whose pre-registered prediction also fails, and whose point estimate is the opposite of that prediction.
+Explanations we can rule out with the files already opened are a one-episode leverage account of the Pearson--Spearman gap on the original pair, a location-specific memorization reading that named the wrong seed, and a freeze probe whose collapse label did not reproduce.
+What remains is a lead, not a confirmation: held-out preference error at the freeze, and the type of label noise, each on ten runs and two collapse events.
+
+The intervention that would speak to the remaining mechanism is not a new learner.
+RIME drops or flips preferences whose disagreement with the model is extreme \citep{cheng2024rime}.
+We use that method, unchanged in authorship, against a concurrent PEBBLE control that differs only by the flag that turns RIME off.
+Section~\ref{sec:planb} locks the comparison and states that it is underpowered for a halving of the collapse rate.
+The outcomes are not in this draft.
+
+\PLANBBRANCH{RIME lowers the lower tail, and reproduction falls}{
+The settled negative results stay in the paper either way: $\chi$ does not predict persistent collapse on this Walker Mistake population, and the matched-accuracy prediction that soft noise would collapse more often than uniform flips fails.
+If the primary CVaR bootstrap rejects in the favorable direction, both arms have $\nv{NsdRegPv2NArm}$ complete runs, the ship control still holds, and the mean flipped-label reproduction fraction is strictly lower on the RIME arm, then the return result and the mechanism comparison are both informative under the pre-registration.
+That rejection would be a rejection at a design whose power against a halved collapse rate is $\nv{NsdRegPv2CvarPow50}$.
+It would not be a measurement that the effect equals a halving.
+The method that moved the return would be RIME \citep{cheng2024rime}, used here as an existing intervention.
+The addition of this paper would remain the failed gauge prediction, the teacher contrast, and the pre-registered link from reproduction to the lower tail.
+}
+
+\PLANBBRANCH{reproduction falls, and the gated collapse endpoints do not}{
+The same negative results stay.
+If the mean reproduction fraction is strictly lower on the RIME arm, the primary bootstrap does not reject, and the secondary Fisher test does not reject, the pre-registration calls the mechanism refuted: reproduction moved, and the gated return and collapse endpoints did not.
+A return difference that does not clear its test is reported and is not a pass.
+The paper's addition is then a failed gauge prediction, a failed transfer from soft noise to collapse, and a failed identification of flipped-label reproduction as the carrier of the lower tail, using an existing method as the intervention \citep{cheng2024rime}.
+}
+
+\PLANBBRANCH{reproduction does not fall}{
+The same negative results stay.
+If the mean reproduction fraction on the RIME arm is not strictly lower, or if either arm has fewer than ten runs with a defined fraction, the mechanism comparison is uninformative.
+The primary return test is still reported.
+It is not evidence that RIME worked by editing flipped labels, and it is not evidence about a method introduced here \citep{cheng2024rime}.
+The paper then contains the failed gauge test, the teacher contrast, and an intervention whose label-reproduction path was not observed.
+}
+
+\section{Related work}
+\label{sec:related}
+
+Pairwise comparisons identify a reward only through differences.
+Skalse, Farrugia-Roberts, Russell, Abate, and Gleave prove that infinite preference data cannot separate rewards that induce the same comparisons, and they stop at that invariance \citep{skalse2023invariance}.
+Zhu, Jordan, and Jiao bound the error of a linear Bradley--Terry maximum likelihood estimator in the semi-norm induced by the covariance of those differences, so a direction in the kernel of that covariance is not pinned down by the likelihood \citep{zhu2023principled}.
+Zhan, Uehara, Kallus, Lee, and Sun plan pessimistically over the set of rewards whose pairwise differences stay close to the fitted model, the likelihood sublevel set they call FREEHAND \citep{zhan2024freehand}.
+Those three facts are the static underdetermination result.
+They are not a result of this paper.
+The internal review that checked them records the same conclusion: the static fact is pre-empted, and claiming it would be a desk reject (\texttt{results/review/NOVELTY\_VERDICT\_GAUGE.md}, \S1).
+
+What that literature does not state is the specialization we tested.
+Under windowed on-policy queries, the shared component of the current policy cancels in every pair, so the direction of policy progress is the direction the likelihood constrains least.
+Skalse et al.\ have the cancellation for arbitrary pairs in the infinite-data limit.
+They do not have the claim that this query scheme makes the policy's own progress the flat direction.
+The same review's \S2 is the place that records that specialization, together with a freeze-time ranking diameter and a non-pessimistic use of the gauge set, as the pieces not owned by the papers read there.
+This paper tests the ranking-diameter piece.
+The test fails.
+The non-pessimistic policy constraint is not tested here, and the review's \S2 says the distinction in outcomes is not shown.
+We do not claim it.
+
+Models with similar held-out loss can still implement different decisions.
+Marx, du Pin Calmon, and Ustun define an $\varepsilon$-level set of classifiers and measure how many training labels a competitor in that set can change \citep{marx2020multiplicity}.
+Hsu and Calmon measure the same phenomenon by the channel capacity of the predictive distributions inside a Rashomon set \citep{hsu2022rashomon}.
+D'Amour et al.\ show that predictors with the same in-distribution risk can diverge on a stress test \citep{damour2020underspec}.
+Eisenstein et al.\ show the reward-model version during alignment: similar in-distribution accuracy, different rewards once the policy moves, including cases where every ensemble member is wrong in the same way \citep{eisenstein2024herding}.
+Our $\chi$ is a descendant of the level-set question, restricted to a Bradley--Terry constraint and to a ranking of episode sums.
+Section~\ref{sec:theory} proves it is not their training-label discrepancy and not the Zhu width.
+Gleave et al.\ canonicalize potential shaping and compare rewards to a true reward when one is available \citep{gleave2021epic}.
+$\chi$ does not do that, and it is not a distance to the environment reward.
+
+Two adjacent facts bound what a failure of $\chi$ can mean.
+Low preference error need not imply low regret once a policy is optimized \citep{fluri2025perils,gao2023scaling}.
+On PEBBLE, Verma and Kambhampati already report that several rewards can explain the same preferences and that the seed of the reward initialization swings the policy, on gridworlds \citep{verma2023init}.
+Neither paper measures a freeze-time episode ranking under a Mistake teacher.
+Noisy labels in preference-based RL already have a robustness literature.
+RIME filters them with a KL gate and a warm start \citep{cheng2024rime}.
+We use RIME as that existing filter.
+We do not introduce it.
+A subspace posterior for preference inference, PreferenceEKF, is concurrent work in the same lab and is a different object \citep{zhou2026preferenceekf}.
+It is not $\chi$, and the claims are not merged.
+
+\section{Background and setup}
+\label{sec:setup}
+
+\paragraph{Learner.}
+The algorithm is PEBBLE \citep{lee2021pebble} as implemented in the B-Pref harness \citep{lee2021bpref}.
+An ensemble of three reward networks is trained by cross-entropy on pairwise labels.
+The policy is soft actor-critic.
+Experience in the replay buffer is relabeled when the reward model changes.
+Queries are drawn from a buffer of recent episodes of the current policy, both segments from that window.
+The feedback budget is $1000$ labels.
+After that budget the reward model is frozen.
+Training continues to $500{,}000$ environment steps.
+The freeze used for the diagnostic is the last logged reward update at step $190{,}000$.
+Ground-truth environment reward is used to label segments for the scripted teacher and to score evaluation.
+It is not the training target.
+
+\paragraph{Task and teachers.}
+The task is DMControl Walker-walk.
+The Mistake teacher, written $M$, flips the rational pairwise label independently with probability $\varepsilon{=}0.2$, regardless of the margin.
+The accuracy-matched teacher, written A80, is a Bradley--Terry teacher whose temperature is bisected on each query batch so that the expected accuracy on that batch is $0.80$.
+Its noise concentrates on small-margin pairs.
+That is the near-tie noise in the contrast below.
+A fixed-temperature Bradley--Terry teacher at $\beta{=}0.25$, written $S_{\mathrm{match}}$, is a secondary arm.
+It was the parent's accuracy match at one policy stage and is not the primary contrast, because that match does not hold across the whole labeling window.
+All three arms use the same PEBBLE configuration, the same budget, and deterministic flags.
+They differ in the teacher.
+
+\paragraph{Events.}
+E2 is the primary event.
+It is true when the mean true return of the last twenty training episodes, after sorting by environment step, is below $100$.
+A run is incomplete for E2 if its maximum logged step is below $490{,}000$ or it has fewer than twenty episodes.
+E1 is the secondary dip: the first step at or after $150{,}000$, and at or before $260{,}000$, where the rolling mean of the last twenty true returns falls below $100$.
+E1 can fire on a run that later recovers.
+The count of runs with E1 and not E2 is descriptive.
+It is not a pass rule.
+The pre-registered teacher contrast uses a different collapse rule: the first step at or after $150{,}000$ where that rolling mean falls below $100$, anywhere in the $500{,}000$-step run.
+That rule counts a dip that recovers.
+E2 does not.
+Both are reported.
+They are not substituted for each other.
+
+\section{Theory}
+\label{sec:theory}
+
+The statements in this section are the linear results in \texttt{results/theory/gauge.tex}.
+They explain why a gauge hypothesis was a reasonable thing to lock before seeing outcomes.
+They do not identify the Walker reward network, and they do not predict the Test~1P table.
+
+\begin{assumption}[Linear reward]
+A segment carries a feature $\Phi\in\R^d$.
+The parameter $\theta$ scores it by $\inner{\theta}{\Phi}$.
+\end{assumption}
+
+\begin{assumption}[Windowed pairs]
+At snapshot $t$ both segments of a pair are drawn i.i.d.\ from a law with mean $\mu_t$ and covariance $\Sigma_t\succeq 0$.
+The shift is $m_t=\mu_t-\mu_{t-\Delta}$, and $\hat m_t=m_t/\norm{m_t}$ when the norm is positive.
+If the norm is zero, no claim about that direction is made.
+\end{assumption}
+
+\begin{assumption}[Buffer without straddling pairs]
+The buffer is a disjoint union of windows.
+Every pair uses two segments from one window.
+A pair with segments from two different windows is excluded by assumption.
+\end{assumption}
+
+\begin{assumption}[Bradley--Terry weights]
+The weight of a difference $\Delta$ is $w_\theta(\Delta)=\sigma(\inner{\theta}{\Delta})(1-\sigma(\inner{\theta}{\Delta}))\in(0,1/4]$, with $\sigma$ the logistic function.
+The weight depends on $\theta$ and $\Delta$.
+It does not depend on the label.
+\end{assumption}
+
+\begin{lemma}[Result 1: mean cancellation]
+Under the windowed-pair assumption, $\Delta=\Phi^1-\Phi^0$ has mean zero and second moment $2\Sigma_t$.
+The law of $\Delta$ does not depend on $\mu_t$ and does not depend on $m_t$.
+\end{lemma}
+
+The preference Fisher along $\hat m_t$ is then at most half the within-window variance along $\hat m_t$.
+The bound contains neither $\norm{m_t}$ nor the flip rate.
+Pooling windows does not put the mean shift back in.
+The expected pooled Gram on a unit vector $v$ is a size-weighted sum of $v^\top\Sigma_t v$, and that sum is zero if and only if every window with positive count is flat along $v$.
+Differing covariances are not sufficient: $\mathrm{diag}(1,0)$ and $\mathrm{diag}(2,0)$ differ, and both are flat on $e_2$, so a shift along $e_2$ stays out of the pooled expectation.
+An earlier window identifies the current null only when that earlier window has positive variance along it.
+These are the proved common-mode claims.
+They assume linear features and i.i.d.\ draws inside a window.
+They assume no straddling pair.
+PEBBLE's buffer is a window of recent episodes, which is the modeling reason the assumption was worth writing down.
+It is not a proof that the neural features satisfy it.
+
+\begin{assumption}[Clamped identified margin, used only for Result 2]
+The clean margin on pair $i$ is a scalar $x_i$, realized by an identified coefficient clamped at $1$.
+The observed margin equals $x_i$ with probability $1-\varepsilon$ and equals $-x_i$ with probability $\varepsilon$.
+A weak column is scored by ridgeless or ridged least squares on the residual, which is squared loss on a negated real margin.
+This is not Bradley--Terry maximum likelihood, and it is not a binary label.
+\end{assumption}
+
+\begin{proposition}[Result 2, proved part]
+At any $\theta$, the Bradley--Terry negative Hessian of a pair is $w_\theta(\Delta)\,\Delta\Delta^\top$.
+The label is absent from that second derivative, so the common-mode upper bound does not grow with $\varepsilon$.
+If every training difference is orthogonal to $\hat m$, gradient flow on the coefficient of $\hat m$ is $\dot\alpha=-\pi_0\alpha$ under a quadratic penalty $\pi_0\ge 0$.
+That path does not depend on the labels and does not grow with $\varepsilon$.
+Under the clamped-margin assumption, the least-squares coefficient on a weak column has conditional variance proportional to $\varepsilon(1-\varepsilon)$, strictly increasing in $\varepsilon$ on $[0,1/2]$ when the column has a nonzero covariance with the margin, and the sign is symmetric when the column's law is symmetric under a sign flip.
+An exact null is not amplified.
+A weak column under ridgeless least squares can be.
+\end{proposition}
+
+Result 2 is not verified on Walker.
+The Walker claim would need a weak rather than exact null in the network, an estimator that uses it, and a policy update that turns the sign into the collapse rule above.
+None of those steps is proved.
+The exact-kernel proposition is the reason an exact-null version of that claim is false: flips cannot move a coordinate the pairs do not see.
+
+\begin{proposition}[Result 3: exact neutrality]
+Let $K=\ker(\SigD)$.
+If a displacement $\delta\mu$ is orthogonal to $K$, then $\inner{\theta^\star}{\delta\mu}$ equals the inner product of $\delta\mu$ with the identified component of $\theta^\star$, and the kernel remainder is zero.
+If only $k<\dim K$ kernel directions are neutralized, and leftover true-reward mass remains in the kernel, the remainder along a displacement of norm $\rho$ does not vanish.
+The bound is attained by a displacement in the leftover kernel.
+\end{proposition}
+
+Result 3 is the linear reason a partial neutralization is not a repair.
+Extending it from the exact kernel to a likelihood ball is not proved.
+The policy constraint it suggests is not an experiment in this paper.
+
+\begin{proposition}[Result 4: what $\chi$ is not]
+$\chi_\tau=(1-\tau_b)/2$ between the episode sums of the frozen reward and the episode sums of one feasible perturbation, on the score archive.
+Agreement gives $0$ and reversal gives $1$.
+$\chi_{\mathrm{mag}}$ is the difference of the two population standard deviations of those episode sums.
+Feasibility is a cap on the drop in Bradley--Terry log-likelihood.
+There exist episode-return vectors with $\chi_\tau=1$ and a nonzero step orthogonal to a training difference, so that every Bradley--Terry probability on that difference is unchanged and the training-label discrepancy contributed by those pairs is zero.
+The support function of the Zhu ellipsoid $\{h:h^\top G h\le 1\}$ equals the Zhu width of a linear functional.
+$\chi_\tau$ and $\chi_{\mathrm{mag}}$ are nonlinear functions of the episode-return vector.
+They are not that width.
+\end{proposition}
+
+The level set itself is the Marx--Calmon--Ustun construction with Bradley--Terry loss in place of their classification loss \citep{marx2020multiplicity,zhu2023principled}.
+The shape of the set is theirs.
+The episode statistic is not.
+Under a deterministic teacher with symmetric flips, membership of the true parameter in the Zhu set remains unverified as an instance of their theorem.
+
+\section{Protocol}
+\label{sec:protocol}
+
+The pass rule, the events, and the controls were locked in \texttt{results/GAUGE\_TEST1P\_PREREG.md} before any Test~1P $\chi$ computation.
+A co-primary passes if its AUROC is at least $\nv{NsdRegPv2AurocBar}$ and its Holm-adjusted $p$ is at most $0.05$.
+The two co-primaries are $\chi_\tau$ and $\chi_{\mathrm{mag}}$ at the primary gauge and at one times the likelihood tolerance.
+The positive class is E2 on the ten primary Mistake runs.
+The $p$-value enumerates every assignment with the observed number of positives.
+Holm uses the two-comparison adjustment locked in the parent test.
+PASS requires at least one co-primary and three controls: a random-member perturbation stays below a fixed fraction of the score scale on every run, both co-primaries rise on each of three planted-bias seeds, and the mean $\chi$ on three oracle seeds is strictly below the mean on the E2-positive runs, separately for each co-primary.
+We score the oracle as one control that holds only if both inequalities hold.
+That is the reading less favorable to a pass.
+FAIL is the complement.
+A special sentence, that $\chi$ measures noise-independent structure rather than the failure, was reserved for the case where a co-primary passes and the oracle is the only failed control.
+An expansion to a second pool of ten Mistake runs is allowed only if the ten-run verdict is underpowered, meaning fewer than two positives or fewer than two negatives.
+A non-underpowered verdict cannot be rewritten by that expansion.
+
+Stage A and Stage B are different commits.
+Stage A writes $\chi$ from the frozen reward models, the preference buffer, and two archives, using only the permitted arrays, and that file is committed before any outcome file is opened.
+Outcome files are \texttt{train.csv}, \texttt{eval.csv}, \texttt{causal\_window.csv}, and \texttt{reward\_update\_metrics.csv}.
+Stage B reads the outcomes once and does not rerun the search.
+A test checks that the parent of the Stage B commit contains the Stage A records.
+
+The replication rule, locked on 1 October 2026, says the verdict is reportable only if a second implementation, computing $\chi$ under the same blinding, reaches the same outcome on each clause.
+A clause is the verdict label, whether each co-primary passes, and whether each control holds.
+Agreement is agreement of those outcomes.
+It is not agreement of the floats.
+If any clause differs, the verdict is implementation-sensitive, and both sets are reported.
+Neither set is dropped and neither set is averaged.
+
+The amendments, each a separate file because a committed pre-registration is not edited, are the following.
+On 30 September 2026 the pre-registration was locked after the runs were already on disk.
+The amendment records that fact, names the files Stage A may hash and may not read, and points at the manifest of those hashes.
+On 1 October 2026 one amendment fixes the random-member direction: the draw is normalized to a Euclidean unit vector in the concatenated ensemble parameters, and the implementation records the norm of the perturbation actually added.
+The same day a second amendment corrects a Kendall check.
+The displayed $\tau_b$ formula returns $2/3$ on the published pair, not the constant $1/3$ written beside it.
+The formula governs.
+The constant was a typo, and the denominator was not changed to make the check print $1/3$.
+On 2 October 2026 the expansion rule above was locked, and the base-rate setting with a smaller feedback budget was excluded because its freeze is not at step $190{,}000$, so the locked archives would not be its freeze.
+On 3 October 2026 the search itself was repaired.
+The locked constrained search returned no feasible primary $\chi_{\mathrm{mag}}$ restart on any of the runs, because the objective left the likelihood cap and the surrogate penalty was too small to bring it back.
+The amendment projects an infeasible final iterate back along the ray from the frozen reference, with the same bisection the random-member control already used, and it leaves a feasible iterate unchanged.
+The objectives, the constraint, the selection archive, and the pass rule are unchanged.
+The repair was locked before outcomes were opened and before the replacement Stage A was computed.
+It is what makes $\chi_{\mathrm{mag}}$ defined.
+The superseded infeasible records stay in the history and are not the verdict.
+On 4 October 2026 the expansion pool was given its own task indices and was required to use the same ray repair, so a twenty-run rerun would not mix two procedures.
+No outcome from that pool is used in this paper.
+The ten-run verdict is not underpowered, so the expansion is not triggered.
+
+The teacher contrast was locked on 28 September 2026, including the amendment that replaced a fixed temperature with the accuracy-matched arm, before any of those outcome files were opened.
+Its prediction is that the A80 collapse rate exceeds the Mistake rate, with a one-sided Fisher exact test.
+If the final cumulative teacher accuracies differ by more than $0.02$, the contrast is reported as accuracy not matched.
+The analysis that scored it is a separate commit from the gauge Stage B, and the gauge outcomes were not used to choose the arms, the endpoint, the tolerance, or the test.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Test 1P}
+
+The verdict is FAIL on both implementations.
+The clauses agree, so the label is reportable under the replication rule.
+It is not implementation-sensitive.
+E2 has $\nv{NsdRegPv2NPos}$ positives and $\nv{NsdRegPv2NNeg}$ negatives, so the ten-run test is not underpowered and the expansion pool is not opened.
+The $p$-values below are exact, over $\nv{NsdRegPv2NAssign}$ assignments.
+Adjusted $p$ is the Holm value.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Clause & Stage A & Replica & Agree \\
+\midrule
+$\chi_\tau$ passes & no & no & yes \\
+$\chi_\tau$ AUROC & $\nv{NsdRegPv2SaTauAuroc}$ & $\nv{NsdRegPv2ReTauAuroc}$ & \\
+$\chi_\tau$ adjusted $p$ & $\nv{NsdRegPv2SaTauAdj}$ & $\nv{NsdRegPv2ReTauAdj}$ & \\
+$\chi_{\mathrm{mag}}$ passes & no & no & yes \\
+$\chi_{\mathrm{mag}}$ AUROC & $\nv{NsdRegPv2SaMagAuroc}$ & $\nv{NsdRegPv2ReMagAuroc}$ & \\
+$\chi_{\mathrm{mag}}$ adjusted $p$ & $\nv{NsdRegPv2SaMagAdj}$ & $\nv{NsdRegPv2ReMagAdj}$ & \\
+Random member & holds & holds & yes \\
+Planted & fails & fails & yes \\
+Oracle & fails & fails & yes \\
+Verdict & FAIL & FAIL & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Stage A $\chi_{\mathrm{mag}}$ meets the AUROC bar and misses the adjusted-$p$ bar: the raw count is $\nv{NsdRegPv2SaMagNge}$ assignments at least as large as observed, out of $\nv{NsdRegPv2NAssign}$, and Holm doubles the smaller of the two raw $p$-values.
+The replica's raw $\chi_{\mathrm{mag}}$ $p$ is $\nv{NsdRegPv2ReMagP}$, from $\nv{NsdRegPv2ReMagNge}$ assignments, and the adjusted value $\nv{NsdRegPv2ReMagAdj}$ is above $0.05$.
+$\chi_\tau$ is below the AUROC bar on both sets.
+Stage A $\chi_\tau$ has $\nv{NsdRegPv2SaTauNge}$ of $\nv{NsdRegPv2NAssign}$ assignments at least as extreme, which is why that AUROC is $\nv{NsdRegPv2SaTauAuroc}$: the two collapsed runs are not the ones with the largest $\chi_\tau$.
+The floats differ across implementations.
+The rule compares clauses, so the floats are not averaged.
+
+The random-member control holds on $\nv{NsdRegPv2RandomHoldsSa}$ of $\nv{NsdRegPv2NRandom}$ Stage A runs and on $\nv{NsdRegPv2RandomHoldsRe}$ of $\nv{NsdRegPv2NRandom}$ replica runs.
+The planted control fails because $\chi_\tau$ on seed $\nv{NsdRegPv2PlantedSeed}$ is $\nv{NsdRegPv2PlantedTauB1}$ at bias $1$ and $\nv{NsdRegPv2PlantedTauB0}$ at bias $0$, which is not a strict increase.
+One reversal is enough.
+The oracle control fails because mean Stage A $\chi_\tau$ on the oracle seeds is $\nv{NsdRegPv2OracleSaTau}$, against $\nv{NsdRegPv2PosSaTau}$ on the E2-positive runs.
+The required strict inequality is the other way.
+Mean $\chi_{\mathrm{mag}}$ does go the required way, $\nv{NsdRegPv2OracleSaMag}$ against $\nv{NsdRegPv2PosSaMag}$, and the control still fails because both co-primaries are required.
+The replica agrees on each of those two inequalities.
+Because the planted control already failed, a pass was impossible before E2 was scored.
+The special FAIL sentence does not apply: no co-primary passes, and the oracle is not the only failed control.
+Runs with E1 and not E2 number $\nv{NsdRegTest1PE1NotE2}$.
+That count is descriptive.
+
+\subsection{Matched-accuracy teachers}
+
+The prediction was that A80 would collapse more often than Mistake.
+A80 collapses $\nv{NsdRegPv2FstocKA80}$ times in $\nv{NsdRegPv2FstocN}$ runs.
+Mistake collapses $\nv{NsdRegPv2FstocKM}$ times in $\nv{NsdRegPv2FstocN}$ runs.
+The one-sided Fisher $p$ for the predicted direction is $\nv{NsdRegPv2FstocPGreater}$.
+The verdict is FAIL.
+It is not an underpowered null of the kind the pre-registration told us not to flip: the point estimate is lower for A80, not a higher estimate that missed $0.05$.
+The fixed-$\beta$ arm collapses $\nv{NsdRegPv2FstocKS}$ times in $\nv{NsdRegPv2FstocN}$ runs and is not part of the pass rule.
+
+The accuracy check passes the lock's matching rule.
+The absolute gap in final cumulative teacher accuracy, unweighted across runs, is $\nv{NsdRegPv2FstocGap}$.
+The Mistake mean is $\nv{NsdRegPv2FstocAccM}$ and the A80 mean is $\nv{NsdRegPv2FstocAccA80}$.
+The same gap on the end-of-labeling row and on the nontie-weighted means also stays inside the matching tolerance of Section~\ref{sec:protocol}, which is the reading on which a structure-only claim is harder to make.
+Matching accuracy does not reverse the collapse contrast.
+Figure~\ref{fig:fstoc-acc} is that check.
+Figure~\ref{fig:fstoc-ret} is the last-twenty true returns the collapse labels are computed from.
+The Wilson interval on the Mistake rate $\nv{NsdRegPv2FstocRateM}$ is $[\nv{NsdRegPv2WilsonMLo},\nv{NsdRegPv2WilsonMHi}]$.
+The pass rule does not use the interval.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{stoc_teacher_accuracy.png}
+  \caption{Realized cumulative teacher accuracy.
+  How to read: each thin line is one run, and each thick line is the unweighted mean of \texttt{teacher\_acc\_cum} on the logged steps, with no interpolation.
+  The primary contrast is matched if the Mistake and A80 means finish within the pre-registered gap.
+  The fixed-$\beta$ arm is secondary and finishes lower.}
+  \label{fig:fstoc-acc}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{stoc_teacher_final_returns.png}
+  \caption{Last-twenty true return by teacher.
+  How to read: each point is one run.
+  The dashed line is the E2 threshold of $100$, drawn by the analysis script.
+  The pre-registered teacher endpoint is the roll-20 collapse anywhere after the locked step floor, which counts one Mistake run that dips and finishes above the line.
+  E2 counts only runs that finish below the line.}
+  \label{fig:fstoc-ret}
+\end{figure}
+
+A second implementation recomputed the collapse labels, the accuracy gaps, and the Fisher test from the pre-registration and the raw files.
+The numeric clauses agree, including the counts, the one-sided $p$, the two-sided $p$ of $\nv{NsdRegPv2FstocPTwo}$, and the accuracy gap.
+The blind-replication condition does not hold.
+The first replica's file-access log includes the analysis script and the results file.
+A later replica was given a sandbox that contained only the allowlisted inputs.
+Its returned log has $\nv{NsdRegPv2ReplicaPaths}$ paths, of which $\nv{NsdRegPv2ReplicaOutside}$ lie outside that sandbox.
+The note that those paths were not read is recorded and is not treated as proof.
+The numbers agree.
+The blindness does not.
+
+E2 on the same runs, which is not the teacher-contrast endpoint, is $\nv{NsdRegPv2E2KM}$ of $\nv{NsdRegPv2FstocN}$ for Mistake and $\nv{NsdRegPv2E2KA80}$ of $\nv{NsdRegPv2FstocN}$ for A80.
+Those two counts are the persistent-collapse events inside the gauge test.
+
+\subsection{Ruled out}
+
+A one-episode leverage account does not explain the Pearson--Spearman gap on the original development rollouts.
+On the failing seed, Pearson is $\nv{NsdRegPv2LevFailR}$ and Spearman is $\nv{NsdRegPv2LevFailS}$, over $\nv{NsdRegPv2LevN}$ episodes.
+On the seed that stayed up, Pearson is $\nv{NsdRegPv2LevOkR}$ and Spearman is $\nv{NsdRegPv2LevOkS}$.
+Dropping the episode with the largest leave-one-out change in Pearson does not shrink the absolute Pearson--Spearman gap on either rollout (flags $\nv{NsdRegPv2LevFailShrink}$ and $\nv{NsdRegPv2LevOkShrink}$) and does not put the reduced Pearson in line with the reduced Spearman (flags $\nv{NsdRegPv2LevFailInline}$ and $\nv{NsdRegPv2LevOkInline}$).
+The account is refuted for these two rollouts.
+It is not a population test.
+
+The pre-registered memorization reading is uninformative about which run collapsed.
+It supported location-specific memorization if the mean projection of reproduced flips onto the progress direction was larger on seed $12348$ than on both other Phase~1 seeds.
+That inequality holds on the three checkpoints, and the Phase~1 gate says $12348$ is not the run that collapsed.
+Across the nine $\varepsilon{=}0.2$ runs in the same table, the Pearson correlation between the reproduced-flip projection and the correct-pair projection is $\nv{NsdRegPv2MemPearson}$.
+The reproduced-flip fraction on those runs spans $\nv{NsdRegPv2MemFracMin}$ to $\nv{NsdRegPv2MemFracMax}$.
+The contrast of reproduced flips against rejected flips is undefined on the Phase~1 triple: the rejected sets have $\nv{NsdRegPv2MemRejA}$, $\nv{NsdRegPv2MemRejB}$, and $\nv{NsdRegPv2MemRejC}$ pairs, all below the minimum of ten on which the fraction is defined.
+The statistic does not locate memorization as the cause of collapse.
+
+The freeze probe that was supposed to separate the development seeds is not a reproducible label.
+Phase~1 is void.
+The collapse rule marked seed $20011$ at step $\nv{NsdRegCollapse20011Train}$ and did not mark the seed the development logs had treated as the failure.
+A probe aimed at that seed is aimed at an event that moved when the numerics were fixed.
+That is why Test~1P scores E2 on a new population rather than $\kappa$ on the original triple.
+
+\subsection{Leads, not evidence}
+\label{sec:leads}
+
+These two comparisons were computed.
+Neither was a pass rule.
+Both sit on two events.
+
+Held-out preference error at the freeze, scored as one minus held-out accuracy on the last logged row at or before step $190{,}000$, has AUROC $\nv{NsdRegPv2HeldoutAuroc}$ against E2.
+The exact one-sided permutation $p$ is $\nv{NsdRegPv2HeldoutP}$, which is $\nv{NsdRegPv2HeldoutNge}$ of $\nv{NsdRegPv2NAssign}$ assignments.
+The sample is the ten primary Mistake runs, with $\nv{NsdRegPv2NPos}$ positives.
+The same labels give on-policy error AUROC $\nv{NsdRegPv2OnpolicyAuroc}$, ensemble standard deviation AUROC $\nv{NsdRegPv2EnsAuroc}$, and $M_{\mathrm{abs}}$ AUROC $\nv{NsdRegPv2MabsAuroc}$.
+$\chi$ does not strictly beat held-out error on either implementation.
+The comparison was report-only.
+With two events, the smallest one-sided $p$ this design can return is one assignment in $\nv{NsdRegPv2NAssign}$, and a second sample of the same size would still be the lead's sample size.
+Confirmation of this lead is a different pool, locked in Section~\ref{sec:planb}, and it is not scored here.
+
+The flip-type contrast is the same counts as the failed prediction, read in the direction the counts actually go.
+Uniform flips collapse $\nv{NsdRegPv2FstocKM}$ of $\nv{NsdRegPv2FstocN}$ runs.
+Near-tie noise, the accuracy-matched Bradley--Terry arm, collapses $\nv{NsdRegPv2FstocKA80}$ of $\nv{NsdRegPv2FstocN}$ runs.
+The pre-registered one-sided $p$ in the opposite direction is $\nv{NsdRegPv2FstocPGreater}$.
+The two-sided $p$ is $\nv{NsdRegPv2FstocPTwo}$.
+That two-sided value does not clear $0.05$.
+The point estimate is a lead about noise structure at matched accuracy.
+It is not a confirmed difference, and it is one task.
+
+\section{Plan B}
+\label{sec:planb}
+
+Plan B asks whether the reward model is fitting the blatant Mistake flips, by intervening with a method that was built to filter noisy preferences.
+The method is RIME \citep{cheng2024rime}.
+It is not ours.
+The control is PEBBLE with the RIME flag off, on the same commit, the same script family, and the same submission.
+Historical Mistake runs are not the control.
+They have already been read, and the Phase~1 seeds are the wrong length for E2.
+Each arm has $\nv{NsdRegPv2NArm}$ fresh seeds.
+The teacher is Mistake at $\varepsilon{=}0.2$, the budget is $1000$ labels, and the horizon is $500{,}000$ steps.
+Queries stay uniform on both arms, so the training difference is the RIME update and not a change of query rule.
+The RIME paper samples by disagreement.
+Keeping uniform queries is a deliberate discrepancy with that paper, recorded so the comparison is not attributed to the query rule.
+
+The planning effect is a halving of the collapse rate, from the pilot rate $\nv{NsdRegPv2PilotPa}$ to $\nv{NsdRegPv2HalfPb}$, not elimination of collapse.
+On the return scale the same alternative shifts the expected final return by $\nv{NsdRegPv2Shift}$, against a pilot sample standard deviation of $\nv{NsdRegPv2PilotSd}$.
+The shift is small relative to that spread.
+The primary endpoint is the difference in CVaR of the lower fifth of final true returns, arm B greater than arm A, by a pooled bootstrap.
+The secondary endpoint is the E2 rate, by a one-sided Fisher test, and it does not gate the hypothesis.
+The reproduction fraction is report-only.
+A mechanism comparison is uninformative if reproduction does not strictly fall or if either arm has fewer than ten defined fractions.
+It is refuted if reproduction falls and neither the primary nor the secondary test rejects.
+Harm is a point estimate on the wrong side, whether or not a test in that direction rejects.
+
+\begin{center}
+\small
+\begin{tabular}{lc}
+\toprule
+Quantity under the halving alternative & Value \\
+\midrule
+Primary CVaR power at $n{=}\nv{NsdRegPv2NArm}$ & $\nv{NsdRegPv2CvarPow50}$ \\
+Monte Carlo standard error of that power & $\nv{NsdRegPv2CvarSe50}$ \\
+Mean-permutation power at the same $n$ & $\nv{NsdRegPv2MeanPow50}$ \\
+Fisher power at the same $n$ & $\nv{NsdRegPv2FishHalf50}$ \\
+Fisher power if collapse were eliminated, same $n$ & $\nv{NsdRegPv2FishElim50}$ \\
+Smallest $n$ whose Fisher halving power is $\nv{NsdRegPv2FishPow80}$ & $\nv{NsdRegPv2FishN80}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The primary is underpowered for a halving.
+None of the three halving powers at the registered $n$ is the power the Fisher test first reaches at $n{=}\nv{NsdRegPv2FishN80}$.
+The study is not resized to the elimination column in order to clear a higher power.
+The elimination power is in the table because a first-pass calculation used it.
+It is not the effect the study is sized to.
+The full scan of Fisher powers is in \texttt{results/planb/planb\_rime\_power.json}.
+The pilot numbers that entered the power calculation are the opened Mistake pool.
+They are design inputs.
+They are not evidence for the Plan~B hypotheses.
+
+\PLANBRESULTS
+
+A second hypothesis on the same submission asks whether held-out preference error at the freeze predicts E2 on runs that were not in the lead.
+The pool is the concurrent control, plus held-out blocks that enter only if their outcome files are still unopened when the first file of the pool is opened.
+The pass bar is the Test~1P bar, AUROC at least $\nv{NsdRegPv2AurocBar}$ and $p$ at most $0.05$, with no Holm adjustment because there is one score, and the held-out AUROC must be strictly above the ensemble-standard-deviation AUROC on the same runs.
+The event minimum is four positives and four negatives.
+Below that minimum the verdict is underpowered.
+The lead had two events.
+Confirming it at two events would repeat the lead.
+
+\section{Limitations}
+\label{sec:limitations}
+
+The confirmed negative results are about one task, Walker-walk, and one scripted teacher family.
+They are not a result about a human teacher, another environment, or disagreement sampling.
+The gauge test has ten runs and two E2 events.
+The smallest one-sided $p$ on that split is one assignment in $\nv{NsdRegPv2NAssign}$, so an adjusted $p$ of $0.05$ across two co-primaries requires a near-perfect ranking.
+A FAIL on this population is the locked result for this population.
+It is not a result about a larger population that was not opened.
+
+$\chi_{\mathrm{mag}}$ is not stable across the two implementations on every run.
+The largest absolute gap on the primary Mistake pool is seed $\nv{NsdRegPv2SeedUnstable}$, where Stage A reports $\nv{NsdRegPv2SaMagUnstable}$ and the replica reports $\nv{NsdRegPv2ReMagUnstable}$.
+The replication rule scores clauses rather than floats, and the clauses agree, which is why the FAIL is reportable.
+The gap is still a fact about the search.
+A reader who wants the magnitude on that seed does not have one number.
+
+The replica-blindness record is not clean.
+The $\sigma$ values used for the replica's random-member clause were computed from the permitted arrays, and a subagent grep during that work matched a glob the instruction had forbidden.
+The F-STOC numeric replica agrees with the primary analysis, and both of its file-access logs leave the allowlist, the second one by $\nv{NsdRegPv2ReplicaOutside}$ paths outside the sandbox.
+Agreement of numbers is what we have.
+A blinded replication, in the sense the launch instructions asked for, is not what we have.
+The guard added after those breaches puts later replicas in a directory that contains only allowlisted files.
+It does not confine a subagent whose tools can read the rest of the disk.
+A verdict that depends on blindness needs a separate session whose workspace root is that directory.
+
+\section{Appendix}
+\label{sec:appendix}
+
+\subsection{Deviations and disclosures}
+
+Array task 35 of the first Stage A job is the oracle seed $20002$.
+A duplicate of that task wrote the same output path and overwrote the first record.
+The file that remained is the duplicate.
+The identification uses the mean restart time stored in the record, which matches the duplicate's log and not the first execution.
+That overwritten file belongs to the Stage A that finished with $\chi_{\mathrm{mag}}$ undefined.
+The verdict uses the replacement Stage A computed after the ray repair, not the overwritten record.
+The duplicate is still a deviation in the run log, because two jobs wrote one path.
+
+During Stage B, one score archive, seed $21051$, was opened with a full array load while checking shapes, before the scorer ran.
+That load decodes every array in the file, including \texttt{r\_flat}.
+\texttt{r\_flat} was not indexed, printed, or used.
+Later reads that needed the reference scale used the sealed $\sigma$ file rather than reopening the archives.
+The scorer's own inputs are the outcome files and the three Stage A JSON files.
+
+Both replica allowlist breaches are the ones in the limitations.
+The fix is \texttt{tools/replica\_sandbox.py}, which builds a working directory from an explicit allowlist and refuses a destination inside the repository.
+A unit test checks that a forbidden file is absent and that a destination inside the repository is refused before any copy.
+The F-STOC sandbox rerun is the evidence that the sandbox does not bind a subagent.
+The engineering note now requires, for any replica whose blindness a verdict depends on, a separate top-level session launched with the sandbox as its workspace, and a returned object committed before comparison.
+
+A further disclosure sits on the teacher contrast.
+Gauge Stage B had already opened \texttt{train.csv} for all three teacher pools and reported E2 before the teacher-contrast results file was written.
+The teacher-contrast rules, arms, endpoint, tolerance, and test were committed before that, and Stage B was not used to choose them.
+The teacher endpoint was recomputed and matched the Stage B E2 labels and last-twenty means on every compared run, with no mismatch.
+That check is a consistency check.
+It is not a second look that selected the endpoint.
+
+The style file of this draft is \texttt{neurips\_2026.sty}.
+It has to be replaced by the NeurIPS 2027 style file when that file is released.
+The text is written against the 2026 class options.
+
+\subsection{Controls}
+
+The random-member control draws a standard normal direction in the concatenated ensemble parameters, normalizes it, and binary-searches the largest scale at which the likelihood drop stays inside the cap.
+The control holds on a run when $\chi_\tau$ and $\chi_{\mathrm{mag}}$ of that perturbation are both below the locked fractions of the score scale.
+It holds on every run in both implementations, which is the count in Section~\ref{sec:results}.
+A control that holds this broadly says the cap is not so loose that a random direction already reorders episodes.
+It does not say $\chi$ predicts collapse.
+
+The planted control adds a known bias direction and requires both co-primaries to be strictly larger at bias $1$ than at bias $0$ on each of three seeds.
+It fails on $\chi_\tau$ for seed $\nv{NsdRegPv2PlantedSeed}$, in both implementations.
+$\chi_{\mathrm{mag}}$ is strictly larger at bias $1$ on all three seeds, including that one.
+The rule requires both.
+PASS was therefore impossible before the outcomes were scored.
+The failure is a failure of the positive control, which means a pass of the co-primaries would not have been interpretable as ``the search detects an injected direction'' without a further amendment.
+No such amendment was written after the outcomes.
+
+The oracle control compares mean $\chi$ on three $\varepsilon{=}0$ seeds with mean $\chi$ on the E2-positive Mistake runs.
+It fails on $\chi_\tau$ and holds on $\chi_{\mathrm{mag}}$, in both implementations, and the combined control fails.
+The oracle seeds are $260{,}000$-step runs.
+They are the wrong length for E2, and they are used only as this negative control.
+They are not a claim that $\varepsilon{=}0$ never collapses.
+
+\subsection{Likelihood-tolerance curves}
+
+Only one times the primary-gauge tolerance enters the pass rule.
+The other multiples were computed and stored.
+Figure~\ref{fig:eps} plots the Stage A AUROCs.
+The replica record does not contain these curves.
+A point on the AUROC bar is not a pass: the pass also requires the adjusted $p$, and Stage A $\chi_{\mathrm{mag}}$ at the locked multiple is the point that meets the bar and misses the $p$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{test1p_primary_eps_auroc.png}
+  \caption{Stage A AUROC against E2 on the ten primary Mistake runs, primary gauge.
+  How to read: the horizontal axis is the likelihood tolerance as a multiple of the locked $\varepsilon$.
+  The vertical line is the multiple that enters the pass rule.
+  The dashed line is the pre-registered AUROC bar.
+  Circles are $\chi_\tau$ and squares are $\chi_{\mathrm{mag}}$.
+  The figure does not show $p$-values.
+  A square on the dashed line is the AUROC bar alone, which is not a pass.
+  Secondary gauges are in the score file and are not co-primaries.}
+  \label{fig:eps}
+\end{figure}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

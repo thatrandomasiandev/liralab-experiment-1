@@ -15,7 +15,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REG = ROOT / "results" / "registry"
 OUT = ROOT / "paper" / "generated" / "numbers.tex"
-MAIN = ROOT / "paper" / "main.tex"
+# main.tex is the superseded skeleton. main_v2.tex is the draft under the
+# pre-registered gauge results. Both are linted.
+MAINS = [
+    ROOT / "paper" / "main.tex",
+    ROOT / "paper" / "main_v2.tex",
+]
 
 # Legitimate constants / structure numbers (not result claims)
 WHITELIST = {
@@ -136,7 +141,18 @@ def export_macros() -> None:
                 seen_reg[safe] = v
                 macros.append(rf"\newcommand{{\NsdReg{safe}}}{{{v}}}")
 
-    OUT.write_text("\n".join(macros) + "\n")
+    # Control-sequence names cannot contain digits. Names that do are defined
+    # with \csname and invoked as \nv{Name} (see paper/main_v2.tex).
+    rendered = []
+    for line in macros:
+        m = re.match(r"\\newcommand\{\\([A-Za-z0-9]+)\}\{(.*)\}\s*$", line)
+        if m and re.search(r"\d", m.group(1)):
+            rendered.append(
+                rf"\expandafter\newcommand\csname {m.group(1)}\endcsname{{{m.group(2)}}}"
+            )
+        else:
+            rendered.append(line)
+    OUT.write_text("\n".join(rendered) + "\n")
     print(f"Wrote {OUT}")
 
 
@@ -150,16 +166,29 @@ def _strip_comments(text: str) -> str:
 
 
 def lint_paper() -> int:
-    if not MAIN.exists():
-        print("PAPER LINT SKIP (no paper/main.tex)")
+    present = [p for p in MAINS if p.exists()]
+    if not present:
+        print("PAPER LINT SKIP (no paper tex)")
         return 0
-    text = MAIN.read_text()
+    rc = 0
+    for path in present:
+        if _lint_one(path):
+            rc = 1
+    if rc == 0:
+        print("PAPER NUMBER LINT OK")
+    return rc
+
+
+def _lint_one(path: Path) -> int:
+    text = path.read_text()
     body = _strip_comments(text)
-    sections = list(re.finditer(r"\\(sub)*section\*?\{([^}]*)\}", body))
+    # Boundaries are \\section, not \\subsection, so a Results section includes
+    # its subsections. (?<!sub) is fixed-width and does not match \\subsection.
+    sections = list(re.finditer(r"(?<!sub)\\section\*?\{([^}]*)\}", body))
     # Hard-fail on sections that contain empirical results (not protocol-only Diagnostic).
     resultish = []
     for i, m in enumerate(sections):
-        title = m.group(2)
+        title = m.group(1)
         if re.search(r"^(Experiments|Results)\b", title, re.I) or re.search(
             r"\b(Empiric|Observation)\b", title, re.I
         ):
@@ -191,12 +220,11 @@ def lint_paper() -> int:
             bad.append((title, tok, ctx.replace("\n", " ")))
 
     if bad:
-        print("PAPER NUMBER LINT ERROR: bare literals in results-bearing sections:")
+        print(f"PAPER NUMBER LINT ERROR ({path.name}): bare literals in results-bearing sections:")
         for title, tok, ctx in bad[:40]:
             print(f"  [{title}] {tok}: ...{ctx}...")
-        print(f"PAPER LINT FAIL ({len(bad)} bare literal(s))")
+        print(f"PAPER LINT FAIL ({path.name}: {len(bad)} bare literal(s))")
         return 1
-    print("PAPER NUMBER LINT OK")
     return 0
 
 

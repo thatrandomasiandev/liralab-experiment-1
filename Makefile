@@ -12,3 +12,7 @@ results:
 
 paper:
 	cd paper && latexmk -pdf main.tex
+
+paper-v2:
+	python3 tools/export_macros.py --export
+	cd paper && latexmk -pdf -interaction=nonstopmode -file-line-error main_v2.tex
