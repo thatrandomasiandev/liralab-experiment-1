@@ -1,0 +1,116 @@
+{
+  "name": "test1p_search_stability",
+  "utc": "20261007T025803Z",
+  "git_commit": "a1226fd5fbf00a41b3971c5aa03183696a02128a",
+  "seeds": [
+    21051,
+    21052,
+    21053,
+    21054,
+    21055,
+    21056,
+    21057,
+    21058,
+    21059,
+    21060,
+    21061,
+    21062,
+    21063,
+    21064,
+    21065,
+    21066,
+    21067,
+    21068,
+    21069,
+    21070,
+    21071,
+    21072,
+    21073,
+    21074,
+    21075,
+    21076,
+    21077,
+    21078,
+    21079,
+    21080
+  ],
+  "command": "python3 results/figures/scripts/test1p_search_stability.py --write-registry",
+  "inputs": {
+    "stage_a": {
+      "path": "results/gauge/test1p_stage_a.json",
+      "sha256": "559b837c688d55e20afce0d9d7caf5d94968f15f077fd57974b483413bc444fe"
+    },
+    "replica": {
+      "path": "results/gauge/test1p_stage_a_replica.json",
+      "sha256": "5d839ca148495fe90c69b290eb50f1d85cc6186843709ebffebf2fc75ae5426f"
+    },
+    "replica_sigma": {
+      "path": "results/gauge/test1p_stage_a_replica_sigma.json",
+      "sha256": "9627f9315e85a746c188c015ddf04978eaa5b8119e25303cb4a26413e1472cd2"
+    },
+    "stage_b": {
+      "path": "results/gauge/test1p_stage_b_scores.json",
+      "sha256": "9efa10027a1d1d54631de57b5ca9e10c713d38e2b985f8c1632740d06a5e469c"
+    },
+    "amendment6": {
+      "path": "results/GAUGE_TEST1P_AMENDMENT6_2026-10-03.md",
+      "sha256": "362dca31c3b29f360846501f24aa3122b96048352d95c2cc542e18b869f5e124"
+    },
+    "stage_a_code": {
+      "path": "nsd/stage_a.py",
+      "sha256": "fe00c8ddba6d9dcd6bd08d63e2dff2ae230b407b0c13b465370f18b9189ade83"
+    },
+    "gauge_code": {
+      "path": "nsd/gauge.py",
+      "sha256": "d45e7f9a1ad86050f0d6aa06f1c287a166324f15ecf35d63a80ce84a702ba687"
+    }
+  },
+  "outputs": {
+    "report": {
+      "path": "results/gauge/TEST1P_SEARCH_STABILITY.md",
+      "sha256": "44400faeae6e821f2a539727374facc7a021153e5344873bac91d66bb7c5ee00"
+    },
+    "figure": {
+      "path": "results/figures/test1p_search_gap_vs_restart_sd.png",
+      "sha256": "6809cc84d29aeeb9526466974dd1734101392011468d84625d6b5bf11d81fe45"
+    }
+  },
+  "extra": {
+    "test1p_search_n_runs": 42,
+    "test1p_search_n_primary": 10,
+    "test1p_search_n_pos": 2,
+    "test1p_search_n_neg": 8,
+    "test1p_search_auc_step": 0.0625,
+    "test1p_search_tau_gap_le_sd": 27,
+    "test1p_search_tau_gap_le_2sd": 36,
+    "test1p_search_tau_max_gap": 0.0368421052631579,
+    "test1p_search_tau_max_gap_seed": 21064,
+    "test1p_search_mag_gap_le_sd": 41,
+    "test1p_search_mag_gap_le_2sd": 41,
+    "test1p_search_mag_max_gap": 4.613571430157194,
+    "test1p_search_mag_max_gap_seed": 21060,
+    "test1p_search_mag_primary_max_gap": 4.613571430157194,
+    "test1p_search_mag_primary_max_gap_seed": 21060,
+    "test1p_search_negative_mag_count": 1,
+    "test1p_search_auroc_stage_a_chi_tau_restart_min": 0.4375,
+    "test1p_search_p_stage_a_chi_tau_restart_min": 0.6444444444444445,
+    "test1p_search_auroc_stage_a_chi_tau_restart_median": 0.375,
+    "test1p_search_p_stage_a_chi_tau_restart_median": 0.7111111111111111,
+    "test1p_search_auroc_stage_a_chi_tau_restart_max": 0.46875,
+    "test1p_search_p_stage_a_chi_tau_restart_max": 0.5777777777777777,
+    "test1p_search_auroc_stage_a_chi_mag_restart_min": 0.6875,
+    "test1p_search_p_stage_a_chi_mag_restart_min": 0.26666666666666666,
+    "test1p_search_auroc_stage_a_chi_mag_restart_median": 0.6875,
+    "test1p_search_p_stage_a_chi_mag_restart_median": 0.26666666666666666,
+    "test1p_search_auroc_stage_a_chi_mag_restart_max": 0.75,
+    "test1p_search_p_stage_a_chi_mag_restart_max": 0.2,
+    "test1p_search_auroc_stage_a_chi_tau_locked_selection": 0.25,
+    "test1p_search_p_stage_a_chi_tau_locked_selection": 0.8666666666666667,
+    "test1p_search_auroc_stage_a_chi_mag_locked_selection": 0.75,
+    "test1p_search_p_stage_a_chi_mag_locked_selection": 0.2,
+    "test1p_search_auroc_replica_chi_tau_locked_selection": 0.3125,
+    "test1p_search_p_replica_chi_tau_locked_selection": 0.8,
+    "test1p_search_auroc_replica_chi_mag_locked_selection": 0.9375,
+    "test1p_search_p_replica_chi_mag_locked_selection": 0.044444444444444446
+  }
+}

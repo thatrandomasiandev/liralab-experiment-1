@@ -11,6 +11,7 @@ Display rule for every `\NsdRegPv2*` value: `float(format(source, ".6g"))`, reco
 | PROVED | 4 |
 | CONFIRMATORY-MEASURED | 15 |
 | REPORT-ONLY LEAD | 2 |
+| REPORT-ONLY | 1 |
 | PENDING | 3 |
 
 ## PROVED
@@ -50,6 +51,12 @@ Assumptions are the ones named in `paper/main_v2.tex` Section Theory, copied fro
 | --- | --- | --- |
 | L1 | Held-out preference error at the freeze has AUROC 0.9375 against E2, exact \(p\) 0.0444444 (2 of 45 assignments), on 10 runs with 2 positives. Comparators on the same labels: on-policy 0.6875, ensemble SD 0.5, \(M_{\mathrm{abs}}\) 0.4375. \(\chi\) does not strictly beat held-out error. Not a pass rule. Confirmation is the unopened Plan B held-out hypothesis. | `extra.pv2_heldout_auroc`, `pv2_heldout_p`, `pv2_heldout_nge`, `pv2_onpolicy_auroc`, `pv2_ens_auroc`, `pv2_mabs_auroc` from `results/gauge/test1p_stage_b_scores.json`. Report-only status in `results/GAUGE_TEST1P_PREREG.md`. |
 | L2 | Flip type, same counts as M6 read in the observed direction: uniform flips 3/10, near-tie noise 0/10. Two-sided \(p\) is 0.210526 and does not clear 0.05. A one-sided \(p\) in the observed direction is not in the committed test and is not stated. | `extra.pv2_fstoc_k_m`, `pv2_fstoc_k_a80`, `pv2_fstoc_p_two`. `results/STOC_TEACHER_RESULTS.md`. |
+
+## REPORT-ONLY
+
+| ID | Claim | File and key |
+| --- | --- | --- |
+| R1 | Test 1P search-stability audit. The Stage A vs replica disagreement is concentrated: \(\chi_{\mathrm{mag}}\) has one high-gap primary Mistake run, seed 21060, while 41/42 \(\chi_{\mathrm{mag}}\) gaps are within one Stage A restart SD; \(\chi_\tau\) has 27/42 within one SD and 36/42 within two SD. The only selected negative \(\chi_{\mathrm{mag}}\) is Stage A seed 21060. Rank-stability variants are post-hoc and not verdicts. | `results/gauge/TEST1P_SEARCH_STABILITY.md`; `results/registry/test1p_search_stability_20261007T025803Z.json` keys `extra.test1p_search_*`; macros `\NsdRegTest1PSearch*`; figure `results/figures/test1p_search_gap_vs_restart_sd.png`. |
 
 ## PENDING
 
