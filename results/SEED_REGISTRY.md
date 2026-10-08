@@ -53,3 +53,17 @@ Originally queued null-space jobs were cancelled and resubmitted on P100 with a 
 | 1 | 20011 | COMPLETED | e22-03 | 01:48:35 |
 
 Ops narrative: `results/runs/RUNLOG.md`.
+
+### Same-day CARC submission record — 2026-10-06
+
+Source for every fact in this section: Josh's sacct/sbatch/tail output on 2026-10-06.
+
+| Scope | Seeds | Job / array | State | Output status |
+|-------|-------|-------------|-------|---------------|
+| Base-rate S1/S2 | 21031-21050 | 12560025 / 0-19 | COMPLETED | S1 and S2 outcomes unopened; S1 is in the Plan B H_H pool |
+| Plan B arm A | 21104-21153 | 12747852 / 0-49 | running/partly completed | outputs not opened |
+| Plan B arm B | 21154-21203 | 12747853 / 0-49 | running | outputs not opened except the runtime tail deviation recorded in `results/review/PLANB_BLINDING_LOG.md` |
+| S1 χ Stage A | 21031-21040 | 12730801 / 10 tasks | submitted | χ only; no outcomes |
+| S1 χ replica | 21031-21040 | 12730802 / 10 tasks | submitted | χ only; no outcomes |
+| Test 1P Stage A | locked Test 1P population | 12647610 | submitted 2026-10-04; found COMPLETED 84/84 0:0 by sacct on 2026-10-06; exact completion time not recorded | copied back and sealed in `a3ee87e` |
+| Test 1P replica | locked Test 1P population | 12647611 | submitted 2026-10-04; found COMPLETED 84/84 0:0 by sacct on 2026-10-06; exact completion time not recorded | copied back and sealed in `a3ee87e` |
