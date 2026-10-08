@@ -1,0 +1,54 @@
+outfile: phase2_determinism_walker.job
+job_name: pebble_phase2_det
+log_stem: phase2-determinism
+gpu: P100
+time_limit: "08:05:00"
+array: "0-3"
+header_comment: |
+  # Phase 2 determinism rerun. Not a hypothesis test.
+  # Prereg: results/PHASE2_PREREG.md section 3.
+  # Stoc Mistake protocol, rime=false, oracle_filter=false.
+  # Array order: 21053, 21055, 21051, 21052. Outcomes already known.
+body: |
+  SEEDS=(21053 21055 21051 21052)
+  SEED=${SEEDS[${SLURM_ARRAY_TASK_ID}]}
+
+  cd "${ROOT}/BPref"
+
+  echo "Phase 2 determinism: seed=${SEED}"
+
+  python -u train_PEBBLE.py \
+    env=walker_walk \
+    seed="${SEED}" \
+    device=cuda \
+    agent.params.actor_lr=0.0005 \
+    agent.params.critic_lr=0.0005 \
+    gradient_update=1 \
+    activation=tanh \
+    num_unsup_steps=9000 \
+    num_train_steps=500000 \
+    num_interact=20000 \
+    max_feedback=1000 \
+    reward_batch=100 \
+    reward_update=50 \
+    feed_type=0 \
+    teacher_beta=-1 \
+    teacher_gamma=1 \
+    teacher_eps_mistake=0.2 \
+    teacher_eps_skip=0 \
+    teacher_eps_equal=0 \
+    teacher_mode=default \
+    target_acc=0.8 \
+    rime=false \
+    oracle_filter=false \
+    log_teacher_acc=true \
+    enable_causal_metrics=true \
+    val_fraction=0.2 \
+    fixed_ref_size=256 \
+    onpolicy_acc_pairs=64 \
+    onpolicy_acc_episodes=3 \
+    save_rm_every_update=true \
+    dump_nullspace=true \
+    deterministic=true \
+    eval_frequency=20000 \
+    experiment="PEBBLE_phase2_determinism_m0.2_fb1000"
