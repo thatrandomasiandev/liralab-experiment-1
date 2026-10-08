@@ -203,7 +203,8 @@ class Workspace(object):
             rime_threshold_beta_init=float(getattr(cfg, "rime_threshold_beta_init", 3.0)),
             rime_threshold_beta_min=float(getattr(cfg, "rime_threshold_beta_min", 1.0)),
             rime_k=self.rime_k,
-            rime_flipping_tau=float(getattr(cfg, "rime_flipping_tau", 0.001)))
+            rime_flipping_tau=float(getattr(cfg, "rime_flipping_tau", 0.001)),
+            oracle_filter=bool(getattr(cfg, "oracle_filter", False)))
         
     def _init_causal_csvs(self):
         self.window_csv_path = os.path.join(self.work_dir, 'causal_window.csv')

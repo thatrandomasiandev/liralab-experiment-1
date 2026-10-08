@@ -108,7 +108,8 @@ class RewardModel:
                  rime_threshold_beta_init=3.0,
                  rime_threshold_beta_min=1.0,
                  rime_k=60,
-                 rime_flipping_tau=0.001):
+                 rime_flipping_tau=0.001,
+                 oracle_filter=False):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -194,6 +195,7 @@ class RewardModel:
         self.rime_beta_min = float(rime_threshold_beta_min)
         self.rime_k = float(rime_k)
         self.rime_flipping_tau = float(rime_flipping_tau)
+        self.oracle_filter = bool(oracle_filter)
         self.rime_update_step = 0
         self.rime_lr_schedule = None
         self.rime_kl = None
@@ -832,7 +834,18 @@ class RewardModel:
         if record_stats:
             # For equal labels (-1), treat as ties for accuracy (already in margin_index).
             self._record_teacher_acc(labels, rational_labels.reshape(-1, 1), tie_mask, n_flipped)
-        
+
+        # Phase 2 arm C. The Mistake draw has already been consumed, and the
+        # teacher-accuracy log still sees the flipped labels. Discard happens
+        # before either preference buffer is written.
+        if self.oracle_filter:
+            keep = ~np.asarray(noise_index, dtype=bool).reshape(-1)
+            sa_t_1 = sa_t_1[keep]
+            sa_t_2 = sa_t_2[keep]
+            r_t_1 = r_t_1[keep]
+            r_t_2 = r_t_2[keep]
+            labels = labels[keep]
+
         return sa_t_1, sa_t_2, r_t_1, r_t_2, labels
     
     def kcenter_sampling(self):

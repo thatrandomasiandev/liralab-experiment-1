@@ -83,6 +83,10 @@ rime_k: 60
 rime_flipping_tau: 0.001
 rime_least_reward_update: 15
 
+# Phase 2 arm C. false leaves stored labels unchanged. true discards each
+# Mistake-flipped pair before it enters the training or held-out buffer.
+oracle_filter: false
+
 # hydra configuration
 hydra:
     name: ${env}
