@@ -33,3 +33,14 @@ Robustness-to-noise SOTA on same stack. Not a novelty threat for C1–C3.
 | **B** | **none** | The KL discriminator is a sample filter during RM training, not a freeze-time measurement of ranking instability. |
 | **C** | **none** | No policy constraint. The upper threshold “flip[s] highly unreliable labels” (p. 2) and the warm start bridges pretrain to online (Abstract, p. 1). Both act while labels are still being used. |
 | **Memorization** | **partial, as the alternative treatment of the same noise** | RIME assumes noisy preferences hurt because the RM fits them, and responds by dropping or flipping high-KL labels (p. 2). It does not test whether the fitted flips lie on the policy’s progress direction, and it does not explain why two seeds with the same noise rate and the same held-out accuracy diverge after the freeze. If Plan B is “the failure is memorized flips,” RIME is the method that tries to stop the memorization rather than a paper that measured it. |
+
+## Flip-claim audit (2026-10-07)
+
+**URL:** https://proceedings.mlr.press/v235/cheng24k.html  
+**Read:** 2026-10-07; abstract, Figure 1, §4.1–4.2, §5, Tables 1–7, and limitations.
+
+RIME keeps low-KL pairs, flips labels above an upper threshold, and warm-starts the reward model. Its Walker and manipulation results show improved return or success under uniform Mistake noise. SAC with true scalar reward is its performance reference, not an exact-flip intervention.
+
+- **C1 — partly pre-empts the outcome and intervention.** “RIME improves PbRL under noisy preferences” is established. The paper does not report the fraction of known flips whose wrong direction the reward model reproduces, so 0.97 versus 0.44 is not pre-empted.
+- **C2 — does not touch matched-accuracy noise type.**
+- **C3 — does not touch.** Its true-reward SAC curve is not the return recovered by removing exactly the realized flipped labels.

@@ -30,3 +30,14 @@ LLM reward models on human preference datasets (PRISM, COMMUNITY). Memorization 
 ## What we must cite / not reinvent
 
 Cite if Plan B says “reward models memorize.” Say immediately that their memorization is counterfactual inclusion of human pairs and shortcut features. The LIRALab question is narrower: whether reproduced Mistake flips lie on \(\hat m\), and whether that projection separates the collapsing seed from the others.
+
+## Flip-claim audit (2026-10-07)
+
+**URL:** https://arxiv.org/abs/2607.24484  
+**Read:** 2026-10-07; full main text, abstract, Figure 1, and discussion.
+
+The paper measures counterfactual memorization of ordinary human preference pairs. Memorization is concentrated on easy, high-margin pairs and dataset artifacts. It does not inject known flips, train a downstream policy, or compare noise geometries.
+
+- **C1 — partial conceptual precedent only.** It establishes reward-model memorization, not reproduction of planted wrong comparisons.
+- **C2 — partial contradiction to a simple story.** Memorization is not confined to near-tie examples.
+- **C3 — does not touch.**
