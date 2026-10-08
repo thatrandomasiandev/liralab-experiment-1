@@ -1,0 +1,297 @@
+{
+  "chance": {
+    "binomial_n": 10,
+    "binomial_p_assumed": 0.0273972602739726,
+    "binomial_probability_at_least_2": 0.029181755065295325,
+    "binomial_probability_exactly_2": 0.02704647641050102,
+    "pooled_rate_2_of_73": 0.0273972602739726,
+    "pooled_rate_wilson_95": [
+      0.007545758679607641,
+      0.09450148171690531
+    ],
+    "status": "POST-HOC / REPORT-ONLY",
+    "stoc_2_of_10_vs_all_opened_controls_0_of_63": {
+      "alternative_one_sided": "Stoc collapse rate greater",
+      "odds_ratio": "infinity",
+      "p_one_sided_exact": 0.017123287671232876,
+      "p_two_sided_exact": 0.017123287671232876,
+      "table": [
+        [
+          2,
+          8
+        ],
+        [
+          0,
+          63
+        ]
+      ]
+    },
+    "stoc_2_of_10_vs_planb_a_0_of_50": {
+      "alternative_one_sided": "Stoc collapse rate greater",
+      "odds_ratio": "infinity",
+      "p_one_sided_exact": 0.025423728813559324,
+      "p_two_sided_exact": 0.025423728813559324,
+      "table": [
+        [
+          2,
+          8
+        ],
+        [
+          0,
+          50
+        ]
+      ]
+    }
+  },
+  "final_return_last20": {
+    "planb_arm_a": {
+      "e2_count_below_100": 0,
+      "max": 950.021116571452,
+      "mean": 525.6036708134816,
+      "median_linear": 529.9413744438382,
+      "min": 177.99851693960304,
+      "n": 50,
+      "q25_linear": 395.4730484773151,
+      "q75_linear": 638.3023139642289,
+      "sample_sd": 173.80765292056415,
+      "values": [
+        688.220560627959,
+        348.1263199274407,
+        472.5826841461968,
+        449.31013194186096,
+        516.1702325307022,
+        343.74824008689103,
+        257.83685071268513,
+        639.218684744106,
+        341.45861636269603,
+        405.3175691195414,
+        529.1956448681445,
+        686.4408306403877,
+        536.4022703854018,
+        177.99851693960304,
+        757.1366685728359,
+        721.3385759842739,
+        720.082477863456,
+        392.191541596573,
+        427.4271905874002,
+        582.1526135285355,
+        556.3231525206571,
+        592.6398362752088,
+        627.9767264365815,
+        818.3687765796509,
+        519.1522192726777,
+        651.6401486118691,
+        660.7370516634053,
+        530.6871040195317,
+        768.8079732145513,
+        408.1760206969843,
+        443.86517780855456,
+        429.32335243759144,
+        707.1527320397788,
+        532.2920899322091,
+        446.2753067420208,
+        488.67875714214324,
+        925.8331602153955,
+        542.35823356365,
+        627.8278963971055,
+        249.0564902217164,
+        589.0848328418106,
+        584.5195220981441,
+        294.58158458099194,
+        380.9816821187369,
+        367.40451095678674,
+        341.52049100785223,
+        321.57989971298275,
+        950.021116571452,
+        635.5532016245977,
+        295.4082722027472
+      ]
+    },
+    "stoc_mistake": {
+      "e2_count_below_100": 2,
+      "max": 873.6438663477636,
+      "mean": 441.57415303401194,
+      "median_linear": 473.0285593123291,
+      "min": 62.94848114355911,
+      "n": 10,
+      "q25_linear": 367.7716200013025,
+      "q75_linear": 551.1831067166436,
+      "sample_sd": 236.96641073632716,
+      "values": [
+        573.6909222713606,
+        442.2004595642631,
+        92.72793031150107,
+        413.99510212822736,
+        62.94848114355911,
+        548.1052618977964,
+        552.2090549895927,
+        873.6438663477636,
+        503.85665906039503,
+        352.36379262566084
+      ]
+    }
+  },
+  "hardware_from_versions_json": {
+    "arm_a": {
+      "cuda": [
+        "11.8"
+      ],
+      "cuda_missing_n": 0,
+      "cudnn": [
+        90100
+      ],
+      "cudnn_missing_n": 0,
+      "git_hash": [],
+      "git_hash_missing_n": 50,
+      "gpu_name": [
+        "Tesla P100-PCIE-16GB"
+      ],
+      "gpu_name_missing_n": 0,
+      "hostname": [
+        "d23-13.hpc.usc.edu",
+        "d23-14.hpc.usc.edu",
+        "d23-15.hpc.usc.edu",
+        "d23-16.hpc.usc.edu",
+        "e21-01.hpc.usc.edu",
+        "e21-02.hpc.usc.edu",
+        "e21-03.hpc.usc.edu",
+        "e21-04.hpc.usc.edu",
+        "e21-05.hpc.usc.edu",
+        "e21-06.hpc.usc.edu",
+        "e21-07.hpc.usc.edu",
+        "e21-08.hpc.usc.edu",
+        "e21-09.hpc.usc.edu",
+        "e21-10.hpc.usc.edu",
+        "e21-11.hpc.usc.edu",
+        "e21-12.hpc.usc.edu",
+        "e21-13.hpc.usc.edu",
+        "e21-14.hpc.usc.edu",
+        "e21-15.hpc.usc.edu",
+        "e22-01.hpc.usc.edu",
+        "e22-02.hpc.usc.edu",
+        "e22-05.hpc.usc.edu",
+        "e22-08.hpc.usc.edu",
+        "e22-09.hpc.usc.edu",
+        "e22-10.hpc.usc.edu",
+        "e22-11.hpc.usc.edu",
+        "e22-12.hpc.usc.edu",
+        "e22-13.hpc.usc.edu",
+        "e22-14.hpc.usc.edu",
+        "e23-01.hpc.usc.edu"
+      ],
+      "hostname_missing_n": 0,
+      "n_runs": 50,
+      "torch": [
+        "2.7.1+cu118"
+      ],
+      "torch_missing_n": 0
+    },
+    "arm_b": {
+      "cuda": [
+        "11.8"
+      ],
+      "cuda_missing_n": 0,
+      "cudnn": [
+        90100
+      ],
+      "cudnn_missing_n": 0,
+      "git_hash": [],
+      "git_hash_missing_n": 50,
+      "gpu_name": [
+        "Tesla P100-PCIE-16GB"
+      ],
+      "gpu_name_missing_n": 0,
+      "hostname": [
+        "d23-13.hpc.usc.edu",
+        "d23-14.hpc.usc.edu",
+        "d23-15.hpc.usc.edu",
+        "d23-16.hpc.usc.edu",
+        "e21-01.hpc.usc.edu",
+        "e21-02.hpc.usc.edu",
+        "e21-03.hpc.usc.edu",
+        "e21-04.hpc.usc.edu",
+        "e21-05.hpc.usc.edu",
+        "e21-06.hpc.usc.edu",
+        "e21-07.hpc.usc.edu",
+        "e21-08.hpc.usc.edu",
+        "e21-09.hpc.usc.edu",
+        "e21-10.hpc.usc.edu",
+        "e21-11.hpc.usc.edu",
+        "e21-12.hpc.usc.edu",
+        "e21-13.hpc.usc.edu",
+        "e21-14.hpc.usc.edu",
+        "e21-15.hpc.usc.edu",
+        "e22-02.hpc.usc.edu",
+        "e22-05.hpc.usc.edu",
+        "e22-09.hpc.usc.edu",
+        "e22-10.hpc.usc.edu",
+        "e22-11.hpc.usc.edu",
+        "e22-12.hpc.usc.edu",
+        "e22-13.hpc.usc.edu",
+        "e22-14.hpc.usc.edu",
+        "e23-01.hpc.usc.edu"
+      ],
+      "hostname_missing_n": 0,
+      "n_runs": 50,
+      "torch": [
+        "2.7.1+cu118"
+      ],
+      "torch_missing_n": 0
+    },
+    "h1": {
+      "cuda": [
+        "11.8"
+      ],
+      "cuda_missing_n": 0,
+      "cudnn": [
+        90100
+      ],
+      "cudnn_missing_n": 0,
+      "git_hash": [],
+      "git_hash_missing_n": 3,
+      "gpu_name": [],
+      "gpu_name_missing_n": 3,
+      "hostname": [],
+      "hostname_missing_n": 3,
+      "n_runs": 3,
+      "torch": [
+        "2.7.1+cu118"
+      ],
+      "torch_missing_n": 0
+    },
+    "s1": {
+      "cuda": [],
+      "cuda_missing_n": 10,
+      "cudnn": [],
+      "cudnn_missing_n": 10,
+      "git_hash": [],
+      "git_hash_missing_n": 10,
+      "gpu_name": [],
+      "gpu_name_missing_n": 10,
+      "hostname": [],
+      "hostname_missing_n": 10,
+      "n_runs": 10,
+      "torch": [],
+      "torch_missing_n": 10
+    }
+  },
+  "sources": {
+    "results/planb/planb_stage_a.json": {
+      "keys": "runs[].run_versions",
+      "sha256": "aa6b8b681521d76d63c1a91169805ca66fa390b20b29f8135c59ba982ea688d0"
+    },
+    "results/planb/planb_stage_b_scores.json": {
+      "keys": "runs[population==arm_a].final_return",
+      "sha256": "9ea30030566edaf9a79cf56e517d7be2e1b5546611792063ef52efddc75cc712"
+    },
+    "results/stoc_teacher_measured.json": {
+      "keys": "runs[experiment==STOC_EXPERIMENT].e2.last20_mean",
+      "sha256": "0d4bc4c725ed91bc444674ea13c4a3c3d9e104f3efcf4fa710ce82977c878fcc"
+    }
+  },
+  "status": "REPORT-ONLY / POST-HOC; no verdict or preregistration change",
+  "stoc_reproduction_fraction": {
+    "reason": "No committed Stoc-pool source inspected by this script contains the per-run flipped-label reproduction fraction.",
+    "status": "unavailable"
+  }
+}
