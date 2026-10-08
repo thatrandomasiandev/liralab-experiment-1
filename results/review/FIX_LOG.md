@@ -154,3 +154,11 @@ The facts below come from Josh's CARC commands on 2026-10-06 and are recorded in
 | CARC-BLINDING-ATIME | blinding of CARC outputs cannot be verified after the fact | Access times on `/project2` are not recorded for reads: Josh's positive control read an already-opened Stoc Mistake `eval.csv`, and its access time still equaled modification time. | Guard: every CARC submission is recorded in the repo the same day, with the job id and the statement "outputs not opened"; any later opening is recorded when it happens. | H2 is marked possibly seen and excluded from Plan B H_H; future confirmatory reuse requires a new pre-registration that treats it as possibly seen. | closed |
 
 Plan B runtime-check deviation: `results/review/PLANB_BLINDING_LOG.md` records Josh's 2026-10-06 `tail -3` view of `carc/logs/planb-rime-12747853_0.out`; future runtime checks must filter to step and duration only, e.g. `grep -o "S: [0-9]*\|D: [0-9.]* s"`.
+
+## Archive ships with a null git hash — 2026-10-07
+
+Plan B `versions.json` records `git_hash` null (`results/PLANB_RIME_RESULTS.md`). `_write_versions_json` asked `git rev-parse HEAD`, and a git archive has no `.git`, so the call failed. Those Plan B hashes are not rewritten.
+
+| ID | Failure | Cause | Fix | Dev result | Status |
+|----|---------|-------|-----|------------|--------|
+| ARCHIVE-GIT-HASH | a shipped run cannot name its commit | `versions.json` took `git_hash` only from `git rev-parse`, which fails inside a git archive. | The ship writes `SHIPPED_COMMIT` (one line, forty lowercase hex digits) into the archive root. `_resolve_git_hash` copies that line into `git_hash` when it is present, and still falls back to `git rev-parse` on a checkout. Neither present stores null. | `tests/test_shipped_commit.py`: a tree with `SHIPPED_COMMIT` and no `.git` records that hash in `versions.json`; a tree with neither records null; a tree with both records the file, not `rev-parse`. | closed (class guarded) |

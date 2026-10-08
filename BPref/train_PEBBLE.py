@@ -39,6 +39,38 @@ def _configure_determinism(cfg):
             print(f"[determinism] use_deterministic_algorithms failed: {exc}")
 
 
+def _repo_root() -> str:
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def _read_shipped_commit(repo_root: str):
+    """The archive root file, one line of forty lowercase hex digits."""
+    path = os.path.join(repo_root, "SHIPPED_COMMIT")
+    try:
+        text = open(path, encoding="utf-8").read().strip()
+    except OSError:
+        return None
+    if len(text) == 40 and all(c in "0123456789abcdef" for c in text):
+        return text
+    return None
+
+
+def _resolve_git_hash(repo_root: str):
+    """Prefer SHIPPED_COMMIT. Fall back to git rev-parse. Else null."""
+    shipped = _read_shipped_commit(repo_root)
+    if shipped is not None:
+        return shipped
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=repo_root,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+    except Exception:
+        return None
+
+
 def _write_versions_json(work_dir, cfg):
     """Record stack versions + git hash at run start (O35)."""
     info = {
@@ -82,17 +114,7 @@ def _write_versions_json(work_dir, cfg):
         info["dm_control"] = getattr(dm_control, "__version__", "unknown")
     except Exception:
         info["dm_control"] = None
-    try:
-        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-        git_hash = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"],
-            cwd=repo_root,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        info["git_hash"] = git_hash
-    except Exception:
-        info["git_hash"] = None
+    info["git_hash"] = _resolve_git_hash(_repo_root())
     path = os.path.join(work_dir, "versions.json")
     with open(path, "w") as f:
         json.dump(info, f, indent=2)
