@@ -46,6 +46,11 @@ blocks:
     purpose: "Stoc teacher Arm M (Mistake)"
     status: used-completed
     job_ids: ["12455001"]
+    note: >
+      Phase-2 determinism rerun reuses 21053, 21055, 21051, and 21052
+      under experiment PEBBLE_phase2_determinism_m0.2_fb1000. These are
+      not new seeds. Their Stoc outcomes are already known
+      (results/STOC_TEACHER_RESULTS.md). No phase-2 job id until Josh submits.
   - block: "21061-21070"
     purpose: "Stoc PRIMARY A80 bt_matched"
     status: used-completed
@@ -85,6 +90,36 @@ blocks:
       12747853, array 0-49; status running; outputs not opened except the
       runtime tail deviation recorded in results/review/PLANB_BLINDING_LOG.md.
       Do not renumber. Source: Josh's sacct/sbatch/tail output on 2026-10-06.
+  - block: "21204-21239"
+    purpose: "Phase 2 arm A: PEBBLE rime=false, Walker Mistake ε=0.2"
+    status: reserved
+    job_ids: []
+    note: >
+      Locked in results/PHASE2_PREREG.md. Not submitted. Do not renumber.
+  - block: "21240-21275"
+    purpose: "Phase 2 arm B: PEBBLE + RIME, Walker Mistake ε=0.2"
+    status: reserved
+    job_ids: []
+    note: >
+      Locked in results/PHASE2_PREREG.md. Not submitted. Do not renumber.
+  - block: "21276-21311"
+    purpose: "Phase 2 arm C: oracle filter discards Mistake-flipped labels, ε=0.2"
+    status: reserved
+    job_ids: []
+    note: >
+      Locked in results/PHASE2_PREREG.md. Not submitted. Do not renumber.
+  - block: "21312-21347"
+    purpose: "Phase 2 arm C-prime: corrected labels via teacher_eps_mistake=0"
+    status: reserved
+    job_ids: []
+    note: >
+      Locked in results/PHASE2_PREREG.md. Not submitted. Do not renumber.
+  - block: "21348-21383"
+    purpose: "Phase 2 arm E: accuracy-matched Bradley-Terry, target_acc=0.8"
+    status: reserved
+    job_ids: []
+    note: >
+      Locked in results/PHASE2_PREREG.md. Not submitted. Do not renumber.
   - block: "30001-30003"
     purpose: "Planted-drift mechanism"
     status: used-completed
