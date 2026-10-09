@@ -19,6 +19,7 @@ ARMS = {
     "E": JOBS / "phase2_btmatched_walker.job",
 }
 DET = JOBS / "phase2_determinism_walker.job"
+DET_HIST = JOBS / "phase2_determinism_histenv_walker.job"
 
 RIME_KEYS = {
     "rime_threshold_variance": "kl",
@@ -162,3 +163,51 @@ def test_phase2_determinism_job_reuses_the_named_stoc_seeds():
     assert args["max_feedback"] == "1000"
     assert args["deterministic"] == "true"
     assert args["experiment"] == "PEBBLE_phase2_determinism_m0.2_fb1000"
+    assert "export PYTHONHASHSEED=0" in text
+
+
+def _determinism_body(text: str) -> list[str]:
+    """Drop labels, log paths, the hash export, and the experiment tag."""
+    kept = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#") and not stripped.startswith("#SBATCH"):
+            continue
+        if stripped.startswith("#SBATCH --job-name="):
+            continue
+        if stripped.startswith("#SBATCH --output=") or stripped.startswith("#SBATCH --error="):
+            continue
+        if stripped == "export PYTHONHASHSEED=0":
+            continue
+        if stripped.startswith("experiment="):
+            continue
+        kept.append(line)
+    return kept
+
+
+def test_histenv_determinism_job_omits_pythonhashseed_only():
+    seeded = DET.read_text()
+    historical = DET_HIST.read_text()
+    assert _determinism_body(seeded) == _determinism_body(historical)
+    assert "export PYTHONHASHSEED=0" in seeded
+    assert not any(
+        line.strip().startswith("export PYTHONHASHSEED") for line in historical.splitlines()
+    )
+    assert "unset PYTHONHASHSEED" not in historical
+    assert "export CUBLAS_WORKSPACE_CONFIG=:4096:8" in historical
+
+    seeded_args = _hydra(seeded)
+    historical_args = _hydra(historical)
+    assert historical_args["experiment"] == "PEBBLE_phase2_determinism_histenv_m0.2_fb1000"
+    assert {
+        key: value for key, value in historical_args.items() if key != "experiment"
+    } == {key: value for key, value in seeded_args.items() if key != "experiment"}
+    assert explicit_seeds(historical) == {21053, 21055, 21051, 21052}
+    assert historical.index("21053") < historical.index("21055") < historical.index("21051") < historical.index("21052")
+    assert "#SBATCH --array=0-3" in historical
+    assert "#SBATCH --time=08:05:00" in historical
+    assert "#SBATCH --job-name=pebble_phase2_det_hist" in historical
+    assert "phase2-determinism-histenv-%A_%a.out" in historical
+    assert "phase2-determinism-%A_%a.out" not in historical.replace(
+        "phase2-determinism-histenv-%A_%a.out", ""
+    )

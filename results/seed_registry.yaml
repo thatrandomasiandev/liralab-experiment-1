@@ -47,10 +47,13 @@ blocks:
     status: used-completed
     job_ids: ["12455001"]
     note: >
-      Phase-2 determinism rerun reuses 21053, 21055, 21051, and 21052
-      under experiment PEBBLE_phase2_determinism_m0.2_fb1000. These are
-      not new seeds. Their Stoc outcomes are already known
-      (results/STOC_TEACHER_RESULTS.md). No phase-2 job id until Josh submits.
+      Phase-2 determinism rerun reuses 21053, 21055, 21051, and 21052.
+      Primary tag PEBBLE_phase2_determinism_histenv_m0.2_fb1000 does not
+      export PYTHONHASHSEED. Secondary tag PEBBLE_phase2_determinism_m0.2_fb1000
+      exports PYTHONHASHSEED=0. These are not new seeds. Their Stoc outcomes
+      are already known (results/STOC_TEACHER_RESULTS.md). No phase-2 job
+      id until Josh submits. See
+      results/PHASE2_PREREG_AMENDMENT1_HISTENV_2026-10-08.md.
   - block: "21061-21070"
     purpose: "Stoc PRIMARY A80 bt_matched"
     status: used-completed

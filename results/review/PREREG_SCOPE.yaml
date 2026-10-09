@@ -259,3 +259,8 @@ documents:
     note: Phase 2 oracle-filter and matched-accuracy pre-registration. No phase-2 runs at lock. Opened Plan B and Stoc files are pilot inputs and are not in-scope runs.
     experiments:
       - "PEBBLE_phase2_*"
+
+  - path: results/PHASE2_PREREG_AMENDMENT1_HISTENV_2026-10-08.md
+    note: Pre-data amendment. Adds the historical-environment determinism job and makes it the primary comparison. No phase-2 runs at lock.
+    experiments:
+      - "PEBBLE_phase2_determinism_histenv_*"
