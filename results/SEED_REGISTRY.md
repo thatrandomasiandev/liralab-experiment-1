@@ -1,7 +1,7 @@
 # Seed registry — LIRALab Experiment 1
 
 **Generated from** `results/seed_registry.yaml`. Do not edit by hand.
-**Updated:** 2026-10-07
+**Updated:** 2026-10-08
 
 | Block | Purpose | Status | Job IDs |
 |-------|---------|--------|---------|
@@ -19,11 +19,16 @@
 | 21084-21088 | Held-out H2 paper-scale (+5 -> n=8); excluded from Plan B H_H; possibly seen (see erratum) | used-completed | 12616246 |
 | 21104-21153 | Plan B arm A: PEBBLE rime=false, Walker Mistake ε=0.2 | queued | 12747852 |
 | 21154-21203 | Plan B arm B: PEBBLE + RIME, Walker Mistake ε=0.2 | queued | 12747853 |
-| 21204-21239 | Phase 2 arm A: PEBBLE rime=false, Walker Mistake ε=0.2 | reserved | — |
-| 21240-21275 | Phase 2 arm B: PEBBLE + RIME, Walker Mistake ε=0.2 | reserved | — |
-| 21276-21311 | Phase 2 arm C: oracle filter discards Mistake-flipped labels, ε=0.2 | reserved | — |
-| 21312-21347 | Phase 2 arm C-prime: corrected labels via teacher_eps_mistake=0 | reserved | — |
-| 21348-21383 | Phase 2 arm E: accuracy-matched Bradley-Terry, target_acc=0.8 | reserved | — |
+| 21204-21221 | Phase 2 arm A wave 1: PEBBLE rime=false, Walker Mistake ε=0.2 | queued | 12862510 |
+| 21222-21239 | Phase 2 arm A wave 2: PEBBLE rime=false, Walker Mistake ε=0.2 | reserved | — |
+| 21240-21257 | Phase 2 arm B wave 1: PEBBLE + RIME, Walker Mistake ε=0.2 | queued | 12862511 |
+| 21258-21275 | Phase 2 arm B wave 2: PEBBLE + RIME, Walker Mistake ε=0.2 | reserved | — |
+| 21276-21293 | Phase 2 arm C wave 1: oracle filter discards Mistake-flipped labels, ε=0.2 | queued | 12862512 |
+| 21294-21311 | Phase 2 arm C wave 2: oracle filter discards Mistake-flipped labels, ε=0.2 | reserved | — |
+| 21312-21329 | Phase 2 arm C-prime wave 1: corrected labels via teacher_eps_mistake=0 | queued | 12862552 |
+| 21330-21347 | Phase 2 arm C-prime wave 2: corrected labels via teacher_eps_mistake=0 | reserved | — |
+| 21348-21365 | Phase 2 arm E wave 1: accuracy-matched Bradley-Terry, target_acc=0.8 | queued | 12862553 |
+| 21366-21383 | Phase 2 arm E wave 2: accuracy-matched Bradley-Terry, target_acc=0.8 | reserved | — |
 | 30001-30003 | Planted-drift mechanism | used-completed | 12454999 |
 | 88881 | Null-space smoke (delta2k secondary path) | used-completed | — |
 | 99999 | Null-space smoke golden primary CSV | used-completed | — |
@@ -67,3 +72,19 @@ Source for every fact in this section: Josh's sacct/sbatch/tail output on 2026-1
 | S1 χ replica | 21031-21040 | 12730802 / 10 tasks | submitted | χ only; no outcomes |
 | Test 1P Stage A | locked Test 1P population | 12647610 | submitted 2026-10-04; found COMPLETED 84/84 0:0 by sacct on 2026-10-06; exact completion time not recorded | copied back and sealed in `a3ee87e` |
 | Test 1P replica | locked Test 1P population | 12647611 | submitted 2026-10-04; found COMPLETED 84/84 0:0 by sacct on 2026-10-06; exact completion time not recorded | copied back and sealed in `a3ee87e` |
+
+### Same-day CARC submission record — 2026-10-08
+
+Source for every fact in this section: Josh's sbatch output on 2026-10-08. Shipped commit `bfb194d`. Josh reported that `SHIPPED_COMMIT` was written on CARC, that the local and CARC code+job hash matched at prefix `0a68438b`, and that the empty-check was clean. Wave 2 is not submitted. No phase-2 outcome file or log was opened for this record.
+
+| Scope | Formula | Wave 1 seeds | Job / array | Wave 2 |
+|-------|---------|--------------|-------------|--------|
+| Arm A | `SEED=$((21204 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_control_walker.job` | 21204–21221 | 12862510 / 0–17 | 21222–21239 reserved, pending |
+| Arm B | `SEED=$((21240 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_rime_walker.job` | 21240–21257 | 12862511 / 0–17 | 21258–21275 reserved, pending |
+| Arm C | `SEED=$((21276 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_oracle_discard_walker.job` | 21276–21293 | 12862512 / 0–17 | 21294–21311 reserved, pending |
+| Arm C' | `SEED=$((21312 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_oracle_correct_walker.job` | 21312–21329 | 12862552 / 0–17 | 21330–21347 reserved, pending |
+| Arm E | `SEED=$((21348 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_btmatched_walker.job` | 21348–21365 | 12862553 / 0–17 | 21366–21383 reserved, pending |
+| Determinism, historical environment | `SEEDS=(21053 21055 21051 21052)` and `SEED=${SEEDS[SLURM_ARRAY_TASK_ID]}` in `carc/jobs/phase2_determinism_histenv_walker.job` | 21053, 21055, 21051, 21052 | 12862554 / 0–3 | none |
+| Determinism, `PYTHONHASHSEED=0` | same `SEEDS` list in `carc/jobs/phase2_determinism_walker.job` | 21053, 21055, 21051, 21052 | 12862555 / 0–3 | none |
+
+Outputs not opened. Submitted 2026-10-08.

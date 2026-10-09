@@ -264,3 +264,7 @@ documents:
     note: Pre-data amendment. Adds the historical-environment determinism job and makes it the primary comparison. No phase-2 runs at lock.
     experiments:
       - "PEBBLE_phase2_determinism_histenv_*"
+
+  - path: results/review/PHASE2_BLINDING_LOG.md
+    note: Review ledger for phase-2 blinding. Governs no run outputs. Runtime checks may read only step and duration fields.
+    experiments: []
