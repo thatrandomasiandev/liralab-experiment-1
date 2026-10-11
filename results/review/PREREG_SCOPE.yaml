@@ -265,6 +265,12 @@ documents:
     experiments:
       - "PEBBLE_phase2_determinism_histenv_*"
 
+  - path: results/PHASE2_PREREG_AMENDMENT2_FLIP_AUDIT_2026-10-10.md
+    note: Pre-Stage-A amendment. Arm-B blind-spot gate and report-only flip clauses. No phase-2 outcome file opened. The CARC name-and-size listing is appended before the Stage A copy.
+    experiments:
+      - "PEBBLE_phase2_control_m0.2_fb1000*"
+      - "PEBBLE_phase2_rime_m0.2_fb1000*"
+
   - path: results/review/PHASE2_BLINDING_LOG.md
     note: Review ledger for phase-2 blinding. Governs no run outputs. Runtime checks may read only step and duration fields.
     experiments: []

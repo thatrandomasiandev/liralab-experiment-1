@@ -21,6 +21,11 @@ The ``planb_pref`` mode therefore permits the two train-buffer ``r_seg``
 arrays required by that function. It never permits validation reward arrays,
 archive rewards, or targets.
 
+Phase-2 Amendment 2 adds two kinds for the flip audit. ``phase2_pref`` permits
+the same five train-buffer arrays as ``planb_pref``. ``phase2_archive`` permits
+``sa_flat``, ``episode_starts``, ``episode_lengths``, and ``n_episodes``.
+Archive reward keys (``r_flat``, ``targets``) stay forbidden on every kind.
+
 Requesting a forbidden name raises before any byte of that array is read.
 """
 from __future__ import annotations
@@ -35,13 +40,18 @@ import torch.nn as nn
 
 PREF_KEYS = ("buffer_seg1", "buffer_seg2", "buffer_label")
 PLANB_PREF_KEYS = PREF_KEYS + ("r_seg1", "r_seg2")
+PHASE2_PREF_KEYS = PLANB_PREF_KEYS
 ARCHIVE_KEYS = ("sa_flat", "episode_starts", "episode_lengths", "n_episodes")
+PHASE2_ARCHIVE_KEYS = ARCHIVE_KEYS
 FORBIDDEN_EXACT = frozenset({"r_seg1", "r_seg2", "r_flat", "targets"})
 PLANB_R_SEG_KEYS = frozenset({"r_seg1", "r_seg2"})
+R_SEG_EXCEPTION_KINDS = frozenset({"planb_pref", "phase2_pref"})
 ALLOWED_KEYS_BY_KIND = {
     "pref": frozenset(PREF_KEYS),
     "planb_pref": frozenset(PLANB_PREF_KEYS),
+    "phase2_pref": frozenset(PHASE2_PREF_KEYS),
     "archive": frozenset(ARCHIVE_KEYS),
+    "phase2_archive": frozenset(PHASE2_ARCHIVE_KEYS),
 }
 
 
@@ -62,8 +72,8 @@ def assert_permitted(key: str, kind: str) -> None:
     allowed = ALLOWED_KEYS_BY_KIND.get(kind)
     if allowed is None or key not in allowed:
         raise PermittedArrayError(key)
-    planb_r_seg = kind == "planb_pref" and key in PLANB_R_SEG_KEYS
-    if is_forbidden(key) and not planb_r_seg:
+    r_seg_exception = kind in R_SEG_EXCEPTION_KINDS and key in PLANB_R_SEG_KEYS
+    if is_forbidden(key) and not r_seg_exception:
         raise PermittedArrayError(key)
 
 
