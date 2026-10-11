@@ -3,7 +3,7 @@
 # Status: used-completed | prepared | queued | reserved | retired | unknown
 
 version: 1
-updated: "2026-10-08"
+updated: "2026-10-10"
 blocks:
   - block: "12345"
     purpose: "Exp1 multiseed ε=0.0; null-space oracle; smoke/baseline"
@@ -55,9 +55,10 @@ blocks:
       (phase2_determinism_walker.job) exports PYTHONHASHSEED=0. Submitted
       2026-10-08, shipped commit bfb194d. Josh reported the local and CARC
       code+job hash matched at prefix 0a68438b, and the empty-check was
-      clean. Outputs not opened. These are not new seeds. Their Stoc
-      outcomes are already known (results/STOC_TEACHER_RESULTS.md). There
-      is no wave 2. See
+      clean. Josh's sacct on 2026-10-10: job 12862554 is 4/4 COMPLETED
+      0:0 and job 12862555 is 4/4 COMPLETED 0:0. Outputs not opened.
+      These are not new seeds. Their Stoc outcomes are already known
+      (results/STOC_TEACHER_RESULTS.md). There is no wave 2. See
       results/PHASE2_PREREG_AMENDMENT1_HISTENV_2026-10-08.md.
   - block: "21061-21070"
     purpose: "Stoc PRIMARY A80 bt_matched"
@@ -100,7 +101,7 @@ blocks:
       Do not renumber. Source: Josh's sacct/sbatch/tail output on 2026-10-06.
   - block: "21204-21221"
     purpose: "Phase 2 arm A wave 1: PEBBLE rime=false, Walker Mistake ε=0.2"
-    status: queued
+    status: used-completed
     job_ids: ["12862510"]
     note: >
       Formula in carc/jobs/phase2_control_walker.job:
@@ -108,18 +109,23 @@ blocks:
       21204-21221. Submitted 2026-10-08 as job 12862510, array 0-17,
       shipped commit bfb194d. Josh reported the local and CARC code+job
       hash matched at prefix 0a68438b, and the empty-check was clean.
-      Outputs not opened. Source: Josh's sbatch output on 2026-10-08.
+      Josh's sacct on 2026-10-10: 18/18 COMPLETED 0:0. Outputs not
+      opened. Source: Josh's sbatch output on 2026-10-08 and Josh's
+      sacct on 2026-10-10.
   - block: "21222-21239"
     purpose: "Phase 2 arm A wave 2: PEBBLE rime=false, Walker Mistake ε=0.2"
-    status: reserved
-    job_ids: []
+    status: queued
+    job_ids: ["12924335"]
     note: >
-      Same formula, SEED=$((21204 + SLURM_ARRAY_TASK_ID)). Tasks 18-35
-      are seeds 21222-21239. Reserved, wave 2 pending. Not submitted.
-      Do not renumber.
+      Same formula, SEED=$((21204 + SLURM_ARRAY_TASK_ID)) in
+      carc/jobs/phase2_control_walker.job. Tasks 18-35 are seeds
+      21222-21239. Submitted 2026-10-10 as job 12924335,
+      phase2_control_walker.job --array=18-35, shipped commit bfb194d
+      (same ship as wave 1; no new ship). Outputs not opened. Source:
+      Josh's sbatch output on 2026-10-10.
   - block: "21240-21257"
     purpose: "Phase 2 arm B wave 1: PEBBLE + RIME, Walker Mistake ε=0.2"
-    status: queued
+    status: used-completed
     job_ids: ["12862511"]
     note: >
       Formula in carc/jobs/phase2_rime_walker.job:
@@ -127,18 +133,22 @@ blocks:
       21240-21257. Submitted 2026-10-08 as job 12862511, array 0-17,
       shipped commit bfb194d. Josh reported the local and CARC code+job
       hash matched at prefix 0a68438b, and the empty-check was clean.
-      Outputs not opened. Source: Josh's sbatch output on 2026-10-08.
+      Josh's sacct on 2026-10-10: 18/18 COMPLETED 0:0. Outputs not
+      opened. Source: Josh's sbatch output on 2026-10-08 and Josh's
+      sacct on 2026-10-10.
   - block: "21258-21275"
     purpose: "Phase 2 arm B wave 2: PEBBLE + RIME, Walker Mistake ε=0.2"
-    status: reserved
-    job_ids: []
+    status: queued
+    job_ids: ["12924336"]
     note: >
-      Same formula, SEED=$((21240 + SLURM_ARRAY_TASK_ID)). Tasks 18-35
-      are seeds 21258-21275. Reserved, wave 2 pending. Not submitted.
-      Do not renumber.
+      Same formula, SEED=$((21240 + SLURM_ARRAY_TASK_ID)) in
+      carc/jobs/phase2_rime_walker.job. Tasks 18-35 are seeds
+      21258-21275. Submitted 2026-10-10 as job 12924336, array 18-35,
+      shipped commit bfb194d (same ship as wave 1; no new ship).
+      Outputs not opened. Source: Josh's sbatch output on 2026-10-10.
   - block: "21276-21293"
     purpose: "Phase 2 arm C wave 1: oracle filter discards Mistake-flipped labels, ε=0.2"
-    status: queued
+    status: used-completed
     job_ids: ["12862512"]
     note: >
       Formula in carc/jobs/phase2_oracle_discard_walker.job:
@@ -146,18 +156,22 @@ blocks:
       21276-21293. Submitted 2026-10-08 as job 12862512, array 0-17,
       shipped commit bfb194d. Josh reported the local and CARC code+job
       hash matched at prefix 0a68438b, and the empty-check was clean.
-      Outputs not opened. Source: Josh's sbatch output on 2026-10-08.
+      Josh's sacct on 2026-10-10: 18/18 COMPLETED 0:0. Outputs not
+      opened. Source: Josh's sbatch output on 2026-10-08 and Josh's
+      sacct on 2026-10-10.
   - block: "21294-21311"
     purpose: "Phase 2 arm C wave 2: oracle filter discards Mistake-flipped labels, ε=0.2"
-    status: reserved
-    job_ids: []
+    status: queued
+    job_ids: ["12924337"]
     note: >
-      Same formula, SEED=$((21276 + SLURM_ARRAY_TASK_ID)). Tasks 18-35
-      are seeds 21294-21311. Reserved, wave 2 pending. Not submitted.
-      Do not renumber.
+      Same formula, SEED=$((21276 + SLURM_ARRAY_TASK_ID)) in
+      carc/jobs/phase2_oracle_discard_walker.job. Tasks 18-35 are seeds
+      21294-21311. Submitted 2026-10-10 as job 12924337, array 18-35,
+      shipped commit bfb194d (same ship as wave 1; no new ship).
+      Outputs not opened. Source: Josh's sbatch output on 2026-10-10.
   - block: "21312-21329"
     purpose: "Phase 2 arm C-prime wave 1: corrected labels via teacher_eps_mistake=0"
-    status: queued
+    status: used-completed
     job_ids: ["12862552"]
     note: >
       Formula in carc/jobs/phase2_oracle_correct_walker.job:
@@ -165,18 +179,22 @@ blocks:
       21312-21329. Submitted 2026-10-08 as job 12862552, array 0-17,
       shipped commit bfb194d. Josh reported the local and CARC code+job
       hash matched at prefix 0a68438b, and the empty-check was clean.
-      Outputs not opened. Source: Josh's sbatch output on 2026-10-08.
+      Josh's sacct on 2026-10-10: 18/18 COMPLETED 0:0. Outputs not
+      opened. Source: Josh's sbatch output on 2026-10-08 and Josh's
+      sacct on 2026-10-10.
   - block: "21330-21347"
     purpose: "Phase 2 arm C-prime wave 2: corrected labels via teacher_eps_mistake=0"
-    status: reserved
-    job_ids: []
+    status: queued
+    job_ids: ["12924338"]
     note: >
-      Same formula, SEED=$((21312 + SLURM_ARRAY_TASK_ID)). Tasks 18-35
-      are seeds 21330-21347. Reserved, wave 2 pending. Not submitted.
-      Do not renumber.
+      Same formula, SEED=$((21312 + SLURM_ARRAY_TASK_ID)) in
+      carc/jobs/phase2_oracle_correct_walker.job. Tasks 18-35 are seeds
+      21330-21347. Submitted 2026-10-10 as job 12924338, array 18-35,
+      shipped commit bfb194d (same ship as wave 1; no new ship).
+      Outputs not opened. Source: Josh's sbatch output on 2026-10-10.
   - block: "21348-21365"
     purpose: "Phase 2 arm E wave 1: accuracy-matched Bradley-Terry, target_acc=0.8"
-    status: queued
+    status: used-completed
     job_ids: ["12862553"]
     note: >
       Formula in carc/jobs/phase2_btmatched_walker.job:
@@ -184,15 +202,19 @@ blocks:
       21348-21365. Submitted 2026-10-08 as job 12862553, array 0-17,
       shipped commit bfb194d. Josh reported the local and CARC code+job
       hash matched at prefix 0a68438b, and the empty-check was clean.
-      Outputs not opened. Source: Josh's sbatch output on 2026-10-08.
+      Josh's sacct on 2026-10-10: 18/18 COMPLETED 0:0. Outputs not
+      opened. Source: Josh's sbatch output on 2026-10-08 and Josh's
+      sacct on 2026-10-10.
   - block: "21366-21383"
     purpose: "Phase 2 arm E wave 2: accuracy-matched Bradley-Terry, target_acc=0.8"
-    status: reserved
-    job_ids: []
+    status: queued
+    job_ids: ["12924339"]
     note: >
-      Same formula, SEED=$((21348 + SLURM_ARRAY_TASK_ID)). Tasks 18-35
-      are seeds 21366-21383. Reserved, wave 2 pending. Not submitted.
-      Do not renumber.
+      Same formula, SEED=$((21348 + SLURM_ARRAY_TASK_ID)) in
+      carc/jobs/phase2_btmatched_walker.job. Tasks 18-35 are seeds
+      21366-21383. Submitted 2026-10-10 as job 12924339, array 18-35,
+      shipped commit bfb194d (same ship as wave 1; no new ship).
+      Outputs not opened. Source: Josh's sbatch output on 2026-10-10.
   - block: "30001-30003"
     purpose: "Planted-drift mechanism"
     status: used-completed

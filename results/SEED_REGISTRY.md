@@ -1,7 +1,7 @@
 # Seed registry — LIRALab Experiment 1
 
 **Generated from** `results/seed_registry.yaml`. Do not edit by hand.
-**Updated:** 2026-10-08
+**Updated:** 2026-10-10
 
 | Block | Purpose | Status | Job IDs |
 |-------|---------|--------|---------|
@@ -19,16 +19,16 @@
 | 21084-21088 | Held-out H2 paper-scale (+5 -> n=8); excluded from Plan B H_H; possibly seen (see erratum) | used-completed | 12616246 |
 | 21104-21153 | Plan B arm A: PEBBLE rime=false, Walker Mistake ε=0.2 | queued | 12747852 |
 | 21154-21203 | Plan B arm B: PEBBLE + RIME, Walker Mistake ε=0.2 | queued | 12747853 |
-| 21204-21221 | Phase 2 arm A wave 1: PEBBLE rime=false, Walker Mistake ε=0.2 | queued | 12862510 |
-| 21222-21239 | Phase 2 arm A wave 2: PEBBLE rime=false, Walker Mistake ε=0.2 | reserved | — |
-| 21240-21257 | Phase 2 arm B wave 1: PEBBLE + RIME, Walker Mistake ε=0.2 | queued | 12862511 |
-| 21258-21275 | Phase 2 arm B wave 2: PEBBLE + RIME, Walker Mistake ε=0.2 | reserved | — |
-| 21276-21293 | Phase 2 arm C wave 1: oracle filter discards Mistake-flipped labels, ε=0.2 | queued | 12862512 |
-| 21294-21311 | Phase 2 arm C wave 2: oracle filter discards Mistake-flipped labels, ε=0.2 | reserved | — |
-| 21312-21329 | Phase 2 arm C-prime wave 1: corrected labels via teacher_eps_mistake=0 | queued | 12862552 |
-| 21330-21347 | Phase 2 arm C-prime wave 2: corrected labels via teacher_eps_mistake=0 | reserved | — |
-| 21348-21365 | Phase 2 arm E wave 1: accuracy-matched Bradley-Terry, target_acc=0.8 | queued | 12862553 |
-| 21366-21383 | Phase 2 arm E wave 2: accuracy-matched Bradley-Terry, target_acc=0.8 | reserved | — |
+| 21204-21221 | Phase 2 arm A wave 1: PEBBLE rime=false, Walker Mistake ε=0.2 | used-completed | 12862510 |
+| 21222-21239 | Phase 2 arm A wave 2: PEBBLE rime=false, Walker Mistake ε=0.2 | queued | 12924335 |
+| 21240-21257 | Phase 2 arm B wave 1: PEBBLE + RIME, Walker Mistake ε=0.2 | used-completed | 12862511 |
+| 21258-21275 | Phase 2 arm B wave 2: PEBBLE + RIME, Walker Mistake ε=0.2 | queued | 12924336 |
+| 21276-21293 | Phase 2 arm C wave 1: oracle filter discards Mistake-flipped labels, ε=0.2 | used-completed | 12862512 |
+| 21294-21311 | Phase 2 arm C wave 2: oracle filter discards Mistake-flipped labels, ε=0.2 | queued | 12924337 |
+| 21312-21329 | Phase 2 arm C-prime wave 1: corrected labels via teacher_eps_mistake=0 | used-completed | 12862552 |
+| 21330-21347 | Phase 2 arm C-prime wave 2: corrected labels via teacher_eps_mistake=0 | queued | 12924338 |
+| 21348-21365 | Phase 2 arm E wave 1: accuracy-matched Bradley-Terry, target_acc=0.8 | used-completed | 12862553 |
+| 21366-21383 | Phase 2 arm E wave 2: accuracy-matched Bradley-Terry, target_acc=0.8 | queued | 12924339 |
 | 30001-30003 | Planted-drift mechanism | used-completed | 12454999 |
 | 88881 | Null-space smoke (delta2k secondary path) | used-completed | — |
 | 99999 | Null-space smoke golden primary CSV | used-completed | — |
@@ -88,3 +88,19 @@ Source for every fact in this section: Josh's sbatch output on 2026-10-08. Shipp
 | Determinism, `PYTHONHASHSEED=0` | same `SEEDS` list in `carc/jobs/phase2_determinism_walker.job` | 21053, 21055, 21051, 21052 | 12862555 / 0–3 | none |
 
 Outputs not opened. Submitted 2026-10-08.
+
+### Same-day CARC submission record — 2026-10-10
+
+Source for every fact in this section: Josh's sbatch output and Josh's sacct on 2026-10-10. Shipped commit `bfb194d`, the same ship as wave 1; no new ship. No phase-2 outcome file or log was opened for this record.
+
+Wave 2 is tasks 18–35 of each arm. Josh's sbatch output: `phase2_control_walker.job --array=18-35` is job 12924335; `phase2_rime_walker.job` is job 12924336; `phase2_oracle_discard_walker.job` is job 12924337; `phase2_oracle_correct_walker.job` is job 12924338; `phase2_btmatched_walker.job` is job 12924339. The seeds below are tasks 18–35 of each job file's seed formula.
+
+| Scope | Formula | Tasks 18–35 seeds | Job / array | Output status |
+|-------|---------|-------------------|-------------|---------------|
+| Arm A | `SEED=$((21204 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_control_walker.job` | 21222–21239 | 12924335 / 18–35 | outputs not opened; submitted 2026-10-10 |
+| Arm B | `SEED=$((21240 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_rime_walker.job` | 21258–21275 | 12924336 / 18–35 | outputs not opened; submitted 2026-10-10 |
+| Arm C | `SEED=$((21276 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_oracle_discard_walker.job` | 21294–21311 | 12924337 / 18–35 | outputs not opened; submitted 2026-10-10 |
+| Arm C' | `SEED=$((21312 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_oracle_correct_walker.job` | 21330–21347 | 12924338 / 18–35 | outputs not opened; submitted 2026-10-10 |
+| Arm E | `SEED=$((21348 + SLURM_ARRAY_TASK_ID))` in `carc/jobs/phase2_btmatched_walker.job` | 21366–21383 | 12924339 / 18–35 | outputs not opened; submitted 2026-10-10 |
+
+Josh's sacct on 2026-10-10: wave 1 jobs 12862510, 12862511, 12862512, 12862552, and 12862553 are 18/18 COMPLETED 0:0 each. Determinism jobs 12862554 (`phase2_determinism_histenv_walker.job`, seeds 21053, 21055, 21051, 21052) and 12862555 (`phase2_determinism_walker.job`, same seeds, `PYTHONHASHSEED=0`) are 4/4 COMPLETED 0:0 each. Outputs not opened. Wave 1 is marked completed. There is no wave 2 for either determinism job.
