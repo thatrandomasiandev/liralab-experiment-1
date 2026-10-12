@@ -181,6 +181,7 @@ class Workspace(object):
                 self.metric_env = utils.make_env(cfg)
 
         self.rime = bool(getattr(cfg, "rime", False))
+        self.flap = bool(getattr(cfg, "flap", False))
         self.rime_warmup_steps = 0
         self.rime_k = int(getattr(cfg, "rime_k", 60))
         if self.rime:
@@ -196,6 +197,10 @@ class Workspace(object):
             )
             self.agent.rime_intrinsic = True
             self.agent.rime_state = StateEntStats()
+        if self.flap:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if root not in sys.path:
+                sys.path.insert(0, root)
 
         # instantiating the reward model
         self.reward_model = RewardModel(
@@ -226,7 +231,20 @@ class Workspace(object):
             rime_threshold_beta_min=float(getattr(cfg, "rime_threshold_beta_min", 1.0)),
             rime_k=self.rime_k,
             rime_flipping_tau=float(getattr(cfg, "rime_flipping_tau", 0.001)),
-            oracle_filter=bool(getattr(cfg, "oracle_filter", False)))
+            oracle_filter=bool(getattr(cfg, "oracle_filter", False)),
+            flap=bool(getattr(cfg, "flap", False)),
+            flap_z=float(getattr(cfg, "flap_z", 1.64)),
+            flap_folds=int(getattr(cfg, "flap_folds", 5)),
+            flap_mode=str(getattr(cfg, "flap_mode", "full")),
+            flap_damping_rule=str(getattr(cfg, "flap_damping_rule", "trace_frac")),
+            flap_damping_frac=float(getattr(cfg, "flap_damping_frac", 1e-3)),
+            flap_damping_floor=float(getattr(cfg, "flap_damping_floor", 1e-6)),
+            flap_damping_value=float(getattr(cfg, "flap_damping_value", 1e-3)),
+            flap_comparator=str(getattr(cfg, "flap_comparator", "none")),
+            flap_seed=int(getattr(cfg, "flap_seed", 0)),
+            flap_fold_steps=int(getattr(cfg, "flap_fold_steps", 200)),
+            flap_fold_lr=float(cfg.reward_lr),
+        )
         
     def _init_causal_csvs(self):
         self.window_csv_path = os.path.join(self.work_dir, 'causal_window.csv')
@@ -519,6 +537,9 @@ class Workspace(object):
                 else:
                     train_acc = self.reward_model.train_reward()
                 total_acc = np.mean(train_acc)
+                if self.flap:
+                    self.reward_model.refresh_flap(epoch, self._flap_replay_rows())
+                    self._append_flap_update_row(epoch)
 
                 if self.rime:
                     least = int(getattr(self.cfg, "rime_least_reward_update", 15))
@@ -554,6 +575,42 @@ class Workspace(object):
             f"kept={row['n_kept']} flipped={row['n_flipped']} excluded={row['n_excluded']} "
             f"tau_lower={row['tau_lower']:.6f} tau_upper={row['tau_upper']:.6f} "
             f"precision={row['precision']} recall={row['recall']}"
+        )
+
+    def _flap_replay_rows(self):
+        """Transitions currently in the replay buffer, as state-action rows."""
+        buf = self.replay_buffer
+        n = buf.capacity if buf.full else buf.idx
+        if n <= 0:
+            width = buf.obses.shape[-1] + buf.actions.shape[-1]
+            return np.zeros((0, width), dtype=np.float64)
+        return np.concatenate([buf.obses[:n], buf.actions[:n]], axis=-1)
+
+    def _append_flap_update_row(self, epoch):
+        row = self.reward_model.last_flap_log
+        if not row:
+            return
+        path = os.path.join(self.work_dir, "flap_update_metrics.csv")
+        fields = [
+            "step", "reward_epoch", "eps_hat",
+            "p_q10", "p_q50", "p_q90",
+            "H_trace", "H_cond",
+            "penalty_q10", "penalty_q50", "penalty_q90",
+            "frac_penalty_gt_abs_r", "diag_rseg_agree",
+        ]
+        out = {"step": self.step, "reward_epoch": int(epoch)}
+        out.update(row)
+        write_header = not os.path.exists(path)
+        with open(path, "a", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            if write_header:
+                writer.writeheader()
+            writer.writerow({key: out.get(key, "") for key in fields})
+        print(
+            f"[flap] step={self.step} epoch={epoch} "
+            f"eps={row['eps_hat']:.4f} "
+            f"p50={row['p_q50']:.4f} "
+            f"frac_penalty={row['frac_penalty_gt_abs_r']}"
         )
 
     def _rime_warm_start(self):

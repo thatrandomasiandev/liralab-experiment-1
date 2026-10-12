@@ -305,6 +305,57 @@ def quadratic_penalty(g: np.ndarray, matrix: np.ndarray) -> np.ndarray:
     return np.sqrt(np.maximum(quadratic_form(g, matrix), 0.0))
 
 
+@dataclass(frozen=True)
+class MemberInfluence:
+    """Per-member matrices. ``M_sandwich`` uses in-sample residuals, not ``p``."""
+
+    H: np.ndarray
+    v: np.ndarray
+    M: np.ndarray
+    M_sandwich: np.ndarray
+
+
+def influence_bundle(
+    pairs: tuple[np.ndarray, np.ndarray],
+    labels: np.ndarray,
+    p: np.ndarray,
+    model: nn.Module,
+    damping: str | float = "trace_frac",
+    *,
+    damping_frac: float = DAMPING_FRAC,
+    damping_floor: float = DAMPING_FLOOR,
+    damping_value: float = DAMPING_VALUE,
+) -> MemberInfluence:
+    """One member's ``(H, v, M)`` and the residual sandwich matrix.
+
+    ``p`` is aligned with ``labels``. Rows that are not hard labels are dropped.
+    """
+    seg1, seg2 = pairs
+    y, index = hard_label_index(labels)
+    if index.size == 0:
+        raise ValueError("FLAP precompute needs at least one hard label")
+    flip = np.asarray(p, dtype=np.float64).reshape(-1)
+    if flip.shape[0] != y.shape[0]:
+        raise ValueError(f"p has length {flip.shape[0]} and labels have length {y.shape[0]}")
+    s0, s1, g0, g1 = segment_sums_and_grads(
+        model, _as_segments(seg1)[index], _as_segments(seg2)[index]
+    )
+    hard_y = y[index]
+    delta = oriented_delta(g0, g1, hard_y)
+    q = stored_label_prob(s0, s1, hard_y)
+    h0 = gauss_newton(delta, q)
+    lam = lambda_from_rule(
+        h0,
+        damping,
+        frac=damping_frac,
+        floor=damping_floor,
+        value=damping_value,
+    )
+    h, v, m = assemble(delta, q, flip[index], lam)
+    m_s = sandwich_matrix(delta, class1_prob(s0, s1), hard_y, h)
+    return MemberInfluence(H=h, v=v, M=m, M_sandwich=m_s)
+
+
 def precompute(
     pairs: tuple[np.ndarray, np.ndarray],
     labels: np.ndarray,
@@ -316,30 +367,18 @@ def precompute(
     damping_floor: float = DAMPING_FLOOR,
     damping_value: float = DAMPING_VALUE,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """``(H, v, M)`` on the hard labels inside ``pairs``.
-
-    ``p`` is aligned with ``labels``, including any non-hard rows. Those rows
-    are dropped before the sum.
-    """
-    seg1, seg2 = pairs
-    y, index = hard_label_index(labels)
-    if index.size == 0:
-        raise ValueError("FLAP precompute needs at least one hard label")
-    flip = np.asarray(p, dtype=np.float64).reshape(-1)
-    if flip.shape[0] != y.shape[0]:
-        raise ValueError(f"p has length {flip.shape[0]} and labels have length {y.shape[0]}")
-    s0, s1, g0, g1 = segment_sums_and_grads(model, _as_segments(seg1)[index], _as_segments(seg2)[index])
-    delta = oriented_delta(g0, g1, y[index])
-    q = stored_label_prob(s0, s1, y[index])
-    h0 = gauss_newton(delta, q)
-    lam = lambda_from_rule(
-        h0,
+    """``(H, v, M)`` on the hard labels inside ``pairs``."""
+    state = influence_bundle(
+        pairs,
+        labels,
+        p,
+        model,
         damping,
-        frac=damping_frac,
-        floor=damping_floor,
-        value=damping_value,
+        damping_frac=damping_frac,
+        damping_floor=damping_floor,
+        damping_value=damping_value,
     )
-    return assemble(delta, q, flip[index], lam)
+    return state.H, state.v, state.M
 
 
 def sandwich_matrix(
@@ -407,6 +446,53 @@ def enslcb_reward(
         raise ValueError("ENSLCB needs at least one member")
     stacked = np.stack([forward_reward(model, x) for model in models], axis=0)
     return stacked.mean(axis=0) - float(z) * stacked.std(axis=0, ddof=0)
+
+
+def ensemble_corrected_reward(
+    models: list[nn.Module] | tuple[nn.Module, ...],
+    states: list[MemberInfluence] | tuple[MemberInfluence, ...],
+    x: np.ndarray | torch.Tensor,
+    z: float = Z_DEFAULT,
+    comparator: str = "none",
+) -> np.ndarray:
+    """Mean of per-member corrected rewards. ENSLCB is defined on the raw ensemble."""
+    if len(models) == 0:
+        raise ValueError("the reward ensemble is empty")
+    kind = str(comparator)
+    if kind == "enslcb":
+        return enslcb_reward(models, x, z)
+    if len(states) != len(models):
+        raise ValueError("each ensemble member needs its own influence state")
+    parts: list[np.ndarray] = []
+    for model, state in zip(models, states):
+        if kind in {"none", "flap"}:
+            parts.append(flap_reward(model, x, state.v, state.M, z))
+        elif kind == "zhu":
+            parts.append(zhu_reward(model, x, state.H, z))
+        elif kind == "sandwich":
+            parts.append(sandwich_reward(model, x, state.M_sandwich, z))
+        else:
+            raise ValueError(
+                "flap_comparator must be none, zhu, sandwich, or enslcb, "
+                f"got {comparator}"
+            )
+    return np.mean(np.stack(parts, axis=0), axis=0)
+
+
+def ensemble_flap_penalty(
+    models: list[nn.Module] | tuple[nn.Module, ...],
+    states: list[MemberInfluence] | tuple[MemberInfluence, ...],
+    x: np.ndarray | torch.Tensor,
+    z: float = Z_DEFAULT,
+) -> tuple[np.ndarray, np.ndarray]:
+    """FLAP penalty and uncorrected ensemble-mean reward, both shape ``(n,)``."""
+    penalties = []
+    raw = []
+    for model, state in zip(models, states):
+        grad = last_layer_grad(model, x)
+        penalties.append(float(z) * quadratic_penalty(grad, state.M))
+        raw.append(forward_reward(model, x))
+    return np.mean(np.stack(penalties, axis=0), axis=0), np.mean(np.stack(raw, axis=0), axis=0)
 
 
 def explicit_label_sum(

@@ -87,6 +87,20 @@ rime_least_reward_update: 15
 # Mistake-flipped pair before it enters the training or held-out buffer.
 oracle_filter: false
 
+# FLAP (docs/FLAP_SPEC.md). false leaves r_hat on the PEBBLE ensemble mean.
+flap: false
+flap_z: 1.64
+flap_folds: 5
+flap_mode: full
+flap_damping_rule: trace_frac
+flap_damping_frac: 0.001
+flap_damping_floor: 1.0e-6
+flap_damping_value: 0.001
+flap_comparator: none
+flap_seed: 0
+flap_fold_steps: 200
+flap_fold_lr: 0.0003
+
 # hydra configuration
 hydra:
     name: ${env}

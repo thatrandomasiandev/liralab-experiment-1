@@ -109,7 +109,19 @@ class RewardModel:
                  rime_threshold_beta_min=1.0,
                  rime_k=60,
                  rime_flipping_tau=0.001,
-                 oracle_filter=False):
+                 oracle_filter=False,
+                 flap=False,
+                 flap_z=1.64,
+                 flap_folds=5,
+                 flap_mode='full',
+                 flap_damping_rule='trace_frac',
+                 flap_damping_frac=1e-3,
+                 flap_damping_floor=1e-6,
+                 flap_damping_value=1e-3,
+                 flap_comparator='none',
+                 flap_seed=0,
+                 flap_fold_steps=200,
+                 flap_fold_lr=3e-4):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -200,6 +212,23 @@ class RewardModel:
         self.rime_lr_schedule = None
         self.rime_kl = None
         self.last_rime_log = None
+        # FLAP is off unless the flag is set. These assignments do not draw randomness.
+        self.flap = bool(flap)
+        self.flap_z = float(flap_z)
+        self.flap_folds = int(flap_folds)
+        self.flap_mode = str(flap_mode)
+        self.flap_damping_rule = str(flap_damping_rule)
+        self.flap_damping_frac = float(flap_damping_frac)
+        self.flap_damping_floor = float(flap_damping_floor)
+        self.flap_damping_value = float(flap_damping_value)
+        self.flap_comparator = str(flap_comparator)
+        self.flap_seed = int(flap_seed)
+        self.flap_fold_steps = int(flap_fold_steps)
+        self.flap_fold_lr = float(flap_fold_lr)
+        self._flap_state = None
+        self._flap_p = None
+        self._flap_fold = None
+        self.last_flap_log = None
         if self.rime:
             from nsd.rime import KLRunningStats
             self.rime_kl = KLRunningStats()
@@ -414,6 +443,11 @@ class RewardModel:
     def r_hat(self, x):
         # they say they average the rewards from each member of the ensemble, but I think this only makes sense if the rewards are already normalized
         # but I don't understand how the normalization should be happening right now :(
+        if self.flap and self._flap_state is not None:
+            corrected = self._flap_corrected(x)
+            if np.asarray(x).ndim == 1:
+                return np.mean(corrected)
+            return corrected
         r_hats = []
         for member in range(self.de):
             r_hats.append(self.r_hat_member(x, member=member).detach().cpu().numpy())
@@ -423,12 +457,150 @@ class RewardModel:
     def r_hat_batch(self, x):
         # they say they average the rewards from each member of the ensemble, but I think this only makes sense if the rewards are already normalized
         # but I don't understand how the normalization should be happening right now :(
+        if self.flap and self._flap_state is not None:
+            corrected = self._flap_corrected(x)
+            return np.asarray(corrected, dtype=np.float64).reshape(-1, 1)
         r_hats = []
         for member in range(self.de):
             r_hats.append(self.r_hat_member(x, member=member).detach().cpu().numpy())
         r_hats = np.array(r_hats)
 
         return np.mean(r_hats, axis=0)
+
+    def _flap_corrected(self, x):
+        import nsd.flap as flap
+
+        return flap.ensemble_corrected_reward(
+            self.ensemble,
+            self._flap_state,
+            x,
+            z=self.flap_z,
+            comparator=self.flap_comparator,
+        )
+
+    def _new_flap_member(self):
+        return nn.Sequential(*gen_net(
+            in_size=self.ds + self.da,
+            out_size=1,
+            H=256,
+            n_layers=3,
+            activation=self.activation,
+        )).float().to(device)
+
+    def refresh_flap(self, update_index, replay_sa=None):
+        """Recompute p, H, v, and M after one reward-model epoch.
+
+        Does nothing when the flag is off. Does not read r_seg except to fill
+        the diagnostic column ``diag_rseg_agree``.
+        """
+        if not self.flap:
+            return
+        import nsd.flap as flap
+
+        max_len = self.capacity if self.buffer_full else self.buffer_index
+        labels = np.asarray(self.buffer_label[:max_len]).reshape(-1)
+        hard = (labels == 0.0) | (labels == 1.0)
+        if max_len == 0 or not np.any(hard):
+            self.last_flap_log = None
+            return
+        seg1 = self.buffer_seg1[:max_len]
+        seg2 = self.buffer_seg2[:max_len]
+        posterior = flap.kfold_flip_posterior(
+            seg1,
+            seg2,
+            labels,
+            mode=self.flap_mode,
+            n_folds=self.flap_folds,
+            seed=self.flap_seed,
+            build_model=self._new_flap_member,
+            steps=self.flap_fold_steps,
+            lr=self.flap_fold_lr,
+            update_index=int(update_index),
+            base_model=self.ensemble[0] if self.flap_mode == "last_layer" else None,
+        )
+        states = []
+        for member in self.ensemble:
+            states.append(flap.influence_bundle(
+                (seg1, seg2),
+                labels,
+                posterior.p,
+                member,
+                damping=self.flap_damping_rule,
+                damping_frac=self.flap_damping_frac,
+                damping_floor=self.flap_damping_floor,
+                damping_value=self.flap_damping_value,
+            ))
+        self._flap_state = states
+        self._flap_p = np.asarray(posterior.p, dtype=np.float64).copy()
+        self._flap_fold = np.asarray(posterior.fold_id, dtype=np.int64).copy()
+        quant = flap.linear_quantiles(posterior.p[hard])
+        traces = [float(np.trace(state.H)) for state in states]
+        conds = [float(np.linalg.cond(state.H)) for state in states]
+        penalty_q = np.full(3, np.nan)
+        frac = float("nan")
+        sample = self._flap_replay_sample(replay_sa, int(update_index))
+        if sample is not None and sample.shape[0] > 0:
+            penalty, raw = flap.ensemble_flap_penalty(
+                self.ensemble, states, sample, z=self.flap_z
+            )
+            penalty_q = flap.linear_quantiles(penalty)
+            frac = float(np.mean(penalty > np.abs(raw)))
+        self.last_flap_log = {
+            "eps_hat": float(posterior.eps),
+            "p_q10": float(quant[0]),
+            "p_q50": float(quant[1]),
+            "p_q90": float(quant[2]),
+            "H_trace": float(np.mean(traces)),
+            "H_cond": float(np.mean(conds)),
+            "penalty_q10": float(penalty_q[0]),
+            "penalty_q50": float(penalty_q[1]),
+            "penalty_q90": float(penalty_q[2]),
+            "frac_penalty_gt_abs_r": frac,
+            "diag_rseg_agree": self._diag_rseg_agree(max_len),
+        }
+
+    def _flap_replay_sample(self, replay_sa, update_index):
+        if replay_sa is None:
+            return None
+        rows = np.asarray(replay_sa)
+        if rows.ndim != 2 or rows.shape[0] == 0:
+            return None
+        cap = 1024
+        if rows.shape[0] <= cap:
+            return rows
+        generator = np.random.Generator(
+            np.random.PCG64(self.flap_seed + 1000003 * (int(update_index) + 1))
+        )
+        take = generator.choice(rows.shape[0], size=cap, replace=False)
+        return rows[take]
+
+    def _diag_rseg_agree(self, max_len):
+        """Fraction of hard pairs whose ensemble sums agree with r_seg. Not a target."""
+        labels = np.asarray(self.buffer_label[:max_len]).reshape(-1)
+        r1 = np.asarray(self.buffer_r_seg1[:max_len], dtype=np.float64).reshape(-1)
+        r2 = np.asarray(self.buffer_r_seg2[:max_len], dtype=np.float64).reshape(-1)
+        hard = (labels == 0.0) | (labels == 1.0)
+        valid = hard & np.isfinite(r1) & np.isfinite(r2) & (r1 != r2)
+        if not np.any(valid):
+            return float("nan")
+        s0 = np.zeros(max_len, dtype=np.float64)
+        s1 = np.zeros(max_len, dtype=np.float64)
+        seg1 = self.buffer_seg1[:max_len]
+        seg2 = self.buffer_seg2[:max_len]
+        flat1 = seg1.reshape(-1, seg1.shape[-1])
+        flat2 = seg2.reshape(-1, seg2.shape[-1])
+        length = seg1.shape[1]
+        for member in range(self.de):
+            with torch.no_grad():
+                a = self.r_hat_member(flat1, member=member).detach().cpu().numpy().reshape(max_len, length)
+                b = self.r_hat_member(flat2, member=member).detach().cpu().numpy().reshape(max_len, length)
+            s0 += a.sum(axis=1)
+            s1 += b.sum(axis=1)
+        s0 /= self.de
+        s1 /= self.de
+        prefer_second = s1 > s0
+        true_second = r2 > r1
+        return float(np.mean(prefer_second[valid] == true_second[valid]))
     
     def save(self, model_dir, step):
         for member in range(self.de):
@@ -446,6 +618,31 @@ class RewardModel:
         """Save filled train/val preference segments for offline null-space probes."""
         max_len = self.capacity if self.buffer_full else self.buffer_index
         val_len = self.val_capacity if self.val_full else self.val_index
+        if not (self.flap and self._flap_p is not None):
+            np.savez_compressed(
+                path,
+                step=np.int64(step),
+                buffer_seg1=self.buffer_seg1[:max_len].copy(),
+                buffer_seg2=self.buffer_seg2[:max_len].copy(),
+                buffer_label=self.buffer_label[:max_len].copy(),
+                r_seg1=self.buffer_r_seg1[:max_len].copy(),
+                r_seg2=self.buffer_r_seg2[:max_len].copy(),
+                buffer_index=np.int64(max_len),
+                buffer_full=np.bool_(self.buffer_full),
+                val_seg1=self.val_seg1[:val_len].copy(),
+                val_seg2=self.val_seg2[:val_len].copy(),
+                val_label=self.val_label[:val_len].copy(),
+                val_r_seg1=self.val_r_seg1[:val_len].copy(),
+                val_r_seg2=self.val_r_seg2[:val_len].copy(),
+                val_index=np.int64(val_len),
+                val_full=np.bool_(self.val_full),
+            )
+            return
+        p_i = np.zeros(max_len, dtype=np.float64)
+        fold_i = np.full(max_len, -1, dtype=np.int64)
+        take = min(max_len, int(self._flap_p.shape[0]))
+        p_i[:take] = self._flap_p[:take]
+        fold_i[:take] = self._flap_fold[:take]
         np.savez_compressed(
             path,
             step=np.int64(step),
@@ -463,6 +660,8 @@ class RewardModel:
             val_r_seg2=self.val_r_seg2[:val_len].copy(),
             val_index=np.int64(val_len),
             val_full=np.bool_(self.val_full),
+            p_i=p_i,
+            fold_i=fold_i,
         )
 
     def complete_episode_trajectories(self, max_episodes=20):

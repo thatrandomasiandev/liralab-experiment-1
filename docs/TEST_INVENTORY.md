@@ -43,6 +43,8 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | `last_layer_grad`, `assemble`, `flap_reward`, `zhu_reward`, `sandwich_reward`, `enslcb_reward` | `nsd.flap` | ✓ | ✓ | ✓ | | | `test_flap`: Newton step vs Section 1.4; explicit sum; `p=0`; R6; hypothesis penalty and PSD |
 | `assign_folds`, `em_flip_rate`, `kfold_flip_posterior` | `nsd.flap` | ✓ | | ✓ | | | fold coverage; EM vs empirical flip rate; generator state restored |
 | `lambda_from_rule` | `nsd.flap` | ✓ | | | | | `trace_frac` on `diag(2, 0)` is `10⁻³`; zero trace uses the floor |
+| `flap=false` vs parent `4802939` | `tools/flap_false_differential.py` | | ✓ | | | | short CPU pair; `duration` is wall-clock and excluded |
+| `flap=true` Walker smoke | `tests/test_flap_smoke.py` | | | | | ✓ | writes `flap_update_metrics.csv`; `ε̂` stays in `[0, 0.49]` |
 
 ## Counts
 
@@ -57,6 +59,6 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | Parallel identity | 1 | 1 |
 
 ```bash
-python3 -m pytest --co -q | grep -c '::'   # → 51
+python3 -m pytest --co -q | grep -c '::'   # → 287 on 2026-10-11, after FLAP
 make check                                  # → CHECK OK
 ```
