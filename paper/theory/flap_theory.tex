@@ -1,0 +1,944 @@
+% Flip-aware pessimism: eight linear results and a toy check.
+% Numbers and figures: python3 -m nsd.toy.flap_toy
+% Compile from this directory:
+%   latexmk -pdf -interaction=nonstopmode flap_theory.tex
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\NEW}{\textbf{NEW}}
+\newcommand{\KNOWN}{\textbf{KNOWN}}
+\newcommand{\CONJ}{\textbf{CONJECTURE}}
+
+\title{Flip-aware pessimism: influence, coverage, and the comparators}
+\author{LIRALab Experiment 1 --- Theory}
+\date{2026-10-11}
+
+\input{flap_toy_generated.tex}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Eight statements about a pessimistic reward built from per-label flip
+influences of a ridge Bradley--Terry model.
+Reversing label \(i\) changes the reward at \(x\), to one Newton step, by
+\(d_i(x)=s_i\,\varphi(x)^\top H^{-1}\Delta_i\) with \(s_i=1-2y_i\).
+On a 24-pair fit the largest Euclidean gap between that step and a
+brute-force refit is \FlapROneMaxErr, and every gap lies under the
+third-derivative bound.
+With influences held fixed, a Bernstein tail is a finite-sample lower
+bound.
+The normal multiplier \(z=1.64\) is not.
+On 4000 redraws its coverage is \FlapCovEqN\ when influences are equal,
+\FlapCovSkN\ when one influence is rare and negative, and \FlapCovFitN\
+on influences taken from a fitted model.
+The step from a pointwise reward lower bound to policy suboptimality is
+the pessimism argument of Jin, Yang, and Wang and of Zhu, Jordan, and
+Jiao.
+The set being bounded is the flip-influence set.
+In-sample squared residuals underweight a memorized flip.
+A ridge-linear ensemble trained to convergence on one label vector has
+prediction standard deviation below \(10^{-12}\), while a single flip
+influence on the same queries reaches \FlapHerdInf.
+Zhu's elliptical bonus is the case \(p_i=q_i\), zero ridge, and no mean
+correction.
+A query costs a \(d\times d\) quadratic form.
+Summing the per-step penalty over a segment upper-bounds the penalty on
+the segment sum, and the split inside the segment is not identified by
+the label.
+\end{abstract}
+
+\tableofcontents
+
+\section{Status}
+\NEW\ means the derivation is in this note and is not a cited theorem.
+It is not a literature verdict: the full-text novelty audit is a separate
+check and is not an input here.
+\KNOWN\ means the argument is cited and not re-proved beyond the
+specialization written out.
+\CONJ\ means the finite-sample claim is not proved, and the toy is the
+evidence on the table.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{9.4cm}@{}}
+\toprule
+Result & Status & What is proved \\
+\midrule
+R1 Influence &
+\NEW\ in this use. Newton calculus \KNOWN. &
+One-step change on a label reversal, including the sign, and a
+third-derivative remainder. \\
+R2 Coverage &
+Bernstein form \NEW\ here. \(z=1.64\) is \CONJ. &
+A state-dependent Bernstein multiplier covers the first-order clean
+reward when influences are fixed and flips are independent.
+The normal multiplier does not, once one influence is large. \\
+R3 Return &
+Argument \KNOWN. Uncertainty set \NEW. &
+Suboptimality against the clean reward is at most the penalty along the
+comparator occupancy, on the event the pointwise bound holds on that
+support. \\
+R4 Sandwich &
+Linear identity \KNOWN. Logistic reading \NEW. &
+An interpolated linear residual shrinks by \(1-h_{ii}\).
+A memorized logistic residual collapses for a different reason, and a
+\(K\)-fold probability tracks leave-one-out at rate \(O(1/K)\) only while
+weights stay bounded away from zero. \\
+R5 Ensembles &
+Convex consequence \NEW\ as a statement. &
+A strictly convex ridge fit does not depend on initialization, so a
+converged ensemble's standard deviation does not grow with flip influence. \\
+R6 Zhu &
+Reduction \NEW. Elliptical bonus \KNOWN. &
+\(M\) equals the Zhu matrix when \(p_i=q_i\) and the ridge is zero.
+Heterogeneous \(p_i\), a direction with no flip mass, and the mean
+correction are the three divergences. \\
+R7 Cost &
+\KNOWN\ arithmetic. &
+Precompute \(\Theta(nd^2+d^3)\). Query \(\Theta(d^2)\), independent of
+the label count. \\
+R8 Segments &
+Triangle inequality \KNOWN. Reading \NEW. &
+The summed per-step penalty upper-bounds the segment penalty and does
+not identify a split of the segment. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Assumptions used throughout}
+\begin{assumption}[Linear reward]\label{ass:linear}
+The reward is \(r_\theta(x)=\inner{\theta}{\varphi(x)}\) with a fixed map
+\(\varphi\).
+A last-layer linearization is the same algebra with \(\varphi(x)\)
+replaced by \(g(x)=\partial \hat r(x)/\partial \theta_{\mathrm{last}}\),
+and only if that Jacobian is treated as constant while \(\theta\) moves.
+\end{assumption}
+
+\begin{assumption}[Segment pairs]\label{ass:pairs}
+Label \(i\) compares segments \(\sigma_i^0\) and \(\sigma_i^1\).
+The difference is
+\(\Delta_i=\sum_{x\in\sigma_i^1}\varphi(x)-\sum_{x\in\sigma_i^0}\varphi(x)\).
+The stored label \(y_i\in\{0,1\}\) equals \(1\) when the stored judgment
+prefers \(\sigma_i^1\).
+The sign used below is \(s_i=1-2y_i\in\{-1,+1\}\).
+\end{assumption}
+
+\begin{assumption}[Ridge Bradley--Terry]\label{ass:bt}
+The training loss is
+\[
+L(\theta)
+=\sum_{i=1}^n \log\bigl(1+\exp\bigl(-(2y_i-1)\inner{\theta}{\Delta_i}\bigr)\bigr)
++\frac{\lambda}{2}\norm{\theta}^2,
+\]
+with \(\lambda>0\).
+Write \(q_i(\theta)=\sigma(\inner{\theta}{\Delta_i})\) for the logistic
+function \(\sigma\), and
+\[
+H(\theta)
+=\sum_{j=1}^n q_j(\theta)\bigl(1-q_j(\theta)\bigr)\,\Delta_j\Delta_j^\top
++\lambda I.
+\]
+\(H(\theta)\) does not depend on the labels.
+\(H(\theta)\succeq \lambda I\), so it is invertible.
+\end{assumption}
+
+\begin{assumption}[Independent flips]\label{ass:flips}
+The clean label of pair \(i\) is flipped independently with probability
+\(\pi_i\in[0,1]\) before it is stored.
+The Mistake teacher is the special case \(\pi_i=\varepsilon\) for every \(i\).
+The symbol \(p_i\) is the probability the bound is allowed to use.
+Every coverage statement that follows assumes \(p_i=\pi_i\).
+\end{assumption}
+
+\begin{assumption}[Fixed influences]\label{ass:frozen}
+Coverage statements treat \(\Delta_i\), \(H\), and \(d_i(x)\) as fixed
+numbers.
+The randomness is only the flip vector.
+They do not cover the law in which the fit, and therefore the
+influences, are recomputed from the same flips.
+\end{assumption}
+
+\section{R1: flip influence}
+\begin{proposition}[One-step Newton change, \NEW\ in this use]\label{prop:r1}
+Assume \ref{ass:linear}--\ref{ass:bt}.
+Let \(\hat\theta\) be a critical point of \(L\) at the stored labels, and
+let \(H=H(\hat\theta)\).
+Reversing label \(i\) and taking one Newton step from \(\hat\theta\) changes
+the parameter by
+\[
+\delta\theta_i = s_i\, H^{-1}\Delta_i
+\]
+and changes the reward at \(x\) by
+\[
+d_i(x)=s_i\,\varphi(x)^\top H^{-1}\Delta_i.
+\]
+Reversing a set \(F\) of labels in one joint Newton step adds these
+increments.
+The factor \(s_i\) is the change in the Bradley--Terry gradient: reversing
+\(y_i\) adds \((2y_i-1)\Delta_i= -s_i\Delta_i\) to \(\nabla L(\hat\theta)\).
+\end{proposition}
+
+\begin{proof}
+The gradient of term \(i\) is \((q_i-y_i)\Delta_i\).
+After \(y_i\mapsto 1-y_i\) that term's gradient is
+\((q_i-1+y_i)\Delta_i\), so the gradient of \(L\) increases by
+\((2y_i-1)\Delta_i\).
+At a critical point the new gradient equals \(-s_i\Delta_i\).
+The Newton step is \(-H^{-1}\) times that gradient.
+The reward change is the inner product with \(\varphi(x)\).
+A joint reversal adds the gradient increments, and \(H\) does not depend
+on which labels were reversed, so the joint step is the sum of the
+single-label steps.
+\end{proof}
+
+\begin{remark}[The implementation writing]\label{rem:spec}
+\texttt{docs/FLAP\_SPEC.md}, Section~1.4, orients \(\Delta_i\) as preferred
+segment minus the other and sets \(s_i=-1\) for every hard label.
+That product equals \(s_i^{\mathrm{raw}}\Delta_i^{\mathrm{raw}}\) with the
+fixed-order difference of Assumption~\ref{ass:pairs} and
+\(s_i^{\mathrm{raw}}=1-2y_i\).
+The two writings give the same \(v\) and the same \(M\).
+The spec's \(q_i\) is the probability of the stored label.
+The \(q_i\) in Assumption~\ref{ass:bt} is \(\sigma(\inner{\theta}{\Delta_i})\)
+for the fixed-order difference.
+The product \(q(1-q)\) agrees.
+\end{remark}
+
+\begin{proposition}[Linearization remainder, \NEW]\label{prop:remainder}
+Under the same assumptions, let \(\bar\theta\) be the minimizer of the
+loss with label \(i\) reversed, and let
+\(\theta^+=\hat\theta+\delta\theta_i\).
+Then
+\[
+\norm{\bar\theta-\theta^+}
+\le \frac{1}{\lambda\,6\sqrt{3}}\,
+\norm{\delta\theta_i}^2
+\sum_{j=1}^n \norm{\Delta_j}^3.
+\]
+The same bound holds for a joint reversal if \(\delta\theta_i\) is replaced
+by the sum of the reversed steps.
+The constant \(1/(6\sqrt{3})\) is the maximum of
+\(\lvert q(1-q)(1-2q)\rvert\) on \((0,1)\).
+\end{proposition}
+
+\begin{proof}
+Let \(w(u)=\sigma(u)(1-\sigma(u))\).
+Then \(\lvert w'(u)\rvert=\lvert w(u)\,(1-2\sigma(u))\rvert\), whose maximum
+is \(1/(6\sqrt{3})\).
+The Hessian difference along a step \(\delta\) therefore satisfies
+\[
+\norm{H(\hat\theta+t\delta)-H(\hat\theta)}_{\mathrm{op}}
+\le \frac{\norm{\delta}}{6\sqrt{3}}\sum_j\norm{\Delta_j}^3,
+\]
+because each rank-one update changes by at most
+\(\lvert w(u+\Delta^\top\delta)-w(u)\rvert\,\norm{\Delta}^2\) and
+\(\lvert\Delta^\top\delta\rvert\le\norm{\Delta}\,\norm{\delta}\).
+The new gradient at \(\theta^+\) equals
+\(\int_0^1\bigl(H(\hat\theta+t\delta)-H(\hat\theta)\bigr)\delta\,dt\),
+since the order-zero Newton equation cancels the value at \(\hat\theta\).
+Its norm is at most \(6^{-1}3^{-1/2}\,\norm{\delta}^2\sum_j\norm{\Delta_j}^3\).
+On the segment from \(\theta^+\) to \(\bar\theta\), the integrated Hessian
+is at least \(\lambda I\).
+The gradient identity \(0=\nabla L(\bar\theta)\) then gives the displayed
+factor \(1/\lambda\).
+\end{proof}
+
+The bound is sufficient and not sharp.
+In the toy of Section~\ref{sec:toy}, every one-label refit on the
+\(n=24\), \(d=4\), \(\lambda=2\) draw stays under it, and the largest
+error is \FlapROneRatio\ of its bound.
+The median Euclidean error is \FlapROneMedErr\ and the maximum is
+\FlapROneMaxErr, against a maximum bound of \FlapROneBound.
+
+\section{R2: when the lower bound holds}
+Fix \(x\) and write \(d_i=d_i(x)\).
+Let \(F_i\) be the indicator that label \(i\) is flipped, and define the
+first-order clean reward
+\[
+\bar r_1(x)=\hat r(x)+\sum_{i=1}^n F_i\, d_i.
+\]
+This is the stored reward plus the Newton steps of the flipped labels.
+It is not the exact refit.
+Under Assumption~\ref{ass:frozen} and \(p_i=\pi_i\),
+\[
+\mu(x)=\hat r(x)+\sum_i p_i d_i,
+\qquad
+\sigma^2(x)=\sum_i p_i(1-p_i)\,d_i^2.
+\]
+The second expression is \(\varphi(x)^\top M\varphi(x)\) with
+\[
+v=H^{-1}\sum_i p_i s_i\Delta_i,
+\qquad
+M=H^{-1}\Bigl(\sum_i p_i(1-p_i)\,\Delta_i\Delta_i^\top\Bigr)H^{-1},
+\]
+because \(d_i=s_i\,\varphi(x)^\top H^{-1}\Delta_i\) and \(s_i^2=1\).
+\(M\) is positive semidefinite: the middle factor is a sum of nonnegative
+rank-one matrices, and congruence by \(H^{-1}\) preserves that property.
+
+\begin{definition}[FLAP reward]\label{def:flap}
+For a multiplier \(z\ge 0\),
+\[
+r_{\mathrm{FLAP}}(x)
+=\hat r(x)+\varphi(x)^\top v
+-z\sqrt{\varphi(x)^\top M\varphi(x)}
+=\mu(x)-z\,\sigma(x).
+\]
+\end{definition}
+
+\begin{lemma}[Bernstein tail, \KNOWN]\label{lem:bernstein}
+Let \(X_i\) be independent, mean zero, and \(\lvert X_i\rvert\le M_x\).
+Let \(\sigma^2=\sum_i\mathrm{Var}(X_i)\).
+For every \(t>0\),
+\[
+\Prob\Bigl(\sum_i X_i\le -t\Bigr)
+\le \exp\Bigl(-\frac{t^2}{2(\sigma^2+M_x t/3)}\Bigr).
+\]
+This is Bernstein's inequality \cite{bernstein1924,boucheron2013}.
+\end{lemma}
+
+\begin{proposition}[Bernstein multiplier, \NEW]\label{prop:r2}
+Assume \ref{ass:flips} and \ref{ass:frozen}, and \(p_i=\pi_i\).
+Set \(X_i=(F_i-p_i)d_i\) and
+\[
+M_x=\max_i \max(p_i,1-p_i)\,\lvert d_i\rvert,
+\]
+so that \(\lvert X_i\rvert\le M_x\).
+Let \(L=\log(1/\alpha)\) for \(\alpha\in(0,1)\), and let
+\[
+t(x)
+=\frac{M_x L}{3}
++\sqrt{\Bigl(\frac{M_x L}{3}\Bigr)^2+2\sigma^2(x)\,L}.
+\]
+Then \(\Prob\bigl(r_{\mathrm{FLAP}}(x)\le \bar r_1(x)\bigr)\ge 1-\alpha\)
+when the multiplier in Definition~\ref{def:flap} is the state-dependent
+ratio \(z_B(x)=t(x)/\sigma(x)\) if \(\sigma(x)>0\), and \(z_B(x)=0\) if
+\(\sigma(x)=0\).
+If \(M_x=0\), then \(z_B(x)=\sqrt{2\log(1/\alpha)}\).
+For \(\alpha=0.05\) that floor is \(2.448\), not \(1.64\).
+\end{proposition}
+
+\begin{proof}
+\(\bar r_1(x)-\mu(x)=\sum_i X_i\).
+The event \(r_{\mathrm{FLAP}}(x)\le \bar r_1(x)\) is
+\(\sum_i X_i\ge -t(x)\).
+Lemma~\ref{lem:bernstein} bounds the complementary probability by
+\(\alpha\) at this \(t(x)\), which is the positive root of
+\(t^2=2(\sigma^2+M_x t/3)L\).
+The case \(\sigma=0\) forces every \(X_i=0\).
+\end{proof}
+
+\begin{proposition}[Normal multiplier, \CONJ]\label{prop:normal}
+The constant \(z=1.64\) is the method's fixed multiplier.
+The standard normal \(0.95\) quantile is \(1.645\), and the one-sided
+normal tail at \(1.64\) is \(0.0505\).
+That constant is the Lyapunov limit of Proposition~\ref{prop:r2}: if
+\(\max_i\lvert d_i\rvert/\sigma(x)\to 0\), then \(\sum X_i/\sigma(x)\)
+converges in law to a standard normal, and \(z_B(x)\) remains at least
+\(2.448\) for \(\alpha=0.05\).
+Bernstein's inequality does not become the normal quantile at finite \(n\).
+No finite-sample claim of coverage \(1-\alpha\) is made for \(z=1.64\).
+\end{proposition}
+
+Section~\ref{sec:toy} is the check.
+With \(4000\) redraws, equal influences
+(\(\max_i\lvert d_i\rvert/\sigma=\FlapLyapEq\)) give normal coverage
+\FlapCovEqN\ and Bernstein coverage \FlapCovEqB, at a Bernstein
+multiplier \FlapZBernEq.
+A single rare negative influence
+(\(\max_i\lvert d_i\rvert/\sigma=\FlapLyapSk\)) gives normal coverage
+\FlapCovSkN, below \(0.95\), and Bernstein coverage \FlapCovSkB, at
+multiplier \FlapZBernSk.
+Influences from one fitted Bradley--Terry model
+(\(\max_i\lvert d_i\rvert/\sigma=\FlapLyapFit\)) give normal coverage
+\FlapCovFitN.
+The conjecture fails on the second design and is already short of
+\(0.95\) on the third.
+
+\section{R3: return of the pessimistic policy}
+Let \(\gamma\in[0,1)\) and let
+\(J(\pi,r)=\E_\pi\sum_{t\ge 0}\gamma^t r(x_t)\).
+The unnormalized discounted occupancy is
+\(d_\pi(x)=\sum_{t\ge 0}\gamma^t \Prob_\pi(x_t=x)\), so
+\(J(\pi,r)=\inner{d_\pi}{r}\).
+
+\begin{proposition}[Pessimism reduction, \KNOWN]\label{prop:r3}
+\cite{jin2021,zhu2023}
+Let \(\bar r\) be any reward, let \(r_{\mathrm{FLAP}}\le \bar r\) hold at
+every state in the support of \(d_{\bar\pi}\) and of \(d_{\hat\pi}\), and
+let \(\hat\pi\) maximize \(J(\cdot, r_{\mathrm{FLAP}})\).
+Then, for every comparator \(\bar\pi\),
+\[
+J(\bar\pi,\bar r)-J(\hat\pi,\bar r)
+\le \inner{d_{\bar\pi}}{\bar r-r_{\mathrm{FLAP}}}.
+\]
+If in addition \(\bar r(x)-r_{\mathrm{FLAP}}(x)\le 2z\,\sigma(x)\) on that
+support, the right-hand side is at most
+\(2z\,\inner{d_{\bar\pi}}{\sigma}\).
+\end{proposition}
+
+\begin{proof}
+\[
+\begin{aligned}
+J(\bar\pi,\bar r)-J(\hat\pi,\bar r)
+&=
+\bigl(J(\bar\pi,\bar r)-J(\bar\pi,r_{\mathrm{FLAP}})\bigr)
++\bigl(J(\bar\pi,r_{\mathrm{FLAP}})-J(\hat\pi,r_{\mathrm{FLAP}})\bigr)\\
+&\quad
++\bigl(J(\hat\pi,r_{\mathrm{FLAP}})-J(\hat\pi,\bar r)\bigr).
+\end{aligned}
+\]
+The middle difference is at most zero because \(\hat\pi\) maximizes the
+pessimistic return.
+The last difference is at most zero because
+\(r_{\mathrm{FLAP}}\le \bar r\) on the support of \(d_{\hat\pi}\).
+The first difference is the occupancy inner product.
+The factor \(2z\) is the sum of the two one-sided deviations
+\(\bar r-\mu\le z\sigma\) and \(\mu-r_{\mathrm{FLAP}}=z\sigma\), which is a
+two-sided event and is not implied by Proposition~\ref{prop:r2} alone.
+\end{proof}
+
+Jin, Yang, and Wang (ICML 2021, Section~4.1) isolate this reduction for a
+general MDP: once the penalty is a valid uncertainty quantifier,
+suboptimality depends on the penalty along the comparator, not on
+poorly covered states the comparator does not visit.
+Zhu, Jordan, and Jiao (ICML 2023) use the same reduction for a
+pessimistic Bradley--Terry MLE whose bonus is elliptical in the Fisher
+geometry.
+Neither paper's set is the flip set
+\(\{\hat r+\sum_i F_i d_i\}\).
+That set, and the matrix \(M\) built from \(p_i(1-p_i)\) rather than from
+\(q_i(1-q_i)\), is the part marked \NEW.
+
+The comparator in the proposition is optimal for \(\bar r\), the clean
+reward model, only if one chooses it so.
+The proposition does not compare either policy to the environment reward.
+Section~\ref{sec:fails} records that gap.
+
+\section{R4: the sandwich blind spot}
+The in-sample sandwich matrix used as a comparator replaces
+\(p_i(1-p_i)\) by the squared Pearson residual \((q_i-y_i)^2\):
+\[
+M_{\mathrm{S}}
+=H^{-1}\Bigl(\sum_i (q_i-y_i)^2\,\Delta_i\Delta_i^\top\Bigr)H^{-1}.
+\]
+This is the Huber--White shape \cite{white1980}, specialized to the
+Bradley--Terry gradient outer products.
+White's paper is about heteroscedastic covariance under a correct
+conditional mean.
+It does not model a flipped label that the fit has absorbed.
+
+\begin{proposition}[Linear shrinkage, \KNOWN]\label{prop:ols}
+Let \(X\in\R^{n\times d}\) have full column rank, let
+\(H_{\mathrm{ols}}=X(X^\top X)^{-1}X^\top\), and let \(h_{ii}\) be its
+diagonal.
+If \(y\) lies in the column span of \(X\) and one coordinate of \(y\) is
+then shifted by \(\delta\), the ordinary-least-squares residual at that
+coordinate equals \((1-h_{ii})\delta\).
+A sandwich weight that plugs in the squared residual therefore uses
+\((1-h_{ii})^2\delta^2\) where the shift contributed \(\delta^2\).
+\end{proposition}
+
+\begin{proof}
+The hat matrix is the projection onto the column span.
+If \(Hy=y\), a coordinate shift \(\delta e_i\) has residual
+\((I-H)\delta e_i\), whose \(i\)th entry is \((1-h_{ii})\delta\).
+\end{proof}
+
+Pregibon \cite{pregibon1981} defines the logistic analogue
+\(h_i=w_i\Delta_i^\top H^{-1}\Delta_i\) with
+\(w_i=q_i(1-q_i)\), and the one-step approximation to case deletion is
+built from \(h_i/(1-h_i)\).
+That identity is a frozen-weight calculation.
+It is not the situation after a full refit that is allowed to drive
+\(w_i\) down.
+
+\begin{proposition}[Memorized residual, \NEW\ in this setting]\label{prop:memo}
+Assume \ref{ass:bt}.
+The sandwich summand of label \(i\) is \((q_i-y_i)^2\Delta_i\Delta_i^\top\).
+The flip summand in \(M\) is \(p_i(1-p_i)\Delta_i\Delta_i^\top\).
+Their ratio of weights is \((q_i-y_i)^2/(p_i(1-p_i))\), which does not
+depend on Pregibon's \(h_i\).
+If the ridge fit drives \(\lvert q_i-y_i\rvert\) small while \(p_i\) stays
+away from \(0\) and \(1\), the sandwich summand underweights that label
+relative to the flip summand.
+Pregibon's \(h_i\) evaluated at that same fit need not be near \(1\):
+\(h_i\) contains the factor \(w_i\), which is small when the fit is
+confident.
+\end{proposition}
+
+The toy's planted pair has absolute residual \FlapPlantResid, against a
+median residual \FlapMedResid\ on the other pairs.
+Its design leverage \(\Delta^\top(\sum\Delta\Delta^\top+\lambda I)^{-1}\Delta\)
+is \FlapPlantDesign, against a median \FlapMedDesign.
+Its Pregibon leverage at the solution is \FlapPlantPreg, not near \(1\).
+The underweighting is in the residual, not in a large \(h_i\).
+The closest proved \((1-h)\) statement remains Proposition~\ref{prop:ols}.
+On that linear draw the residual and \((1-h_{ii})\delta\) differ by less
+than \(10^{-6}\), with \(1-h_{ii}=\FlapOLSShrink\).
+
+\begin{proposition}[Fold gap, \NEW\ under a weight floor]\label{prop:kfold}
+Assume \ref{ass:bt}, \(\norm{\Delta_i}\le B\), and that every training
+pair used in the compared fits has \(q_j(1-q_j)\ge w_{\min}>0\).
+Assume also that the Gram of those pairs satisfies
+\(n^{-1}\sum \Delta_j\Delta_j^\top\succeq cI\) for some \(c>0\).
+Let \(\theta^{(-i)}\) drop label \(i\) and let \(\theta^{(-F)}\) drop a fold
+\(F\ni i\) of size \(m=n/K\).
+Then
+\(\norm{\theta^{(-F)}-\theta^{(-i)}}=O(1/K)\),
+and the held-out probabilities of the stored label differ by \(O(1/K)\).
+\end{proposition}
+
+\begin{proof}
+On the complement of \(F\), the Hessian is at least
+\(\lambda I+w_{\min}\) times a Gram of \(n-m\) pairs.
+For \(K\ge 2\) that Gram is at least a constant times \(nI\) under the
+display above, up to the \(1-1/K\) factor.
+Call the strong-convexity modulus \(\mu\), so \(\mu=\Omega(n)\).
+At \(\theta^{(-F)}\), the gradient of the loss that still contains the
+other \(m-1\) points of the fold has norm at most \((m-1)B\), because
+each score \((q-y)\Delta\) has norm at most \(B\).
+Strong convexity moves the minimizer by at most that norm divided by
+\(\mu\), which is \(O(m/n)=O(1/K)\).
+The map from \(\theta\) to the logistic probability of a fixed stored
+label is Lipschitz on bounded features, so the probabilities inherit the
+same rate.
+\end{proof}
+
+The hypothesis \(w_{\min}>0\) is doing the work.
+If a flipped label is memorized, its weight can sit near zero, the
+modulus can fall back to \(\lambda\), and this proof gives \(O(n/K)\)
+rather than \(O(1/K)\).
+The toy uses a mild-margin design whose minimum weight on the full fit
+is \(0.234\).
+The mean absolute gap between the \(K\)-fold held-out probability and
+leave-one-out, on eight indices, is \FlapKTwo\ at \(K=2\), \FlapKFive\ at
+\(K=5\), and \FlapKTen\ at \(K=10\).
+The gaps fall as \(K\) grows.
+That is consistent with the rate and is not an estimate of the constant.
+
+\section{R5: ensembles on one label vector}
+\begin{proposition}[Converged linear ensemble, \NEW\ as a statement]\label{prop:r5}
+Under Assumption~\ref{ass:bt} the loss is strictly convex, so it has one
+minimizer.
+Ensemble members that share the labels, the features, and \(\lambda\), and
+that are optimized to that minimizer, share \(\hat\theta\).
+Their prediction standard deviation at every \(x\) is zero.
+The flip influence \(d_i(x)\) does not appear in that standard deviation,
+and it need not be zero.
+\end{proposition}
+
+\begin{proof}
+A sum of convex logistic losses plus \((\lambda/2)\norm{\theta}^2\) with
+\(\lambda>0\) is strongly convex, hence has a unique minimizer.
+Uniqueness does not depend on the starting point.
+\end{proof}
+
+The first-order reading, with a shared expansion point, is the same
+Newton step for every member: the gradient contribution of a flipped
+label at a fixed \(\theta_0\) does not depend on a member index.
+Members expanded at different \(\theta_0\) do not share that step, because
+both \(q_i(\theta_0)\) and \(H(\theta_0)\) move.
+``Agreement to first order from different initializations'' is true at a
+common linearization point and false as a claim about one step from
+arbitrary initializations.
+The proved statement is the limit in Proposition~\ref{prop:r5}.
+
+In the toy, five members from independent normal initializations agree to
+a maximum parameter gap below \(10^{-12}\).
+The maximum prediction standard deviation on the probe queries is below
+\(10^{-12}\).
+The maximum absolute flip influence of a single label on those queries is
+\FlapHerdInf.
+An early-stopped ensemble is a different object.
+One Newton step from scattered initializations, used as the ENSLCB
+comparator on the shifted cloud in Section~\ref{sec:toy}, has mean
+penalty \(6.49\) and Spearman correlation \FlapSpENS\ with
+\(\hat r-r_{\theta^\star}\).
+That standard deviation is initialization, not flip influence.
+
+The statement stops at a strictly convex linear (or last-layer) fit on
+shared labels.
+Bootstrap samples that sometimes omit the flipped label, early stopping,
+and distinct modes of a nonconvex network are outside it.
+
+\section{R6: Zhu's bonus as a special case}
+Zhu, Jordan, and Jiao penalize the linear reward by an elliptical bonus
+whose square is a quadratic form in the inverse Fisher of the
+Bradley--Terry model \cite{zhu2023}.
+The comparator used here is the same shape with the ridge Hessian in
+place of the Fisher,
+\[
+r_{\mathrm{ZHU}}(x)
+=\hat r(x)-z\sqrt{\varphi(x)^\top H^{-1}\varphi(x)},
+\]
+with no mean correction.
+Write \(w_i=q_i(1-q_i)\) and \(H_0=\sum_i w_i\Delta_i\Delta_i^\top\), so
+\(H=H_0+\lambda I\).
+
+\begin{proposition}[Reduction, \NEW]\label{prop:r6}
+Assume \(p_i(1-p_i)=c\,w_i\) for a constant \(c\ge 0\) and every \(i\).
+Then
+\[
+M=c\bigl(H^{-1}-\lambda H^{-2}\bigr)
+\]
+and
+\[
+\varphi^\top M\varphi
+=c\Bigl(\varphi^\top H^{-1}\varphi-\lambda\norm{H^{-1}\varphi}^2\Bigr).
+\]
+In particular \(c=1\) when \(p_i=q_i\) in the notation of
+Assumption~\ref{ass:bt}, and also when \(p_i\) equals the implementation's
+stored-label probability, because that probability is either \(q_i\) or
+\(1-q_i\) and both give the same product \(p(1-p)\).
+Then \(\varphi^\top M\varphi=\varphi^\top H^{-1}\varphi\) if and only if
+\(\lambda=0\) or \(H^{-1}\varphi=0\).
+The rewards \(r_{\mathrm{FLAP}}\) and \(r_{\mathrm{ZHU}}\) still differ by
+the mean term \(\varphi^\top v\) unless
+\(\sum_i p_i s_i\Delta_i=0\).
+\end{proposition}
+
+\begin{proof}
+The hypothesis pulls \(c\) out of the middle sum, leaving \(cH_0\).
+Substitute \(H_0=H-\lambda I\) and multiply on both sides by \(H^{-1}\).
+\end{proof}
+
+They therefore coincide only in the corner
+\(p_i=q_i\) for every \(i\), \(\lambda=0\) with \(H_0\) invertible, \(z\)
+shared, and \(\sum_i q_i s_i\Delta_i=0\).
+Three divergences sit outside that corner.
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.3em]
+\item No scalar \(c\) satisfies \(p_i(1-p_i)=c\,w_i\) for every \(i\).
+Heterogeneous flip probabilities are this case.
+\item A direction orthogonal to every \(\Delta_i\) with \(p_i(1-p_i)>0\)
+has FLAP penalty zero and can have positive Zhu penalty, because
+\(H^{-1}\) still charges the ridge.
+Concentrated flip influence is this case: mass on a few \(\Delta_i\),
+none on the query direction.
+\item \(v\neq 0\), so the mean correction moves the reward even when the
+penalties match.
+\end{enumerate}
+On a draw with \(c=1\) and \(\lambda>0\), the identity
+\(M=H^{-1}-\lambda H^{-2}\) holds to an absolute entrywise error below
+\(10^{-8}\).
+On a rank-one flip Gram, a query orthogonal to that flip has FLAP penalty
+\FlapQuietF\ and Zhu penalty \FlapQuietZ\ at multiplier \(1\).
+
+\section{R7: cost}
+\begin{proposition}[Operation count, \KNOWN]\label{prop:r7}
+Forming \(\sum_i w_i\Delta_i\Delta_i^\top\) and
+\(\sum_i p_i(1-p_i)\Delta_i\Delta_i^\top\) is \(\Theta(nd^2)\) arithmetic.
+Inverting the \(d\times d\) Hessian and forming the two congruences that
+define \(M\) is \(\Theta(d^3)\).
+The vector \(v\) is one Hessian solve after an \(O(nd)\) accumulation.
+Scoring one state is one inner product with \(v\), which is \(O(d)\), and
+one quadratic form with \(M\), which is \(\Theta(d^2)\).
+The query does not revisit the \(n\) labels.
+\end{proposition}
+
+For \(n=100\) and \(d=16\) the leading precompute count
+\(nd^2+d^3\) is \(29696\) and the leading query count \(d^2\) is \(256\).
+These are operation counts, not wall-clock measurements.
+
+\section{R8: steps and segments}
+Labels enter the loss through \(\Delta_i\), a difference of segment sums.
+The penalty in Definition~\ref{def:flap} is applied to a single feature
+\(\varphi(x)\).
+
+\begin{proposition}[Segment sum of penalties, \NEW\ as a reading]\label{prop:r8}
+Let \(\lVert u\rVert_M=\sqrt{u^\top M u}\).
+This is a seminorm because \(M\) is positive semidefinite.
+For any finite segment \(\sigma\),
+\[
+\Bigl\lVert\sum_{x\in\sigma}\varphi(x)\Bigr\rVert_M
+\le \sum_{x\in\sigma}\lVert\varphi(x)\rVert_M.
+\]
+The sum of per-step FLAP penalties therefore upper-bounds the FLAP
+penalty that would be attached to the segment feature
+\(\Phi(\sigma)=\sum_{x\in\sigma}\varphi(x)\).
+The mean correction adds exactly:
+\(\sum_{x\in\sigma}\varphi(x)^\top v=\Phi(\sigma)^\top v\).
+\end{proposition}
+
+\begin{proof}
+The triangle inequality in the seminorm, and linearity of the mean term.
+\end{proof}
+
+What the per-step penalty does bound, if the pointwise Bernstein event
+holds simultaneously at every step of \(\sigma\), is a lower bound on the
+sum of the first-order clean rewards along \(\sigma\).
+Simultaneity is a union bound, not Proposition~\ref{prop:r2}.
+What it does not bound is the environment return of the segment, and it
+does not single out a split of \(\Phi(\sigma)\) across the steps.
+Any two partitions with the same sum have the same Bradley--Terry
+likelihood and can have different sums of per-step penalties.
+In the toy the gap between the segment seminorm and the sum of four step
+seminorms is \FlapSegGap, and collapsing the same sum onto one step
+changes the summed penalty by \FlapSplitGap.
+
+\section{Toy}
+\label{sec:toy}
+The script is \texttt{nsd/toy/flap\_toy.py}.
+Seeds are fixed: \(20261011\) for the refit check, \(20261012\) for the
+coverage redraws, \(20261013\) for the coupled refits, \(20261014\) for the
+shifted cloud, \(20261015\) for the folds, and \(20261016\) for the
+ensemble.
+Every number in this section is written by that script into
+\texttt{flap\_toy\_generated.tex}.
+The environment reward in the selector is \(\theta^\star\), the parameter
+that generated the clean labels.
+It is not the ridge refit on those labels.
+On the hand design the clean refit sits at Euclidean distance \(2.49\)
+from \(\theta^\star\), so a high true return is not a check of
+Proposition~\ref{prop:r3}.
+
+\paragraph{Newton versus refit.}
+Twenty-four pairs in dimension \(4\), features of scale \(0.45\), ridge
+\(2\), labels drawn from a logistic of a fixed \(\theta^\star\).
+Each label is reversed and the loss is refit from the original
+minimizer.
+Figure~\ref{fig:r1} shows the median error, the maximum error, and the
+maximum third-derivative bound.
+The linear identity of Proposition~\ref{prop:ols} is on the same figure:
+predicted residual and observed residual agree to the resolution of the
+plot.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/flap_r1_r4.pdf}
+\caption{Left: one-step Newton versus a one-label refit, and the
+third-derivative bound on that draw.
+Right: the linear residual identity at the shifted row.}
+\label{fig:r1}
+\end{figure}
+
+\paragraph{Coverage.}
+Figure~\ref{fig:r2} redraws the flip vector \(4000\) times with the
+influences held fixed.
+Equal influences are the Lyapunov regime of
+Proposition~\ref{prop:normal}.
+The skewed design is one coordinate \(d=-10\) with probability \(0.12\),
+plus five small coordinates.
+The normal bar there is the failure of \(z=1.64\).
+The fitted-influence coverage \FlapCovFitN\ is not on the figure; it sits
+between the two designs, at Lyapunov ratio \FlapLyapFit.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/flap_r2_coverage.pdf}
+\caption{Coverage of \(\mu-z\sigma\) against \(\sum F_i d_i\).
+The dashed line is \(0.95\).
+Bernstein uses the state-dependent multiplier from
+Proposition~\ref{prop:r2}.}
+\label{fig:r2}
+\end{figure}
+
+A coupled experiment, which Assumption~\ref{ass:frozen} excludes, flips
+labels, refits, and scores \(12\) queries on each of \(40\) trials
+(\(480\) query-trials).
+Coverage of \(r_{\mathrm{FLAP}}\) against the same-draw first-order target
+is \FlapCoupledFirst, and against the exact clean refit is
+\FlapCoupledRefit.
+The mean absolute gap between the first-order target and the refit is
+\FlapLinGap.
+Those rates are higher than \(0.95\) on this draw.
+They are not a proof, because the influences move with the flips.
+
+\paragraph{Comparators.}
+The hand buffer has \(32\) pairs on the first coordinate, \(4\) short pairs
+on the third, and one pair \(\Delta=(0,5,0)\) whose clean label \(0\) is
+stored as \(1\).
+Flip probabilities are \(0.05\), and \(0.45\) on the planted pair.
+The ridge is \(0.35\).
+Three trajectories of length \(4\), discount \(0.9\): a safe trajectory at
+\((1,0,0)\), a rare trajectory at \((0,0,1.1)\), and a trap at
+\((0,10,0)\).
+The trap scale is part of the design.
+The unpenalized score prefers the trap to the safe trajectory once the
+scale passes \(6\); at scale \(10\) the sandwich score follows it.
+True returns of \(\theta^\star=(1,0,1)\) are \(3.439\) on safe, \(3.783\) on
+rare, and \(0\) on trap.
+The fitted reward, the sandwich score, and the converged ensemble all
+select the trap.
+Zhu's bonus selects safe, because the rare trajectory's penalty
+\FlapPenRareZ\ drives its score negative while the safe score stays
+positive.
+FLAP selects rare.
+Its penalty on one trap state is \FlapPenTrapF, against a sandwich
+penalty \FlapPenTrapS\ and a Zhu penalty \FlapPenTrapZ.
+The planted residual is \FlapResidTrap, so the sandwich has little
+residual weight to spend on that pair.
+Figure~\ref{fig:comp} records the selection returns and, beside them, a
+different draw: one planted flip of length \(4\) on a low-variance axis,
+queries shifted to mean \((0,2.5,0,0)\), Spearman correlation of each
+penalty with \(\hat r-\inner{\theta^\star}{\varphi}\).
+On that draw FLAP and Zhu are \FlapHetFLAP\ and \FlapHetZHU, and the
+sandwich is \FlapHetSAND.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/flap_comparators.pdf}
+\caption{Left: Spearman correlation of the penalty with over-estimation
+on the planted-flip cloud.
+Right: true return of the selected hand trajectory.
+The dashed line is the rare trajectory, the best of the three.}
+\label{fig:comp}
+\end{figure}
+
+The same correlation on an isotropic Mistake cloud at \(\varepsilon=0.2\),
+without a planted pair, is negative for every method:
+\FlapSpFLAP\ for FLAP, \FlapSpZHU\ for Zhu, \FlapSpSAND\ for the sandwich,
+\FlapSpENS\ for the early-stopped ensemble.
+Best-of-eight selection on that cloud returns \FlapRetFLAP\ for every
+method, against an oracle trajectory return \FlapRetOracle.
+Spread-out flips plus an isotropic shift do not make the penalty track
+\(\theta^\star\) error, and they do not separate the selectors.
+The separation in Figure~\ref{fig:comp} comes from one flipped direction
+that the buffer almost does not see.
+
+\paragraph{Ensemble and Zhu.}
+Figure~\ref{fig:r5} puts the converged ensemble next to the quiet-direction
+divergence of Proposition~\ref{prop:r6}.
+The ensemble bars are a prediction standard deviation against a flip
+influence.
+The right panel is a penalty at multiplier \(1\), not at \(1.64\).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/flap_r5_r6.pdf}
+\caption{Left: a converged ridge ensemble against the size of one flip
+influence.
+Right: FLAP and Zhu penalties on a direction with no flip mass and on
+the flipped direction.}
+\label{fig:r5}
+\end{figure}
+
+\paragraph{Segment split.}
+Figure~\ref{fig:r8} is one random positive-semidefinite \(M\) and four
+Gaussian steps.
+The segment seminorm, the sum of the step seminorms, and the seminorm of
+the collapsed split are three readings of one sum.
+Proposition~\ref{prop:r8} says the first cannot exceed the second.
+It does not say the third equals the second.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/flap_r8_segment.pdf}
+\caption{One segment sum, read as a single seminorm, as a sum of step
+seminorms, and as a collapsed split.}
+\label{fig:r8}
+\end{figure}
+\FloatBarrier
+
+\section{What fails}
+\label{sec:fails}
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.45em]
+\item \(z=1.64\) is not a finite-sample \(1-\alpha\) guarantee.
+The proved replacement is \(z_B(x)\) in Proposition~\ref{prop:r2}, which is
+at least \(2.448\) for \(\alpha=0.05\) and is larger when one influence
+dominates.
+The toy coverage \FlapCovSkN\ is the counterexample for the normal
+multiplier.
+\item The coverage event is pointwise in \(x\).
+A uniform bound on a trajectory needs a union bound or a covering
+argument.
+Neither is proved.
+\item The target of Proposition~\ref{prop:r2} is \(\bar r_1\), the
+first-order reconstruction.
+The exact refit differs by the remainder in
+Proposition~\ref{prop:remainder}.
+For a joint reversal that remainder scales with the square of the total
+step, not with the sum of the one-label bounds.
+Subtracting the remainder from \(\bar r_1\) is the closest lower bound on
+the refit that this note justifies.
+\item \(p_i=\pi_i\) is an assumption.
+A \(K\)-fold estimate of \(p_i\) adds an error this note does not absorb
+into \(z_B(x)\).
+Proposition~\ref{prop:kfold} bounds that error only while logistic weights
+stay bounded away from zero.
+\item Proposition~\ref{prop:r3} bounds suboptimality relative to \(\bar r\),
+on the event the pointwise inequality holds on the comparator support,
+for a policy that exactly maximizes \(r_{\mathrm{FLAP}}\).
+It does not bound regret relative to the environment reward.
+Soft actor-critic, approximate maximization, and a penalty that is only
+usually valid are outside the proposition.
+\item Pregibon leverage at a memorized solution is the wrong index of the
+blind spot.
+The proved shrinkage by \(1-h_{ii}\) is Proposition~\ref{prop:ols}, a
+linear projection identity.
+The logistic fact used by the comparator is the small Pearson residual in
+Proposition~\ref{prop:memo}.
+\item Ensemble standard deviation fails to track flips only for members
+that reach the unique minimizer of a shared strictly convex loss.
+One Newton step from different initializations does not.
+\item The \(O(d^2)\) query cost treats \(\varphi(x)\) as already computed.
+Forming last-layer gradients of a network is extra work, and it is not
+counted in Proposition~\ref{prop:r7}.
+\item If the label constraint is an undiscounted segment sum and the
+return is discounted, \(\Delta_i\) is not the occupancy feature of the
+return.
+Proposition~\ref{prop:r8} does not close that gap.
+\item Flips are independent across labels.
+A shared annotator shock is a different sum, and Bernstein's inequality
+as stated in Lemma~\ref{lem:bernstein} does not apply to it without a new
+bound on the dependence.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{jin2021}
+Ying Jin, Zhuoran Yang, and Zhaoran Wang.
+\newblock Is pessimism provably efficient for offline RL?
+\newblock In \emph{Proceedings of the 38th International Conference on Machine Learning}, PMLR 139, 2021.
+\newblock arXiv:2012.15085.
+Section~4.1.
+
+\bibitem{zhu2023}
+Banghua Zhu, Michael~I.\ Jordan, and Jiantao Jiao.
+\newblock Principled reinforcement learning with human feedback from pairwise or \(K\)-wise comparisons.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning}, PMLR 202, 2023.
+\newblock arXiv:2301.11270.
+
+\bibitem{pregibon1981}
+Daryl Pregibon.
+\newblock Logistic regression diagnostics.
+\newblock \emph{Annals of Statistics}, 9(1):705--724, 1981.
+
+\bibitem{white1980}
+Halbert White.
+\newblock A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity.
+\newblock \emph{Econometrica}, 48(4):817--838, 1980.
+
+\bibitem{bernstein1924}
+Sergei Bernstein.
+\newblock On a modification of Chebyshev's inequality and of the error formula of Laplace.
+\newblock \emph{Ann. Sci. Inst. Sav. Ukraine, Sect. Math.} 1:38--49, 1924.
+
+\bibitem{boucheron2013}
+St\'ephane Boucheron, G\'abor Lugosi, and Pascal Massart.
+\newblock \emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}.
+\newblock Oxford University Press, 2013.
+\end{thebibliography}
+
+\end{document}
