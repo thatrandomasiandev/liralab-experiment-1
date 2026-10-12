@@ -1,0 +1,130 @@
+{
+  "label": "EXPLORATORY",
+  "family": "phase1",
+  "experiment": "PEBBLE_nullspace_phase1_m0.2",
+  "seed": 20011,
+  "gap": null,
+  "archives": [
+    {
+      "step": 210000,
+      "sa_fingerprint": "8ce491056e56986e6bd2458d2d39fb9b86abfc22460478590f6e05b7f8eb5f09",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": -0.5362280389252433,
+        "bernstein_cs": -0.5902651266570417,
+        "normal_z": 0.47210545065906656,
+        "zhu": -0.7726653291583071,
+        "sandwich": -0.7225179532372077,
+        "enslcb": -0.7056919730748317
+      },
+      "mean_episode_reward": {
+        "true": 135.6988815630204,
+        "rhat": 143.23645311308164,
+        "bernstein_cs": -3063.8081842446472,
+        "normal_z": -929.1301737888516,
+        "zhu": -328.5968023883595,
+        "sandwich": -56.749625599242925,
+        "enslcb": 60.102587275451185
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.311093086537005,
+        2.396136033230391,
+        3.2645725288461955
+      ],
+      "mean_abs_correction": 0.6429794134203748,
+      "mean_signed_correction": -0.5796298817416854,
+      "mean_penalty": {
+        "bernstein_cs": 2.627414755616043,
+        "zhu": 0.47183325550144106,
+        "sandwich": 0.19998607871232452,
+        "enslcb": 0.08313386583763042
+      },
+      "scored_from_this_archive_sa_flat": true
+    },
+    {
+      "step": 230000,
+      "sa_fingerprint": "8090dfd31cef5b9235620ddcd9f5a6ded043577e2eb2c4ba9a37d917d38c7c8d",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.11252001575009844,
+        "bernstein_cs": -0.319163369771061,
+        "normal_z": -0.02154257214107588,
+        "zhu": -0.02917799486246789,
+        "sandwich": -0.0037140232126450785,
+        "enslcb": 0.008930680816755103
+      },
+      "mean_episode_reward": {
+        "true": 331.53029598968567,
+        "rhat": 166.30881010818845,
+        "bernstein_cs": -3422.242390838882,
+        "normal_z": -990.7416111604983,
+        "zhu": -371.48324566178223,
+        "sandwich": -64.20024500167138,
+        "enslcb": 58.73930137663341
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.3189725790152957,
+        2.915970236514015,
+        3.6787607873238577
+      ],
+      "mean_abs_correction": 0.7048815721894633,
+      "mean_signed_correction": -0.5943240880642993,
+      "mean_penalty": {
+        "bernstein_cs": 2.9942271128827707,
+        "zhu": 0.5377920557699707,
+        "sandwich": 0.23050905510985986,
+        "enslcb": 0.10756950873155506
+      },
+      "scored_from_this_archive_sa_flat": true
+    },
+    {
+      "step": 250000,
+      "sa_fingerprint": "df967a799baa0e641b1fe4ffd061dd3f7b9e549105e04f56edbf35cf2fabcb64",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.19766861042881517,
+        "bernstein_cs": -0.26658541615885095,
+        "normal_z": -0.05002475015468846,
+        "zhu": -0.048091988074925464,
+        "sandwich": -0.03541428383927399,
+        "enslcb": -0.009665872911705696
+      },
+      "mean_episode_reward": {
+        "true": 344.6751198413025,
+        "rhat": 177.42799465417824,
+        "bernstein_cs": -3445.4042547699864,
+        "normal_z": -1009.834698389943,
+        "zhu": -361.26660483320677,
+        "sandwich": -53.49637579802319,
+        "enslcb": 69.48502140758109
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.3178872228144214,
+        2.927252389601504,
+        3.689820085335699
+      ],
+      "mean_abs_correction": 0.7304444962255041,
+      "mean_signed_correction": -0.6234366455313574,
+      "mean_penalty": {
+        "bernstein_cs": 2.9993956038928076,
+        "zhu": 0.538694599487385,
+        "sandwich": 0.2309243704522014,
+        "enslcb": 0.10794297324659714
+      },
+      "scored_from_this_archive_sa_flat": true
+    }
+  ],
+  "freeze": null,
+  "final_true_return_last20": null,
+  "precompute_fingerprint": "7c8cecdc61dfc174c520ea72336ba416d033fa9a5e39ffc9151bca3494070612",
+  "run_dir": "/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011",
+  "checkpoint_dir": "/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_phase1_m0.2_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed20011/checkpoints",
+  "n_preference_rows": 800,
+  "seconds": 137.077720625035
+}
