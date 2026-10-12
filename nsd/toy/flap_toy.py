@@ -21,7 +21,9 @@ from scipy.stats import spearmanr
 
 Z_NORMAL = 1.64
 ALPHA = 0.05
+P_KEEP = 1e-3  # labels below this are omitted from B_max
 W_THIRD = 1.0 / (6.0 * np.sqrt(3.0))  # max |d/du [q(1-q)]|
+SEED_ASSUMPTION = 20261017
 
 REPO = Path(__file__).resolve().parents[2]
 THEORY_DIR = REPO / "paper" / "theory"
@@ -207,12 +209,50 @@ def bernstein_radius(sigma: float, bound_M: float, alpha: float = ALPHA) -> floa
     """Smallest ``t`` with Bernstein tail ``exp(-t^2 / 2(sigma^2 + M t/3)) <= alpha``.
 
     Returns the absolute deviation ``t``, not the multiplier ``t/sigma``.
+    A zero variance returns 0, which is sharper than the algebraic root below
+    when the range is positive and every centered term is identically zero.
     """
     if sigma <= 0.0:
         return 0.0
+    return bernstein_root(sigma, bound_M, alpha)
+
+
+def bernstein_root(sigma: float, bound: float, alpha: float = ALPHA) -> float:
+    """Positive root of ``t^2 = 2 (sigma^2 + bound * t / 3) log(1/alpha)``.
+
+    ``t = (bound/3) L + sqrt((bound L/3)^2 + 2 sigma^2 L)`` with
+    ``L = log(1/alpha)``. This is the root used by the query-time radius.
+    It is not replaced by the zero-variance shortcut in ``bernstein_radius``.
+    """
     log_term = float(np.log(1.0 / alpha))
-    a = bound_M * log_term / 3.0
-    return a + float(np.sqrt(a * a + 2.0 * sigma * sigma * log_term))
+    a = float(bound) * log_term / 3.0
+    sigma = float(sigma)
+    return a + float(np.sqrt(max(a * a + 2.0 * sigma * sigma * log_term, 0.0)))
+
+
+def hinv_norm(phi: np.ndarray, Hinv: np.ndarray) -> np.ndarray:
+    """``||phi||_{H^{-1}} = sqrt(phi^T H^{-1} phi)`` for one row or a batch."""
+    return quad_penalty(phi, Hinv)
+
+
+def b_max_scalar(
+    deltas: np.ndarray,
+    Hinv: np.ndarray,
+    p: np.ndarray,
+    floor: float = P_KEEP,
+) -> float:
+    """One scalar: ``max ||Delta_i||_{H^{-1}}`` over labels with ``p_i >= floor``.
+
+    Returns 0.0 when no label meets the floor. That 0 is not a coverage
+    certificate: the max is then undefined unless every Delta is zero.
+    """
+    deltas = np.atleast_2d(np.asarray(deltas, dtype=float))
+    p = np.asarray(p, dtype=float)
+    norms = hinv_norm(deltas, Hinv)
+    mask = p >= floor
+    if not np.any(mask):
+        return 0.0
+    return float(np.max(norms[mask]))
 
 
 def flip_bound_M(d_values: np.ndarray, p: np.ndarray) -> float:
@@ -228,10 +268,13 @@ def coverage_of_fixed_influences(
     rng: np.random.Generator,
     n_draws: int,
     z: float = Z_NORMAL,
+    bound_B: float | None = None,
 ) -> dict[str, float]:
     """Conditional coverage: influences fixed, flips redrawn.
 
     The target is ``sum_i F_i d_i``, whose mean is ``sum p_i d_i``.
+    If ``bound_B`` is set, also score the query-time radius that subtracts
+    the algebraic Bernstein root at that uniform range.
     """
     d_values = np.asarray(d_values, dtype=float)
     p = np.asarray(p, dtype=float)
@@ -240,8 +283,10 @@ def coverage_of_fixed_influences(
     sigma = float(np.sqrt(max(var, 0.0)))
     bound_M = flip_bound_M(d_values, p)
     t_b = bernstein_radius(sigma, bound_M)
+    t_cheap = bernstein_root(sigma, bound_B) if bound_B is not None else None
     normal_hits = 0
     bernstein_hits = 0
+    cheap_hits = 0
     for _ in range(n_draws):
         F = rng.random(d_values.shape[0]) < p
         total = float(d_values @ F)
@@ -249,8 +294,10 @@ def coverage_of_fixed_influences(
             normal_hits += 1
         if mean - t_b <= total:
             bernstein_hits += 1
+        if t_cheap is not None and mean - t_cheap <= total:
+            cheap_hits += 1
     max_abs = float(np.max(np.abs(d_values))) if d_values.size else 0.0
-    return {
+    out = {
         "coverage_normal": normal_hits / n_draws,
         "coverage_bernstein": bernstein_hits / n_draws,
         "sigma": sigma,
@@ -258,6 +305,155 @@ def coverage_of_fixed_influences(
         "z_bernstein": (t_b / sigma) if sigma > 0 else 0.0,
         "max_abs_over_sigma": (max_abs / sigma) if sigma > 0 else np.inf,
         "lyapunov_proxy": (max_abs / sigma) if sigma > 0 else np.inf,
+    }
+    if t_cheap is not None:
+        B = float(bound_B)
+        out["coverage_flap_b"] = cheap_hits / n_draws
+        out["bound_B"] = B
+        out["t_flap_b"] = float(t_cheap)
+        out["t_state"] = float(t_b)
+        out["t_ratio"] = float(t_cheap / t_b) if t_b > 0.0 else np.inf
+        out["max_abs_over_B"] = (max_abs / B) if B > 0.0 else np.inf
+    return out
+
+
+def embed_influence_list(d_values: np.ndarray, p: np.ndarray) -> dict[str, float]:
+    """One-dimensional embedding with Cauchy--Schwarz equality.
+
+    ``H = 1``, ``phi = 1``, ``Delta_i = d_i``, ``s_i = 1``. Then
+    ``B = max_{p_i >= 1e-3} |d_i|``, and ``||phi||_{H^{-1}} = 1``.
+    """
+    d_values = np.asarray(d_values, dtype=float)
+    p = np.asarray(p, dtype=float)
+    deltas = d_values.reshape(-1, 1)
+    Hinv = np.ones((1, 1))
+    b_max = b_max_scalar(deltas, Hinv, p)
+    u = float(hinv_norm(np.ones(1), Hinv)[0])
+    return {"B": u * b_max, "b_max": b_max, "u": u}
+
+
+def flap_b_terms(
+    phi: np.ndarray,
+    M: np.ndarray,
+    Hinv: np.ndarray,
+    b_max: float,
+    alpha: float = ALPHA,
+) -> dict[str, np.ndarray]:
+    """Per-row ``B(x)``, ``sigma(x)``, and the algebraic radius ``t(x)``.
+
+    ``B(x) = ||phi||_{H^{-1}} * b_max`` and ``sigma^2 = phi^T M phi``.
+    ``b_max`` is the single precomputed scalar.
+    """
+    phi = np.atleast_2d(np.asarray(phi, dtype=float))
+    sigma = quad_penalty(phi, M)
+    u = hinv_norm(phi, Hinv)
+    B = u * float(b_max)
+    t = np.array(
+        [bernstein_root(float(s), float(b), alpha) for s, b in zip(sigma, B)],
+        dtype=float,
+    )
+    return {"t": t, "B": B, "sigma": sigma, "u": u}
+
+
+def flap_b_scores(
+    phi: np.ndarray,
+    theta: np.ndarray,
+    v: np.ndarray,
+    M: np.ndarray,
+    Hinv: np.ndarray,
+    b_max: float,
+) -> np.ndarray:
+    """``r_hat + phi^T v - t(x)``. Subtracts the radius, not ``z * sigma``."""
+    phi = np.atleast_2d(np.asarray(phi, dtype=float))
+    t = flap_b_terms(phi, M, Hinv, b_max)["t"]
+    return phi @ theta + phi @ v - t
+
+
+def zhu_shape_gap(
+    phi: np.ndarray,
+    v: np.ndarray,
+    M: np.ndarray,
+    Hinv: np.ndarray,
+    b_max: float,
+) -> dict[str, float]:
+    """How far ``t(x)`` and the mean correction are from Zhu's shape.
+
+    Zhu's shape on a query set is a vanishing ``phi^T v`` together with
+    ``t(x)`` proportional to ``||phi||_{H^{-1}}``. The relative range of
+    ``t/u`` is zero when that factor is common. ``sigma^2/B^2`` small is
+    the range-dominated sufficient condition for the same proportionality.
+    """
+    terms = flap_b_terms(phi, M, Hinv, b_max)
+    t = terms["t"]
+    u = terms["u"]
+    mean_corr = np.asarray(np.atleast_2d(phi) @ v, dtype=float).reshape(-1)
+    rel = np.abs(mean_corr) / np.maximum(t, 1e-15)
+    rho = t / np.maximum(u, 1e-15)
+    med = float(np.median(rho))
+    rel_range = float((np.max(rho) - np.min(rho)) / med) if med > 0.0 else np.inf
+    sig2_over_B2 = (terms["sigma"] ** 2) / np.maximum(terms["B"] ** 2, 1e-15)
+    return {
+        "max_mean_over_t": float(np.max(rel)),
+        "median_mean_over_t": float(np.median(rel)),
+        "rho_rel_range": rel_range,
+        "max_sigma2_over_B2": float(np.max(sig2_over_B2)),
+        "min_sigma2_over_B2": float(np.min(sig2_over_B2)),
+    }
+
+
+def fitted_cheap_bound(seed: int) -> dict[str, float | np.ndarray]:
+    """Fitted influences plus the Cauchy--Schwarz range at the probe ``g``."""
+    rng = np.random.default_rng(seed)
+    n, d = 40, 4
+    lam = 1.0
+    deltas = rng.normal(scale=0.5, size=(n, d))
+    y = (rng.random(n) < 0.5).astype(float)
+    fit = fit_bt(deltas, y, lam)
+    dtheta = newton_delta_theta(fit.H, deltas, y)
+    g = rng.normal(size=d)
+    d_values = dtheta @ g
+    p = np.full(n, 0.2)
+    Hinv = np.linalg.inv(fit.H)
+    b_max = b_max_scalar(deltas, Hinv, p)
+    u = float(hinv_norm(g, Hinv)[0])
+    return {
+        "d_values": d_values,
+        "p": p,
+        "B": u * b_max,
+        "b_max": b_max,
+        "u": u,
+        "min_p": float(np.min(p)),
+    }
+
+
+def assumption_failure(n_draws: int = 4000, seed: int = SEED_ASSUMPTION) -> dict[str, float]:
+    """Drop the ``p_i < 1e-3`` clause and the cheap coverage falls below ``1-alpha``.
+
+    One included label has ``d = 1``, ``p = 0.5``. Two hundred labels have
+    ``d = -20`` and ``p = 5e-4``, so they are omitted from ``B_max``.
+    The state-dependent Bernstein radius still uses every ``|d_i|``.
+    """
+    d_values = np.concatenate([np.array([1.0]), np.full(200, -20.0)])
+    p = np.concatenate([np.array([0.5]), np.full(200, 5e-4)])
+    emb = embed_influence_list(d_values, p)
+    stats = coverage_of_fixed_influences(
+        d_values,
+        p,
+        np.random.default_rng(seed),
+        n_draws,
+        bound_B=emb["B"],
+    )
+    jump = abs(1.0 - 5e-4) * 20.0
+    return {
+        "coverage_flap_b": stats["coverage_flap_b"],
+        "coverage_bernstein": stats["coverage_bernstein"],
+        "coverage_normal": stats["coverage_normal"],
+        "max_abs_over_B": stats["max_abs_over_B"],
+        "jump_over_B": jump / stats["bound_B"] if stats["bound_B"] > 0.0 else np.inf,
+        "bound_B": stats["bound_B"],
+        "b_max": emb["b_max"],
+        "n_excluded": 200.0,
+        "p_excluded": 5e-4,
     }
 
 
@@ -492,6 +688,7 @@ def hand_comparator(z: float = Z_NORMAL) -> dict[str, float | str]:
     fit_clean = fit_bt(deltas, clean, lam)
     v, M, Hinv = precompute(deltas, stored, fit.H, p)
     M_s = sandwich_matrix(deltas, stored, fit.q, Hinv)
+    b_max = b_max_scalar(deltas, Hinv, p)
     # Ensemble at convergence is the same theta. ENSLCB therefore equals r-hat.
     traj = _trajectories()
     gamma = 0.9
@@ -505,24 +702,38 @@ def hand_comparator(z: float = Z_NORMAL) -> dict[str, float | str]:
     methods = {}
     rhat = {k: _score(traj[k] @ fit.theta) for k in names}
     flap = {k: _score(flap_scores(traj[k], fit.theta, v, M, z)) for k in names}
+    flap_b = {
+        k: _score(flap_b_scores(traj[k], fit.theta, v, M, Hinv, b_max)) for k in names
+    }
     zhu = {k: _score(zhu_scores(traj[k], fit.theta, Hinv, z)) for k in names}
     sand = {k: _score(sandwich_scores(traj[k], fit.theta, M_s, z)) for k in names}
     # Converged ensemble std is numerical noise; treat ENSLCB as r-hat.
     ens = dict(rhat)
-    methods = {"rhat": rhat, "FLAP": flap, "ZHU": zhu, "SANDWICH": sand, "ENSLCB": ens}
+    methods = {
+        "rhat": rhat,
+        "FLAP": flap,
+        "FLAP_B": flap_b,
+        "ZHU": zhu,
+        "SANDWICH": sand,
+        "ENSLCB": ens,
+    }
     chosen = {m: selector_returns(methods[m], true_returns) for m in methods}
     true_of = {m: true_returns[chosen[m]] for m in methods}
     # Penalty on the trap state versus the rare state (one step, not discounted).
     trap_x = traj["trap"][:1]
     rare_x = traj["rare"][:1]
+    states = np.stack([traj[k][0] for k in ("safe", "trap", "rare")])
+    gap = zhu_shape_gap(states, v, M, Hinv, b_max)
     out: dict[str, float | str] = {
         "chosen_rhat": chosen["rhat"],
         "chosen_FLAP": chosen["FLAP"],
+        "chosen_FLAP_B": chosen["FLAP_B"],
         "chosen_ZHU": chosen["ZHU"],
         "chosen_SANDWICH": chosen["SANDWICH"],
         "chosen_ENSLCB": chosen["ENSLCB"],
         "true_rhat": true_of["rhat"],
         "true_FLAP": true_of["FLAP"],
+        "true_FLAP_B": true_of["FLAP_B"],
         "true_ZHU": true_of["ZHU"],
         "true_SANDWICH": true_of["SANDWICH"],
         "true_ENSLCB": true_of["ENSLCB"],
@@ -548,6 +759,10 @@ def hand_comparator(z: float = Z_NORMAL) -> dict[str, float | str]:
         "zhu_trap": zhu["trap"],
         "zhu_rare": zhu["rare"],
         "zhu_safe": zhu["safe"],
+        "b_max": b_max,
+        "collapse_max_mean_over_t": gap["max_mean_over_t"],
+        "collapse_rho_rel_range": gap["rho_rel_range"],
+        "collapse_max_sigma2_over_B2": gap["max_sigma2_over_B2"],
     }
     return out
 
@@ -697,6 +912,7 @@ def shifted_correlation(seed: int = SEED_SHIFT) -> dict[str, float]:
     p = np.full(n, eps)
     v, M, Hinv = precompute(deltas, stored, fit.H, p)
     M_s = sandwich_matrix(deltas, stored, fit.q, Hinv)
+    b_max = b_max_scalar(deltas, Hinv, p)
     # Ensemble members, stopped after one Newton step from different inits,
     # plus the converged fit. Early-stopped std is the ENSLCB comparator.
     member_preds = []
@@ -748,12 +964,25 @@ def shifted_correlation(seed: int = SEED_SHIFT) -> dict[str, float]:
         "SANDWICH": _traj_score(sand_s),
         "ENSLCB": _traj_score(ens_s),
     }
+    flap_b_s = np.stack(
+        [flap_b_scores(cands[a], fit.theta, v, M, Hinv, b_max) for a in range(8)]
+    )
+    scores["FLAP_B"] = _traj_score(flap_b_s)
     true_traj = _traj_score(true_s)
     oracle = float(np.max(true_traj))
     for name, sc in scores.items():
         pick = int(np.argmax(sc))
         out[f"return_{name}"] = float(true_traj[pick])
     out["return_oracle"] = oracle
+    terms = flap_b_terms(queries, M, Hinv, b_max)
+    rho_b, _ = spearmanr(terms["t"], over)
+    out["spearman_FLAP_B"] = float(rho_b)
+    out["mean_pen_FLAP_B"] = float(np.mean(terms["t"]))
+    gap = zhu_shape_gap(queries, v, M, Hinv, b_max)
+    out["collapse_max_mean_over_t"] = gap["max_mean_over_t"]
+    out["collapse_rho_rel_range"] = gap["rho_rel_range"]
+    out["collapse_max_sigma2_over_B2"] = gap["max_sigma2_over_B2"]
+    out["b_max"] = b_max
     return out
 
 
@@ -845,14 +1074,27 @@ def run_all(n_coverage_draws: int = 4000, n_coupled: int = 40) -> dict:
     rng_cov = np.random.default_rng(SEED_COVERAGE)
     equal_d, equal_p = _equal_influences()
     skewed_d, skewed_p = _skewed_influences()
-    fitted_d, fitted_p = _fitted_influences(SEED_COVERAGE + 1)
-    cov_equal = coverage_of_fixed_influences(equal_d, equal_p, rng_cov, n_coverage_draws)
+    fitted = fitted_cheap_bound(SEED_COVERAGE + 1)
+    equal_B = embed_influence_list(equal_d, equal_p)["B"]
+    skewed_B = embed_influence_list(skewed_d, skewed_p)["B"]
+    cov_equal = coverage_of_fixed_influences(
+        equal_d, equal_p, rng_cov, n_coverage_draws, bound_B=equal_B
+    )
     cov_skewed = coverage_of_fixed_influences(
-        skewed_d, skewed_p, np.random.default_rng(SEED_COVERAGE + 2), n_coverage_draws
+        skewed_d,
+        skewed_p,
+        np.random.default_rng(SEED_COVERAGE + 2),
+        n_coverage_draws,
+        bound_B=skewed_B,
     )
     cov_fitted = coverage_of_fixed_influences(
-        fitted_d, fitted_p, np.random.default_rng(SEED_COVERAGE + 3), n_coverage_draws
+        fitted["d_values"],
+        fitted["p"],
+        np.random.default_rng(SEED_COVERAGE + 3),
+        n_coverage_draws,
+        bound_B=float(fitted["B"]),
     )
+    failed = assumption_failure(n_draws=n_coverage_draws)
     coupled = coupled_refit_coverage(n_trials=n_coupled)
     hand = hand_comparator()
     shift = shifted_correlation()
@@ -880,6 +1122,7 @@ def run_all(n_coverage_draws: int = 4000, n_coupled: int = 40) -> dict:
         "coverage_equal": cov_equal,
         "coverage_skewed": cov_skewed,
         "coverage_fitted": cov_fitted,
+        "assumption_failure": failed,
         "coupled": coupled,
         "hand": hand,
         "shift": shift,
@@ -898,6 +1141,7 @@ def run_all(n_coverage_draws: int = 4000, n_coupled: int = 40) -> dict:
             "shift": SEED_SHIFT,
             "kfold": SEED_KFOLD,
             "ensemble": SEED_ENSEMBLE,
+            "assumption": SEED_ASSUMPTION,
         },
     }
 
@@ -971,22 +1215,51 @@ def render_figures(summary: dict, fig_dir: Path = FIG_DIR) -> None:
     fig.savefig(fig_dir / "flap_r1_r4.pdf")
     plt.close(fig)
 
-    # Figure 2: coverage.
-    fig, ax = plt.subplots(figsize=(6.4, 2.9))
-    labels = ["equal |d|\nz = 1.64", "equal |d|\nBernstein", "skewed\nz = 1.64", "skewed\nBernstein"]
+    # Figure 2: coverage of z=1.64, the state-dependent radius, and FLAP_B.
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.15), gridspec_kw={"width_ratios": [1.7, 1.0]})
+    labels = [
+        "equal\n1.64",
+        "equal\nBernstein",
+        "equal\nFLAP_B",
+        "skewed\n1.64",
+        "skewed\nBernstein",
+        "skewed\nFLAP_B",
+    ]
     vals = [
         summary["coverage_equal"]["coverage_normal"],
         summary["coverage_equal"]["coverage_bernstein"],
+        summary["coverage_equal"]["coverage_flap_b"],
         summary["coverage_skewed"]["coverage_normal"],
         summary["coverage_skewed"]["coverage_bernstein"],
+        summary["coverage_skewed"]["coverage_flap_b"],
     ]
-    bar_colors = [colors["normal"], colors["bernstein"], colors["normal"], colors["bernstein"]]
-    ax.bar(labels, vals, color=bar_colors, width=0.72)
-    ax.axhline(1.0 - ALPHA, color="black", lw=0.8, ls="--")
-    ax.set_ylim(0.0, 1.05)
-    ax.set_ylabel("Empirical coverage")
-    ax.set_title("Fixed influences, flips redrawn")
-    fig.tight_layout(pad=0.5)
+    cheap = "#0e6655"
+    bar_colors = [
+        colors["normal"],
+        colors["bernstein"],
+        cheap,
+        colors["normal"],
+        colors["bernstein"],
+        cheap,
+    ]
+    axes[0].bar(labels, vals, color=bar_colors, width=0.72)
+    axes[0].axhline(1.0 - ALPHA, color="black", lw=0.8, ls="--")
+    axes[0].set_ylim(0.0, 1.08)
+    axes[0].set_ylabel("Empirical coverage")
+    axes[0].set_title("Fixed influences")
+    axes[0].tick_params(axis="x", labelsize=7)
+    fail = summary["assumption_failure"]
+    axes[1].bar(
+        ["FLAP_B", "state\nBernstein"],
+        [fail["coverage_flap_b"], fail["coverage_bernstein"]],
+        color=[cheap, colors["bernstein"]],
+        width=0.62,
+    )
+    axes[1].axhline(1.0 - ALPHA, color="black", lw=0.8, ls="--")
+    axes[1].set_ylim(0.0, 1.08)
+    axes[1].set_title(r"Labels with $p_i<10^{-3}$")
+    axes[1].tick_params(axis="x", labelsize=8)
+    fig.tight_layout(pad=0.45)
     fig.savefig(fig_dir / "flap_r2_coverage.pdf")
     plt.close(fig)
 
@@ -1130,6 +1403,30 @@ def write_generated_tex(summary: dict, path: Path | None = None) -> None:
         f"\\newcommand{{\\FlapPenRareF}}{{{_tex_float(float(h['flap_pen_rare']))}}}",
         f"\\newcommand{{\\FlapPenRareZ}}{{{_tex_float(float(h['zhu_pen_rare']))}}}",
         f"\\newcommand{{\\FlapResidTrap}}{{{_tex_float(float(h['residual_trap']), 4)}}}",
+        f"\\newcommand{{\\FlapCovEqC}}{{{_tex_float(summary['coverage_equal']['coverage_flap_b'])}}}",
+        f"\\newcommand{{\\FlapCovSkC}}{{{_tex_float(summary['coverage_skewed']['coverage_flap_b'])}}}",
+        f"\\newcommand{{\\FlapCovFitC}}{{{_tex_float(summary['coverage_fitted']['coverage_flap_b'])}}}",
+        f"\\newcommand{{\\FlapCsEq}}{{{_tex_float(summary['coverage_equal']['max_abs_over_B'], 3)}}}",
+        f"\\newcommand{{\\FlapCsSk}}{{{_tex_float(summary['coverage_skewed']['max_abs_over_B'], 3)}}}",
+        f"\\newcommand{{\\FlapCsFit}}{{{_tex_float(summary['coverage_fitted']['max_abs_over_B'], 3)}}}",
+        f"\\newcommand{{\\FlapRatEq}}{{{_tex_float(summary['coverage_equal']['t_ratio'], 3)}}}",
+        f"\\newcommand{{\\FlapRatSk}}{{{_tex_float(summary['coverage_skewed']['t_ratio'], 3)}}}",
+        f"\\newcommand{{\\FlapRatFit}}{{{_tex_float(summary['coverage_fitted']['t_ratio'], 3)}}}",
+        f"\\newcommand{{\\FlapFailCov}}{{{_tex_float(summary['assumption_failure']['coverage_flap_b'])}}}",
+        f"\\newcommand{{\\FlapFailState}}{{{_tex_float(summary['assumption_failure']['coverage_bernstein'])}}}",
+        f"\\newcommand{{\\FlapFailRatio}}{{{_tex_float(summary['assumption_failure']['max_abs_over_B'], 2)}}}",
+        f"\\newcommand{{\\FlapFailN}}{{{_tex_float(summary['assumption_failure']['n_excluded'], 0)}}}",
+        f"\\newcommand{{\\FlapFailP}}{{{_tex_float(summary['assumption_failure']['p_excluded'], 4)}}}",
+        f"\\newcommand{{\\FlapHandB}}{{{h['chosen_FLAP_B']}}}",
+        f"\\newcommand{{\\FlapHandTrueB}}{{{_tex_float(float(h['true_FLAP_B']))}}}",
+        f"\\newcommand{{\\FlapColTMean}}{{{_tex_float(float(h['collapse_max_mean_over_t']), 3)}}}",
+        f"\\newcommand{{\\FlapColTRho}}{{{_tex_float(float(h['collapse_rho_rel_range']), 3)}}}",
+        f"\\newcommand{{\\FlapColTSig}}{{{_tex_float(float(h['collapse_max_sigma2_over_B2']), 3)}}}",
+        f"\\newcommand{{\\FlapSpB}}{{{_tex_float(summary['shift']['spearman_FLAP_B'])}}}",
+        f"\\newcommand{{\\FlapRetB}}{{{_tex_float(summary['shift']['return_FLAP_B'])}}}",
+        f"\\newcommand{{\\FlapColIMean}}{{{_tex_float(summary['shift']['collapse_max_mean_over_t'], 3)}}}",
+        f"\\newcommand{{\\FlapColIRho}}{{{_tex_float(summary['shift']['collapse_rho_rel_range'], 3)}}}",
+        f"\\newcommand{{\\FlapColISig}}{{{_tex_float(summary['shift']['collapse_max_sigma2_over_B2'], 3)}}}",
         "",
     ]
     path.write_text("\n".join(lines))

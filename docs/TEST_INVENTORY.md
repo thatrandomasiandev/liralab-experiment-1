@@ -45,6 +45,7 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | `lambda_from_rule` | `nsd.flap` | ✓ | | | | | `trace_frac` on `diag(2, 0)` is `10⁻³`; zero trace uses the floor |
 | `flap=false` vs parent `4802939` | `tools/flap_false_differential.py` | | ✓ | | | | short CPU pair; `duration` is wall-clock and excluded |
 | `flap=true` Walker smoke | `tests/test_flap_smoke.py` | | | | | ✓ | writes `flap_update_metrics.csv`; `ε̂` stays in `[0, 0.49]` |
+| `bernstein_root`, `b_max_scalar` | `nsd.toy.flap_toy` | ✓ | | ✓ | ✓ | | `test_flap_toy`: algebraic Bernstein root; Cauchy--Schwarz; `B_max` is a scalar; labels with `p_i<10^{-3}` drop cheap coverage |
 
 ## Counts
 

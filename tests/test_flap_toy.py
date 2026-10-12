@@ -6,10 +6,16 @@ import numpy as np
 
 from nsd.toy.flap_toy import (
     Z_NORMAL,
+    assumption_failure,
+    b_max_scalar,
     bernstein_radius,
+    bernstein_root,
     coverage_of_fixed_influences,
+    embed_influence_list,
     ensemble_herd,
     fit_bt,
+    flap_b_scores,
+    flap_b_terms,
     flap_scores,
     hand_comparator,
     label_sign,
@@ -161,6 +167,72 @@ def test_hand_selector_separates_the_flip_axis():
     assert float(hand["true_FLAP"]) > float(hand["true_ZHU"])
     assert float(hand["true_ZHU"]) > float(hand["true_rhat"])
     assert float(hand["flap_pen_trap"]) > 5.0 * float(hand["sand_pen_trap"])
+
+
+def test_bernstein_root_solves_the_quadratic():
+    sigma = 1.7
+    bound = 0.4
+    alpha = 0.05
+    t = bernstein_root(sigma, bound, alpha)
+    log_term = float(np.log(1.0 / alpha))
+    assert t > 0.0
+    assert abs(t * t - 2.0 * (sigma * sigma + bound * t / 3.0) * log_term) < 1e-9
+    # sigma = 0: the positive root is (2/3) B log(1/alpha), not the sharp zero.
+    t0 = bernstein_root(0.0, 3.0, 0.05)
+    assert abs(t0 - (2.0 / 3.0) * 3.0 * np.log(20.0)) < 1e-12
+    assert bernstein_radius(0.0, 3.0) == 0.0
+
+
+def test_cauchy_schwarz_and_b_max_scalar():
+    rng = np.random.default_rng(11)
+    deltas = rng.normal(size=(12, 4))
+    y = (rng.random(12) < 0.5).astype(float)
+    fit = fit_bt(deltas, y, lam=0.4)
+    Hinv = np.linalg.inv(fit.H)
+    g = rng.normal(size=4)
+    d_i = label_sign(y) * (deltas @ (Hinv @ g))
+    u = float(np.sqrt(g @ Hinv @ g))
+    norms = np.sqrt(np.maximum(np.einsum("ij,jk,ik->i", deltas, Hinv, deltas), 0.0))
+    assert np.all(np.abs(d_i) <= u * norms + 1e-8)
+    p = np.full(12, 0.2)
+    p[0] = 1e-4
+    value = b_max_scalar(deltas, Hinv, p)
+    assert isinstance(value, float)
+    assert np.ndim(value) == 0
+    assert abs(value - float(np.max(norms[p >= 1e-3]))) < 1e-12
+    # One-dimensional embedding saturates Cauchy--Schwarz at the largest kept |d_i|.
+    emb = embed_influence_list(np.array([0.2, -0.5, 0.1]), np.array([0.2, 0.2, 0.2]))
+    assert isinstance(emb["b_max"], float)
+    assert abs(emb["B"] - 0.5) < 1e-12
+
+
+def test_flap_b_subtracts_the_algebraic_root():
+    rng = np.random.default_rng(12)
+    deltas = rng.normal(size=(8, 3))
+    y = (rng.random(8) < 0.5).astype(float)
+    fit = fit_bt(deltas, y, lam=0.5)
+    p = np.full(8, 0.2)
+    v, M, Hinv = precompute(deltas, y, fit.H, p)
+    b_max = b_max_scalar(deltas, Hinv, p)
+    assert isinstance(b_max, float)
+    phi = rng.normal(size=3)
+    terms = flap_b_terms(phi, M, Hinv, b_max)
+    score = flap_b_scores(phi, fit.theta, v, M, Hinv, b_max)
+    expected = float(phi @ fit.theta + phi @ v - terms["t"][0])
+    assert abs(float(score[0]) - expected) < 1e-9
+    # B(x) is the scalar times the H^{-1} norm, not a vector of per-label ranges.
+    u = float(np.sqrt(phi @ Hinv @ phi))
+    assert abs(float(terms["B"][0]) - u * b_max) < 1e-9
+    assert terms["B"].shape == (1,)
+
+
+def test_excluded_labels_break_cheap_coverage():
+    stats = assumption_failure(n_draws=4000, seed=20261017)
+    assert stats["max_abs_over_B"] > 1.0
+    assert stats["jump_over_B"] > 1.0
+    assert stats["coverage_flap_b"] < 0.95
+    assert stats["coverage_bernstein"] >= 0.95
+    assert isinstance(stats["b_max"], float)
 
 
 def test_flap_penalty_nonnegative():
