@@ -11,10 +11,7 @@ from nsd.flap import (
     Z_DEFAULT,
     ensemble_corrected_reward,
     forward_reward,
-    hard_label_index,
     influence_bundle,
-    oriented_delta,
-    segment_sums_and_grads,
 )
 from tier2.bound import BOUND_IMPLEMENTATION, score_bernstein_cs
 from tier2.reward import UNI_RLHF_ENSEMBLE, UNI_RLHF_HIDDEN, UNI_RLHF_LAYERS, UNI_RLHF_LR
@@ -37,12 +34,9 @@ def _mean_reward(models: list[nn.Module], features: np.ndarray) -> np.ndarray:
     return stacked.mean(axis=0)
 
 
-def _member_parts(model: nn.Module, seg1: np.ndarray, seg2: np.ndarray, labels: np.ndarray, p: np.ndarray):
-    _y, index = hard_label_index(labels)
-    state = influence_bundle((seg1, seg2), labels, p, model)
-    _s0, _s1, g0, g1 = segment_sums_and_grads(model, np.asarray(seg1)[index], np.asarray(seg2)[index])
-    delta = oriented_delta(g0, g1, np.asarray(labels).reshape(-1)[index])
-    return state, delta, np.asarray(p, dtype=np.float64).reshape(-1)[index]
+def _member_state(model: nn.Module, seg1: np.ndarray, seg2: np.ndarray, labels: np.ndarray, p: np.ndarray):
+    """Sandwich and ZHU need ``M_sandwich``. FLAP scoring uses ``precompute_bound``."""
+    return influence_bundle((seg1, seg2), labels, p, model)
 
 
 def relabel_transitions(
@@ -110,10 +104,18 @@ def relabel_transitions(
     states = []
     flap_parts = []
     for model in models:
-        state, delta, p_hard = _member_parts(model, seg1, seg2, labels, p)
+        state = _member_state(model, seg1, seg2, labels, p)
         states.append(state)
         if correction:
-            flap_parts.append(score_bernstein_cs(model, rows, state.H, state.v, state.M, delta, p_hard))
+            flap_parts.append(
+                score_bernstein_cs(
+                    model,
+                    rows,
+                    pairs=(seg1, seg2),
+                    labels=labels,
+                    p=p,
+                )
+            )
         else:
             flap_parts.append(forward_reward(model, rows))
     flap = np.mean(np.stack(flap_parts, axis=0), axis=0)

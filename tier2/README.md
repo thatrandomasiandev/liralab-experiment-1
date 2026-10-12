@@ -2,9 +2,7 @@
 
 Setup only. Nothing here was submitted to CARC, and no D4RL trajectory file was downloaded.
 
-`nsd.flap.flap_reward` takes `(model, x, v, m, z=1.64)` and has no `bound` argument. `precompute` returns `(H, v, M)`. This checkout therefore scores `bernstein_cs` in `tier2/bound.py`. `bernstein_cs_reward` is the only function that computes the radius. When `nsd.flap` accepts `bound` or exports `bernstein_cs` and `B_max`, `score_bernstein_cs` calls that instead.
-
-The radius uses the natural log. `L = log(1/0.05)`. `B_max` is the maximum of `||Δ_i||_{H^{-1}}` over labels with `p_i ≥ 1e-3`, or 0 if none qualify. `B(x) = ||g||_{H^{-1}} B_max`, `σ² = gᵀ M g`, and `t = (B/3) L + sqrt((B L / 3)² + 2 σ² L)`. The corrected reward is `r̂ + gᵀ v − t`. `||v||_{H^{-1}}` is computed in that same function and checked for finiteness. ZHU, SANDWICH, and ENSLCB still use `z = 1.64` from `nsd.flap`.
+The primary bound is `bernstein_cs`. `tier2.bound.score_bernstein_cs` is a thin wrapper around `nsd.flap`. Given preference pairs it calls `precompute_bound`. Given `Δ` and `p` it calls `b_max_of`. The reward is `flap_reward(..., bound="bernstein_cs")`, which subtracts `bernstein_width`. Omitting `bound` on `flap_reward` still means `normal_z`. There is no second copy of the radius in this package. ZHU, SANDWICH, and ENSLCB still use `z = 1.64` from `nsd.flap`.
 
 ## Labels
 

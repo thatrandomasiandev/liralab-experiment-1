@@ -10,7 +10,7 @@ import pytest
 import torch
 import torch.nn as nn
 
-from tier2.bound import bernstein_cs_reward, bound_implementation, score_bernstein_cs
+from tier2.bound import bound_implementation, score_bernstein_cs
 from tier2.iql import hyperparameters_for, train_iql
 from tier2.noise import apply_extra_flips
 from tier2.relabel import relabel_transitions
@@ -37,15 +37,14 @@ def test_bernstein_formula_on_a_one_dimensional_linear_model():
     radius = 6.0
     t = 2.0 * length + np.sqrt(4.0 * length**2 + 2.0 * length)
     expected = 2.0 + 1.0 - t
-    got = bernstein_cs_reward(layer, x, h, v, m, delta, p)
+    got = score_bernstein_cs(layer, x, h, v, m, delta, p)
     assert got.shape == (1,)
     assert got[0] == pytest.approx(expected)
-    assert score_bernstein_cs(layer, x, h, v, m, delta, p)[0] == pytest.approx(expected)
     assert radius == 6.0
 
 
-def test_bound_implementation_is_local_until_flap_grows_a_bound_argument():
-    assert bound_implementation() == "tier2.bound.bernstein_cs_reward"
+def test_bound_implementation_is_the_library():
+    assert bound_implementation() == "nsd.flap.flap_reward"
 
 
 def _bundle(seed: int = 0):
