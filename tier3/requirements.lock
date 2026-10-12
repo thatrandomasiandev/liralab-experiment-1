@@ -1,0 +1,37 @@
+# Packages for Tier 3.
+
+# Imported on this machine (Python 3.11.9) on 2026-10-12:
+numpy==1.26.4
+torch==2.14.0
+pytest==8.3.4
+PyYAML==6.0.3
+scipy==1.14.1
+
+# scipy==1.17.1 is the pin in the repo-root requirements-lock.txt.
+# import scipy on this machine reported 1.14.1, so the Tier 3 pin follows the import.
+
+# unread-from-this-machine
+# Qwen2.5-0.5B-Instruct config.json transformers_version at revision
+# 7ae557604adf67be50417f59c2c2f167def9a775 is 4.43.1.
+# Qwen2.5-0.5B config.json at 060db6499f32faf8b98477b0a26969ef7d8b9987 is 4.40.1.
+# Skywork-Reward-V2-Qwen3-0.6B config.json at
+# 8c14a4e9e6321deaf572544339b16b8d6bbe8886 is 4.52.3.
+# Those fields are the versions that wrote the files. transformers is not
+# installed here, so there is no runtime pin. docs/RIME_SPEC.md cites
+# transformers==4.32.0 for the RIME schedule copy. That citation is not a
+# Tier 3 runtime pin.
+transformers==unknown
+
+# unread-from-this-machine
+# vLLM is not installed and is not pinned in this repo. The supported-models
+# page lists Qwen2ForCausalLM. The quickstart page does not give a package version.
+vllm==unknown
+
+# unread-from-this-machine
+# datasets is not installed and is not pinned in this repo.
+datasets==unknown
+
+# unread-from-this-machine
+# accelerate is mentioned on the Skywork card for multi-GPU scoring and is
+# not installed here. No version number was on the snippet that was read.
+accelerate==unknown
