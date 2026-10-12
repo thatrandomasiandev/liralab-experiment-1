@@ -36,7 +36,7 @@ Gold scores are ground truth for labeling and for the reported curve. They are n
 
 ## Bound
 
-`nsd.flap` has no bound keyword and does not export Bernstein or `B_max`. `tier3/bound.py` defines `bernstein_cs`. It is the stand-in until S2's library call exists. It calls `precompute`, `forward_reward`, `last_layer_grad`, `segment_sums_and_grads`, `oriented_delta`, `quadratic_form`, and `quadratic_penalty`.
+`tier3.bound.bernstein_cs` calls `nsd.flap.precompute_bound` and `nsd.flap.flap_reward(..., bound="bernstein_cs")`. `precompute_bound` returns `B_max` from `b_max_of`. `flap_reward` subtracts `bernstein_width`. Omitting `bound` on `flap_reward` selects `normal_z`.
 
 `L = log(1/0.05)`. `B_max` is the max `H^{-1}` norm of `Delta_i` over labels with `p_i >= 1e-3`, or 0 if none qualify. The width is `(B/3) L + sqrt((B L / 3)^2 + 2 sigma^2 L)` with `sigma^2 = g^T M g` and `B = ||g||_{H^{-1}} B_max`. The reward is `r_hat + g^T v - t`. With `p = 0`, or with the bound switched off, the score is the proxy reward, so best-of-n selection matches the proxy.
 

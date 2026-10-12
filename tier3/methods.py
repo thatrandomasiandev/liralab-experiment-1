@@ -11,8 +11,9 @@ RIME can filter labels. ``rime_train_index`` calls
 used at selection time is the plain proxy reward of the model trained on
 that index.
 
-FLAP calls ``tier3.bound.bernstein_cs``. With the bound off, the score is
-the proxy reward.
+FLAP calls ``tier3.bound.bernstein_cs``, which calls
+``nsd.flap.flap_reward`` with ``bound="bernstein_cs"``. With the bound off,
+the score is the proxy reward.
 """
 
 from __future__ import annotations

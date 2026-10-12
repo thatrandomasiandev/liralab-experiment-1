@@ -1,15 +1,23 @@
-"""Bernstein stand-in: p = 0 matches the proxy, and the width uses the stated formula."""
+"""The Tier 3 wrapper matches nsd.flap's Bernstein bound."""
 
 from __future__ import annotations
-
-import math
 
 import numpy as np
 import pytest
 import torch
 import torch.nn as nn
 
-from nsd.flap import forward_reward, last_layer_grad, precompute, quadratic_form, quadratic_penalty
+from nsd.flap import (
+    b_max_of,
+    bernstein_width,
+    flap_reward,
+    forward_reward,
+    hard_label_index,
+    last_layer_grad,
+    oriented_delta,
+    precompute_bound,
+    segment_sums_and_grads,
+)
 from tier3.bound import bernstein_cs
 
 
@@ -27,6 +35,12 @@ def _data():
     return (seg1, seg2), labels, query
 
 
+def _hard_delta(model: nn.Module, pairs, labels):
+    y, index = hard_label_index(labels)
+    _s0, _s1, g0, g1 = segment_sums_and_grads(model, pairs[0][index], pairs[1][index])
+    return oriented_delta(g0, g1, y[index]), index
+
+
 def test_zero_flip_probability_matches_proxy_reward():
     torch.manual_seed(0)
     model = _model()
@@ -35,28 +49,20 @@ def test_zero_flip_probability_matches_proxy_reward():
     assert got == pytest.approx(forward_reward(model, query))
 
 
-def test_bound_matches_the_bernstein_formula():
+def test_wrapper_matches_library_bernstein():
     torch.manual_seed(0)
     model = _model()
     pairs, labels, query = _data()
     p = np.full(labels.shape[0], 0.4)
     got = bernstein_cs(model, query, pairs, labels, p, damping=1e-2)
-    h, v, m = precompute(pairs, labels, p, model, 1e-2)
-    g = last_layer_grad(model, query)
-    r_hat = forward_reward(model, query)
-    h_inv = np.linalg.solve(h, np.eye(h.shape[0]))
-    from nsd.flap import hard_label_index, oriented_delta, segment_sums_and_grads
-
-    y, index = hard_label_index(labels)
-    _s0, _s1, g0, g1 = segment_sums_and_grads(model, pairs[0][index], pairs[1][index])
-    delta = oriented_delta(g0, g1, y[index])
-    b_max = float(quadratic_penalty(delta, h_inv).max())
-    b = quadratic_penalty(g, h_inv) * b_max
-    sigma2 = np.maximum(quadratic_form(g, m), 0.0)
-    width = math.log(20.0)
-    rad = (b * width / 3.0) ** 2 + 2.0 * sigma2 * width
-    expected = r_hat + g @ v - ((b / 3.0) * width + np.sqrt(rad))
-    assert got == pytest.approx(expected)
+    h, v, m, radius = precompute_bound(pairs, labels, p, model, 1e-2)
+    library = flap_reward(model, query, v, m, bound="bernstein_cs", h=h, b_max=radius)
+    grad = last_layer_grad(model, query)
+    width = bernstein_width(grad, h, m, radius)
+    delta, index = _hard_delta(model, pairs, labels)
+    assert got == pytest.approx(library)
+    assert got == pytest.approx(forward_reward(model, query) + grad @ v - width)
+    assert radius == pytest.approx(b_max_of(delta, p[index], h))
 
 
 def test_subthreshold_flip_probability_drops_the_range_term():
@@ -65,10 +71,9 @@ def test_subthreshold_flip_probability_drops_the_range_term():
     pairs, labels, query = _data()
     p = np.full(labels.shape[0], 1e-4)
     got = bernstein_cs(model, query, pairs, labels, p, damping=1e-2)
-    _h, v, m = precompute(pairs, labels, p, model, 1e-2)
-    g = last_layer_grad(model, query)
-    r_hat = forward_reward(model, query)
-    sigma2 = np.maximum(quadratic_form(g, m), 0.0)
-    width = math.log(20.0)
-    penalty = np.sqrt(2.0 * sigma2 * width)
-    assert got == pytest.approx(r_hat + g @ v - penalty)
+    h, v, m, radius = precompute_bound(pairs, labels, p, model, 1e-2)
+    grad = last_layer_grad(model, query)
+    assert radius == 0.0
+    assert got == pytest.approx(
+        forward_reward(model, query) + grad @ v - bernstein_width(grad, h, m, radius)
+    )
