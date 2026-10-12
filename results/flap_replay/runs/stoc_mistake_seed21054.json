@@ -1,0 +1,986 @@
+{
+  "label": "EXPLORATORY",
+  "family": "stoc_mistake",
+  "experiment": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+  "seed": 21054,
+  "gap": null,
+  "archives": [
+    {
+      "step": 210000,
+      "sa_fingerprint": "c3ac301ac09f00262694cc59c45e340565368bdba762389f77dcbd0058ab9496",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.5810766317289482,
+        "bernstein_cs": 0.09750417190107437,
+        "normal_z": -0.21497234357714734,
+        "zhu": 0.5947439671497946,
+        "sandwich": 0.596341477134232,
+        "enslcb": 0.5627009543809648
+      },
+      "mean_episode_reward": {
+        "true": 293.3370127044269,
+        "rhat": 221.39835767511687,
+        "bernstein_cs": -3830.722170944464,
+        "normal_z": -1189.323019094767,
+        "zhu": -359.3762045008484,
+        "sandwich": -57.741514053885496,
+        "enslcb": 62.308531599066875
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7728671810111547,
+        3.226880037660328,
+        3.965957525911686
+      ],
+      "mean_abs_correction": 0.8497487621648147,
+      "mean_signed_correction": -0.735806951610766,
+      "mean_penalty": {
+        "bernstein_cs": 3.3163135770088155,
+        "zhu": 0.5807745621759653,
+        "sandwich": 0.2791398717290024,
+        "enslcb": 0.15908982607605
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19599,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19995,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 19026,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 15101,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 6303,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 230000,
+      "sa_fingerprint": "f250bffdc1ac1206cc2bc6d293064f4e36b69905ff6d20ca667b3934bcbedb78",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6071014193838711,
+        "bernstein_cs": 0.015307220670129186,
+        "normal_z": -0.3475919224495153,
+        "zhu": 0.6293534959593498,
+        "sandwich": 0.6281527384546153,
+        "enslcb": 0.5946564041025256
+      },
+      "mean_episode_reward": {
+        "true": 294.3172502485395,
+        "rhat": 228.08598902257071,
+        "bernstein_cs": -3851.5714715235786,
+        "normal_z": -1207.1379206746885,
+        "zhu": -353.33959518661806,
+        "sandwich": -51.438052936983354,
+        "enslcb": 69.46112770376644
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.775548058081213,
+        3.2358329080624446,
+        3.973887233777849
+      ],
+      "mean_abs_correction": 0.8765447196194116,
+      "mean_signed_correction": -0.7595530479612982,
+      "mean_penalty": {
+        "bernstein_cs": 3.320104412584851,
+        "zhu": 0.5814255842091888,
+        "sandwich": 0.27952404195955405,
+        "enslcb": 0.15862486131880427
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19579,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19991,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18996,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14865,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 6144,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 250000,
+      "sa_fingerprint": "45d27d5557aef25f884dcd2436c0b31a4701ff9e94da49945004e1ad2a63a8b5",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.5634556465977911,
+        "bernstein_cs": 0.05053531584572403,
+        "normal_z": -0.2631475821723886,
+        "zhu": 0.5709150057187857,
+        "sandwich": 0.5702763767273545,
+        "enslcb": 0.5412399452496578
+      },
+      "mean_episode_reward": {
+        "true": 318.2794889561366,
+        "rhat": 237.66492156975,
+        "bernstein_cs": -3864.1042871668737,
+        "normal_z": -1220.580561889849,
+        "zhu": -343.6196137698387,
+        "sandwich": -42.140073931340865,
+        "enslcb": 77.62276707236089
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.782853094379654,
+        3.235090507322557,
+        3.9750441920452926
+      ],
+      "mean_abs_correction": 0.8855863732957234,
+      "mean_signed_correction": -0.7829209692562549,
+      "mean_penalty": {
+        "bernstein_cs": 3.3188482394803684,
+        "zhu": 0.5812845353395887,
+        "sandwich": 0.27980499550109084,
+        "enslcb": 0.1600421544973891
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19668,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19994,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18931,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14904,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 6131,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 270000,
+      "sa_fingerprint": "71708e8846a12585e4745cae6330ccc07a8c25a1f434a8f91a82d23929e9f6cb",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6468201676260477,
+        "bernstein_cs": -0.010108938180863631,
+        "normal_z": -0.35585528659554116,
+        "zhu": 0.6270292314326964,
+        "sandwich": 0.6408806930043311,
+        "enslcb": 0.6039956499728123
+      },
+      "mean_episode_reward": {
+        "true": 329.165359317878,
+        "rhat": 249.6380566502446,
+        "bernstein_cs": -3852.0355374002875,
+        "normal_z": -1235.6896452660874,
+        "zhu": -325.74217080283677,
+        "sandwich": -27.17566130048141,
+        "enslcb": 92.34221059898783
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7717394209244346,
+        3.2050424757601843,
+        3.900977132257649
+      ],
+      "mean_abs_correction": 0.9052117368162979,
+      "mean_signed_correction": -0.8165952035893264,
+      "mean_penalty": {
+        "bernstein_cs": 3.2850783904612055,
+        "zhu": 0.5753802274530814,
+        "sandwich": 0.27681371795072596,
+        "enslcb": 0.15729584605125677
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19715,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19988,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18811,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14879,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 6024,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 290000,
+      "sa_fingerprint": "eef9597cb36f2141f84e11a7f6b4e9b87eabdceaae9f38b8d9e296365ad55525",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6485138657116606,
+        "bernstein_cs": -0.029869499184369902,
+        "normal_z": -0.4004033150207189,
+        "zhu": 0.6420237001481258,
+        "sandwich": 0.6508381302383139,
+        "enslcb": 0.6091881199257495
+      },
+      "mean_episode_reward": {
+        "true": 325.87864669036935,
+        "rhat": 254.36489206680076,
+        "bernstein_cs": -3859.7938611014324,
+        "normal_z": -1242.8256591143822,
+        "zhu": -321.18294445040027,
+        "sandwich": -22.324888701141784,
+        "enslcb": 96.72233766167696
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.769529586467801,
+        3.206163829239233,
+        3.9064688777933227
+      ],
+      "mean_abs_correction": 0.912350737785907,
+      "mean_signed_correction": -0.8281464339454014,
+      "mean_penalty": {
+        "bernstein_cs": 3.286012319222831,
+        "zhu": 0.575547836517201,
+        "sandwich": 0.27668978076794254,
+        "enslcb": 0.1576425544051238
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19716,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19993,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18769,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14806,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 6025,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 310000,
+      "sa_fingerprint": "884a7b1a739bec3b0c16fb37528047197340836a70cf9eb74be7395c896268de",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6361312883205519,
+        "bernstein_cs": -0.039711810698816866,
+        "normal_z": -0.39396021225132655,
+        "zhu": 0.6364449777811111,
+        "sandwich": 0.6413485084281776,
+        "enslcb": 0.6208326927043293
+      },
+      "mean_episode_reward": {
+        "true": 354.2419300489652,
+        "rhat": 263.38960715434365,
+        "bernstein_cs": -3862.538492581551,
+        "normal_z": -1248.9918725842451,
+        "zhu": -311.4314742201063,
+        "sandwich": -13.327864629351131,
+        "enslcb": 105.74829583965479
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7774370715589227,
+        3.214158833921061,
+        3.8801207867106315
+      ],
+      "mean_abs_correction": 0.9265359199549082,
+      "mean_signed_correction": -0.844168518011775,
+      "mean_penalty": {
+        "bernstein_cs": 3.28175958172412,
+        "zhu": 0.57482108137445,
+        "sandwich": 0.2767174717836948,
+        "enslcb": 0.15764131131468892
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19740,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19994,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18661,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14711,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5932,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 330000,
+      "sa_fingerprint": "cb535e673cccdb6fb9ff828a78f3586fa5bee4ac849f8b191f2a263e4b253db7",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6557382858642865,
+        "bernstein_cs": -0.1482461140382127,
+        "normal_z": -0.4561114131963324,
+        "zhu": 0.6214143213395084,
+        "sandwich": 0.6431427071419196,
+        "enslcb": 0.6327950799692498
+      },
+      "mean_episode_reward": {
+        "true": 352.3197024522582,
+        "rhat": 268.770387822181,
+        "bernstein_cs": -3871.6616275795654,
+        "normal_z": -1260.7723633128087,
+        "zhu": -305.5425675928527,
+        "sandwich": -7.600254830776281,
+        "enslcb": 110.35252189737557
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7684399342895896,
+        3.2014193782321554,
+        3.906621271336625
+      ],
+      "mean_abs_correction": 0.9391169154767908,
+      "mean_signed_correction": -0.8612035283801157,
+      "mean_penalty": {
+        "bernstein_cs": 3.2792284870216304,
+        "zhu": 0.5743129554150337,
+        "sandwich": 0.2763706426529573,
+        "enslcb": 0.15841786592480547
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19725,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19995,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18648,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14691,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5779,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 350000,
+      "sa_fingerprint": "9d8442d579a7d0f207f5cb2864e17aaf192ccb84ba14f83a4d28cfe532857f4c",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6876866105413157,
+        "bernstein_cs": -0.012193201207507547,
+        "normal_z": -0.4296857480359252,
+        "zhu": 0.6699849999062493,
+        "sandwich": 0.6805775036093975,
+        "enslcb": 0.6504509403183769
+      },
+      "mean_episode_reward": {
+        "true": 354.1903903588187,
+        "rhat": 274.2066880662901,
+        "bernstein_cs": -3870.7557591596137,
+        "normal_z": -1265.9869923817826,
+        "zhu": -298.7667720225021,
+        "sandwich": -1.5075454987957073,
+        "enslcb": 115.97970053203221
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7710789260548054,
+        3.1990821417749733,
+        3.876855322189438
+      ],
+      "mean_abs_correction": 0.9489461513674949,
+      "mean_signed_correction": -0.8736444780131569,
+      "mean_penalty": {
+        "bernstein_cs": 3.271317969212746,
+        "zhu": 0.5729734600887922,
+        "sandwich": 0.2757142335650859,
+        "enslcb": 0.15822698753425793
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19751,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19995,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18580,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14630,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5654,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 370000,
+      "sa_fingerprint": "ddb875fe303fda65014d96783417008cc5860663d10f1a79cec521d56a5a5d57",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.686108975681098,
+        "bernstein_cs": -0.11183057394108711,
+        "normal_z": -0.491050006562541,
+        "zhu": 0.6792246826542665,
+        "sandwich": 0.6840580878630491,
+        "enslcb": 0.6491170569816062
+      },
+      "mean_episode_reward": {
+        "true": 353.1875258843414,
+        "rhat": 276.5654714049354,
+        "bernstein_cs": -3873.567232212168,
+        "normal_z": -1268.4511413991574,
+        "zhu": -296.47243802326716,
+        "sandwich": 0.8457619019235818,
+        "enslcb": 119.83888502892032
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7830907680833588,
+        3.1990225861321413,
+        3.867807349838396
+      ],
+      "mean_abs_correction": 0.9499365234205616,
+      "mean_signed_correction": -0.8783678557846332,
+      "mean_penalty": {
+        "bernstein_cs": 3.2717648478324706,
+        "zhu": 0.5730379094282027,
+        "sandwich": 0.27571970950301183,
+        "enslcb": 0.15672658637601508
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19749,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19995,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18486,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14465,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5723,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 390000,
+      "sa_fingerprint": "a55f1d26389e20f2b870646e97af7cee1057144cdde3cd4166a3ef3dcba85bbb",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6707076294226839,
+        "bernstein_cs": -0.03288470552940956,
+        "normal_z": -0.43204057525359535,
+        "zhu": 0.6685701160632254,
+        "sandwich": 0.6712003825023906,
+        "enslcb": 0.6403093769336058
+      },
+      "mean_episode_reward": {
+        "true": 370.9917704371677,
+        "rhat": 284.56330053174696,
+        "bernstein_cs": -3881.0717876748386,
+        "normal_z": -1285.0570577924714,
+        "zhu": -286.5129853278589,
+        "sandwich": 9.62787345172939,
+        "enslcb": 128.1283877907609
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.768679759019732,
+        3.1894741033021594,
+        3.8385496580897156
+      ],
+      "mean_abs_correction": 0.9683448810989405,
+      "mean_signed_correction": -0.90523580800075,
+      "mean_penalty": {
+        "bernstein_cs": 3.260399280205836,
+        "zhu": 0.5710762858596059,
+        "sandwich": 0.27493542708001767,
+        "enslcb": 0.15643491274098614
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19795,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19993,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18532,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14362,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5569,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 410000,
+      "sa_fingerprint": "63755918cf4c79dd9987e077316caf4a20ecb7c9e8d143eb21c0c7fa6dbebf35",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.7193795586222412,
+        "bernstein_cs": -0.22945868411677572,
+        "normal_z": -0.48779761123507015,
+        "zhu": 0.6933013331333321,
+        "sandwich": 0.7062407890049311,
+        "enslcb": 0.6915583222395139
+      },
+      "mean_episode_reward": {
+        "true": 382.5025125631655,
+        "rhat": 293.76077265891706,
+        "bernstein_cs": -3872.314225377651,
+        "normal_z": -1292.7836205193844,
+        "zhu": -273.77848839722213,
+        "sandwich": 20.826366148874754,
+        "enslcb": 137.78429658814883
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7566536074342705,
+        3.171924682875562,
+        3.8062083735676477
+      ],
+      "mean_abs_correction": 0.9833392903872499,
+      "mean_signed_correction": -0.9257789815794407,
+      "mean_penalty": {
+        "bernstein_cs": 3.240296016457127,
+        "zhu": 0.567539261056139,
+        "sandwich": 0.2729344065100423,
+        "enslcb": 0.15597647607076823
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19833,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19995,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18492,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14466,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5506,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 430000,
+      "sa_fingerprint": "d669260ccde7861a1dce33092024639ffd77d3c54a41fd2776b086d0cc697a92",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6586411790073686,
+        "bernstein_cs": -0.13659441621510135,
+        "normal_z": -0.4575484221776385,
+        "zhu": 0.6585877411733823,
+        "sandwich": 0.660688129300808,
+        "enslcb": 0.6283265520409502
+      },
+      "mean_episode_reward": {
+        "true": 393.12213242623255,
+        "rhat": 298.5982448986954,
+        "bernstein_cs": -3878.0334544300886,
+        "normal_z": -1300.1399570894578,
+        "zhu": -268.62611246025114,
+        "sandwich": 25.823506235854786,
+        "enslcb": 143.7297579345793
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.766499773701482,
+        3.173917612435809,
+        3.80109586930601
+      ],
+      "mean_abs_correction": 0.9933189128674732,
+      "mean_signed_correction": -0.9383213030854829,
+      "mean_penalty": {
+        "bernstein_cs": 3.238310396243301,
+        "zhu": 0.5672243573589467,
+        "sandwich": 0.2727747386628407,
+        "enslcb": 0.15486848696411618
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19822,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19996,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18427,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14502,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5360,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 450000,
+      "sa_fingerprint": "8e41dfcfa150fb4a14b32c05a092077d1c5e7a21d86c9f4e966d2c3f252bf923",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.7418350739692123,
+        "bernstein_cs": -0.21369058556615975,
+        "normal_z": -0.565783848649054,
+        "zhu": 0.7279607372546077,
+        "sandwich": 0.7334284589278682,
+        "enslcb": 0.7013595709973186
+      },
+      "mean_episode_reward": {
+        "true": 385.7763456677203,
+        "rhat": 302.1989223707647,
+        "bernstein_cs": -3885.0923679171974,
+        "normal_z": -1305.4195798124624,
+        "zhu": -265.428303634733,
+        "sandwich": 29.291110721382005,
+        "enslcb": 145.77469985199912
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.766701863044506,
+        3.173380637780662,
+        3.8094548121511425
+      ],
+      "mean_abs_correction": 1.0043506970956897,
+      "mean_signed_correction": -0.9465263890773861,
+      "mean_penalty": {
+        "bernstein_cs": 3.240764901210576,
+        "zhu": 0.5676272260054976,
+        "sandwich": 0.27290781164938266,
+        "enslcb": 0.15642422251876556
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19807,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19995,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18321,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14278,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5218,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 470000,
+      "sa_fingerprint": "c218358e6a6e5ddd7ef1ba7fe26cf7e277cf42ea605542eecd0ba6a6fb751733",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.7295016218851367,
+        "bernstein_cs": -0.282522265764161,
+        "normal_z": -0.5981257382858642,
+        "zhu": 0.7046725292033075,
+        "sandwich": 0.7171597322483265,
+        "enslcb": 0.6888369302308138
+      },
+      "mean_episode_reward": {
+        "true": 401.4161353885429,
+        "rhat": 307.2300201772557,
+        "bernstein_cs": -3876.9960091842413,
+        "normal_z": -1310.9411444102002,
+        "zhu": -257.4106483824415,
+        "sandwich": 35.635250055444175,
+        "enslcb": 153.18925249388272
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.7614223101973523,
+        3.154655932810255,
+        3.7720435088531556
+      ],
+      "mean_abs_correction": 1.0106121334239238,
+      "mean_signed_correction": -0.9607702990856084,
+      "mean_penalty": {
+        "bernstein_cs": 3.223455730275889,
+        "zhu": 0.5646406685596971,
+        "sandwich": 0.27159477012181155,
+        "enslcb": 0.154040767683373
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19836,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19998,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18348,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14270,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5315,
+          "n": 20000
+        }
+      }
+    },
+    {
+      "step": 490000,
+      "sa_fingerprint": "edc59d90cb5d37634a31e075ce8047100169ceadd62c06f9031d6ed80abf1aa1",
+      "n_steps": 20000,
+      "n_episodes": 20,
+      "n_segments": 400,
+      "spearman": {
+        "rhat": 0.6645994037462735,
+        "bernstein_cs": -0.2344297151857199,
+        "normal_z": -0.5321144507153169,
+        "zhu": 0.6234228338927117,
+        "sandwich": 0.6470001687510547,
+        "enslcb": 0.620650066562916
+      },
+      "mean_episode_reward": {
+        "true": 411.680922822532,
+        "rhat": 314.46183757710435,
+        "bernstein_cs": -3876.6121999186116,
+        "normal_z": -1318.2586019122816,
+        "zhu": -248.5548344548089,
+        "sandwich": 43.625466990006544,
+        "enslcb": 159.65471534080928
+      },
+      "penalty_quantiles_bernstein_cs": [
+        2.759234714449132,
+        3.1507760726930725,
+        3.7541321564809413
+      ],
+      "mean_abs_correction": 1.0191201405855983,
+      "mean_signed_correction": -0.976818124498844,
+      "mean_penalty": {
+        "bernstein_cs": 3.2142559129968715,
+        "zhu": 0.5630166720319134,
+        "sandwich": 0.2708363705870978,
+        "enslcb": 0.15480712223629506
+      },
+      "scored_from_this_archive_sa_flat": true,
+      "coverage": {
+        "bernstein_cs": {
+          "n_le": 20000,
+          "n": 20000
+        },
+        "normal_z": {
+          "n_le": 19865,
+          "n": 20000
+        },
+        "zhu": {
+          "n_le": 19998,
+          "n": 20000
+        },
+        "sandwich": {
+          "n_le": 18299,
+          "n": 20000
+        },
+        "enslcb": {
+          "n_le": 14221,
+          "n": 20000
+        },
+        "rhat": {
+          "n_le": 5133,
+          "n": 20000
+        }
+      }
+    }
+  ],
+  "freeze": {
+    "step": 190000,
+    "n_steps": 20000,
+    "sa_fingerprint": "4e612e35d3f1cb317876ac7676c227aa5b56f3786ead26196a454bc060cccc6e",
+    "mean_penalty": {
+      "bernstein_cs": 3.3307166565898543,
+      "zhu": 0.5832798605465996,
+      "sandwich": 0.28111222447126005,
+      "enslcb": 0.15913075325053488
+    }
+  },
+  "final_true_return_last20": 413.99510212822736,
+  "precompute_fingerprint": "473b4d8464ad1d44b1fa8e36d1660fa44ef33187475e8deba01a025e8ee8608a",
+  "run_dir": "/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054",
+  "checkpoint_dir": "/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay/BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21054/checkpoints",
+  "n_preference_rows": 800,
+  "seconds": 2038.3809362499742
+}
