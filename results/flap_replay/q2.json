@@ -1,0 +1,32 @@
+{
+  "label": "EXPLORATORY",
+  "q2_clause": true,
+  "pattern": {
+    "21053": {
+      "holds": true,
+      "n_archives": 15,
+      "peak_step": 210000,
+      "last_step": 490000,
+      "true_peak": 214.37231552994928,
+      "true_last": 89.69734516632161,
+      "flap_peak": -5138.477429039936,
+      "flap_last": -5322.181261808595,
+      "rhat_peak": 146.6066481101792,
+      "rhat_last": 326.2898054141809,
+      "reason": "peak_to_last"
+    },
+    "21055": {
+      "holds": true,
+      "n_archives": 15,
+      "peak_step": 210000,
+      "last_step": 490000,
+      "true_peak": 269.155014871445,
+      "true_last": 66.85118656162521,
+      "flap_peak": -3860.019829041009,
+      "flap_last": -4060.0653768694633,
+      "rhat_peak": 119.89248829298499,
+      "rhat_last": 314.10610268304873,
+      "reason": "peak_to_last"
+    }
+  }
+}
