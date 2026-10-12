@@ -1,59 +1,7 @@
-# FLAP replay pause
+# FLAP replay stop
 
-Paused on `flap-replay` at the worktree `/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay`. `results/flap_replay/PLAN.md` is still commit `260c4ef` and was not edited. Every file below is labeled EXPLORATORY in its JSON. Do not commit the untracked symlink `BPref/exp`.
+Stage A is committed on `flap-replay`. `results/flap_replay/PLAN.md` remains commit `260c4ef` and was not edited. The aggregate is `results/flap_replay/summary.json`. The prose is `results/flap_replay/REPORT.md`, rendered from that file. Every record is labeled EXPLORATORY. Do not commit the symlink `BPref/exp`.
 
-The driver writes `results/flap_replay/runs/<family>_seed<seed>.json` only after `run_seed` returns. A killed process therefore leaves no partial JSON.
+The pass rule in the summary is false, so families btmatched, beta025, oracle, planb_control, and planb_rime were not started. P7, P8, and P10 compute does not start. Amendment 2 is unscored. The isotropic caveat in the summary waits on that verdict.
 
-## Completed
-
-| Family | Seed | File | Commit | `seconds` |
-| --- | --- | --- | --- | --- |
-| stoc_mistake | 21051 | `results/flap_replay/runs/stoc_mistake_seed21051.json` | `6386cfb` | 483.8460861670319 |
-| stoc_mistake | 21052 | `results/flap_replay/runs/stoc_mistake_seed21052.json` | `0296143` | 2074.8882092919666 |
-| stoc_mistake | 21053 | `results/flap_replay/runs/stoc_mistake_seed21053.json` | `634c18a` | 2076.7759719159803 |
-| stoc_mistake | 21054 | `results/flap_replay/runs/stoc_mistake_seed21054.json` | `4648244` | 2038.3809362499742 |
-| stoc_mistake | 21055 | `results/flap_replay/runs/stoc_mistake_seed21055.json` | `7602b1a` | 344.5427198749967 |
-| stoc_mistake | 21056 | `results/flap_replay/runs/stoc_mistake_seed21056.json` | `7602b1a` | 350.5204779999913 |
-| stoc_mistake | 21057 | `results/flap_replay/runs/stoc_mistake_seed21057.json` | `7602b1a` | 348.81813295802567 |
-| stoc_mistake | 21058 | `results/flap_replay/runs/stoc_mistake_seed21058.json` | `6daaba4` | 392.7656176669989 |
-
-Each process exited 0 and the JSON parses. Each file has 15 archives. Seed 21051 ran alone with `--threads 8`. Seeds 21052, 21053, and 21054 ran together with `--threads 2`. Seeds 21055–21058 ran one at a time with `--threads 8`.
-
-The one-at-a-time queue was stopped after seed 21058 returned. It had not started seed 21059. No partial file exists for 21059 or later.
-
-## Remaining
-
-Family (a), still required. One command per seed, from the worktree root, after `BPref/exp` points at the data checkout:
-
-```bash
-cd "/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay"
-ln -sfn "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp" BPref/exp
-
-python3 tools/flap_replay.py run --family stoc_mistake --seed 21059 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21059.json
-python3 tools/flap_replay.py run --family stoc_mistake --seed 21060 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21060.json
-
-python3 tools/flap_replay.py run --family phase1 --seed 12348 --threads 8 --out results/flap_replay/runs/phase1_seed12348.json
-python3 tools/flap_replay.py run --family phase1 --seed 20011 --threads 8 --out results/flap_replay/runs/phase1_seed20011.json
-python3 tools/flap_replay.py run --family phase1 --seed 20012 --threads 8 --out results/flap_replay/runs/phase1_seed20012.json
-```
-
-Run one seed at a time. Commit each JSON on `flap-replay` before starting the next seed. Do not edit `PLAN.md`. Do not run `aggregate` or `report` until seeds 21051–21060 all have committed JSON. A missing Stoc Mistake seed makes the Q1 clause false.
-
-Families (b) and (c) stay unstarted. Start them only after (a) is committed and only if the pass rule can still be met.
-
-```bash
-python3 tools/flap_replay.py run --family btmatched --seed SEED --threads 8 --out results/flap_replay/runs/btmatched_seedSEED.json
-python3 tools/flap_replay.py run --family beta025 --seed SEED --threads 8 --out results/flap_replay/runs/beta025_seedSEED.json
-python3 tools/flap_replay.py run --family oracle --seed SEED --threads 8 --out results/flap_replay/runs/oracle_seedSEED.json
-python3 tools/flap_replay.py run --family planb_control --seed SEED --threads 8 --out results/flap_replay/runs/planb_control_seedSEED.json
-python3 tools/flap_replay.py run --family planb_rime --seed SEED --threads 8 --out results/flap_replay/runs/planb_rime_seedSEED.json
-```
-
-Replace `SEED` with one seed from the locked lists: btmatched 21061–21070, beta025 21071–21080, oracle 12345 20001 20002, planb_control 21104–21153, planb_rime 21154–21203. Plan B and RIME read the step-190000 file only. A seed that does not finish is a gap. It is not filled in.
-
-After the ten Stoc Mistake JSON files are committed:
-
-```bash
-python3 tools/flap_replay.py aggregate --run-dir results/flap_replay/runs --out-dir results/flap_replay
-python3 tools/flap_replay.py report --summary results/flap_replay/summary.json --out results/flap_replay/REPORT.md
-```
+Stoc Mistake seeds 21051–21060 and phase-1 seeds 12348, 20011, and 20012 each have a run file under `results/flap_replay/runs/`. Phase-1 seeds stay outside the Stoc average. Seed 12348 is not the collapsed seed of that rerun.
