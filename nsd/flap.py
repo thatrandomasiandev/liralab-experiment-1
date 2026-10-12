@@ -4,6 +4,9 @@
 The label-oriented difference is preferred segment minus the other one, and
 every hard label uses ``s_i = -1``. That product matches ``s_raw * Δ_raw``
 with ``s_raw = 1 - 2 y`` and ``Δ_raw = Σ_seg2 g - Σ_seg1 g``.
+
+``flap_reward`` without ``bound`` is the ``normal_z`` formula. The training
+config default is ``bernstein_cs``, which subtracts the ``B_max`` width.
 """
 
 from __future__ import annotations
@@ -18,6 +21,10 @@ import torch.nn.functional as F
 
 SIGN = -1.0
 Z_DEFAULT = 1.64
+ALPHA_DEFAULT = 0.05
+P_BMAX_MIN = 1e-3
+BOUND_NORMAL_Z = "normal_z"
+BOUND_BERNSTEIN_CS = "bernstein_cs"
 Q_CLIP = 1e-6
 EM_INIT = 0.1
 EM_MAX_ITER = 100
@@ -305,14 +312,78 @@ def quadratic_penalty(g: np.ndarray, matrix: np.ndarray) -> np.ndarray:
     return np.sqrt(np.maximum(quadratic_form(g, matrix), 0.0))
 
 
+def bound_name(bound: str) -> str:
+    """``bernstein_cs`` or ``normal_z``. Anything else is an error."""
+    name = str(bound)
+    if name not in {BOUND_NORMAL_Z, BOUND_BERNSTEIN_CS}:
+        raise ValueError(f"flap_bound must be bernstein_cs or normal_z, got {bound}")
+    return name
+
+
+def h_inv_norm(vectors: np.ndarray, h: np.ndarray) -> np.ndarray:
+    """``||u||_{H^{-1}} = sqrt(uᵀ H^{-1} u)`` per row. Negative roundoff is zero."""
+    mat = np.atleast_2d(np.asarray(vectors, dtype=np.float64))
+    solved = np.linalg.solve(np.asarray(h, dtype=np.float64), mat.T).T
+    raw = np.einsum("ij,ij->i", mat, solved)
+    return np.sqrt(np.maximum(raw, 0.0))
+
+
+def b_max_of(
+    delta: np.ndarray,
+    p: np.ndarray,
+    h: np.ndarray,
+    p_min: float = P_BMAX_MIN,
+) -> float:
+    """``max_{i : p_i >= p_min} ||Δ_i||_{H^{-1}}``. No such ``i`` gives 0."""
+    diff = np.asarray(delta, dtype=np.float64)
+    flip = np.asarray(p, dtype=np.float64).reshape(-1)
+    if diff.ndim != 2 or flip.shape[0] != diff.shape[0]:
+        raise ValueError("delta and p must share the pair axis")
+    mask = flip >= float(p_min)
+    if not np.any(mask):
+        return 0.0
+    return float(np.max(h_inv_norm(diff[mask], h)))
+
+
+def bernstein_width(
+    g: np.ndarray,
+    h: np.ndarray,
+    m: np.ndarray,
+    b_max: float,
+    alpha: float = ALPHA_DEFAULT,
+) -> np.ndarray:
+    """``t(x) = (B(x)/3) L + sqrt( (B(x) L / 3)^2 + 2 σ²(x) L )``.
+
+    ``L = log(1/α)`` is the natural logarithm, ``α = 0.05`` unless passed.
+    ``B(x) = ||g(x)||_{H^{-1}} B_max`` and ``σ²(x) = g(x)ᵀ M g(x)``.
+    """
+    rate = float(alpha)
+    if not 0.0 < rate < 1.0:
+        raise ValueError(f"alpha must lie in (0, 1), got {alpha}")
+    radius = float(b_max)
+    if radius < 0.0:
+        raise ValueError(f"B_max must be nonnegative, got {b_max}")
+    grad = np.atleast_2d(np.asarray(g, dtype=np.float64))
+    ell = float(np.log(1.0 / rate))
+    width_b = h_inv_norm(grad, h) * radius
+    sigma2 = np.maximum(quadratic_form(grad, m), 0.0)
+    half = width_b * ell / 3.0
+    return half + np.sqrt(half * half + 2.0 * sigma2 * ell)
+
+
 @dataclass(frozen=True)
 class MemberInfluence:
-    """Per-member matrices. ``M_sandwich`` uses in-sample residuals, not ``p``."""
+    """Per-member matrices. ``M_sandwich`` uses in-sample residuals, not ``p``.
+
+    ``B_max`` is the Bernstein range factor. It is 0 when the caller did not
+    compute it. ``precompute`` does not return it.
+    """
 
     H: np.ndarray
     v: np.ndarray
     M: np.ndarray
     M_sandwich: np.ndarray
+    B_max: float = 0.0
 
 
 def influence_bundle(
@@ -352,8 +423,9 @@ def influence_bundle(
         value=damping_value,
     )
     h, v, m = assemble(delta, q, flip[index], lam)
+    radius = b_max_of(delta, flip[index], h)
     m_s = sandwich_matrix(delta, class1_prob(s0, s1), hard_y, h)
-    return MemberInfluence(H=h, v=v, M=m, M_sandwich=m_s)
+    return MemberInfluence(H=h, v=v, M=m, M_sandwich=m_s, B_max=radius)
 
 
 def precompute(
@@ -381,6 +453,31 @@ def precompute(
     return state.H, state.v, state.M
 
 
+def precompute_bound(
+    pairs: tuple[np.ndarray, np.ndarray],
+    labels: np.ndarray,
+    p: np.ndarray,
+    model: nn.Module,
+    damping: str | float = "trace_frac",
+    *,
+    damping_frac: float = DAMPING_FRAC,
+    damping_floor: float = DAMPING_FLOOR,
+    damping_value: float = DAMPING_VALUE,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """``(H, v, M, B_max)``. ``precompute`` stays the 3-tuple."""
+    state = influence_bundle(
+        pairs,
+        labels,
+        p,
+        model,
+        damping,
+        damping_frac=damping_frac,
+        damping_floor=damping_floor,
+        damping_value=damping_value,
+    )
+    return state.H, state.v, state.M, float(state.B_max)
+
+
 def sandwich_matrix(
     delta: np.ndarray,
     q_class1: np.ndarray,
@@ -402,12 +499,28 @@ def flap_reward(
     v: np.ndarray,
     m: np.ndarray,
     z: float = Z_DEFAULT,
+    *,
+    bound: str = BOUND_NORMAL_Z,
+    h: np.ndarray | None = None,
+    b_max: float = 0.0,
+    alpha: float = ALPHA_DEFAULT,
 ) -> np.ndarray:
-    """``r̂ + gᵀ v − z sqrt(gᵀ M g)``."""
+    """Corrected reward. Omitted ``bound`` is ``normal_z``.
+
+    ``normal_z`` is ``r̂ + gᵀ v − z sqrt(gᵀ M g)``.
+    ``bernstein_cs`` is ``r̂ + gᵀ v − t(x)`` from ``bernstein_width``.
+    The yaml training default is ``bernstein_cs``. This default is not.
+    """
     reward = forward_reward(model, x)
     grad = last_layer_grad(model, x)
     shift = grad @ np.asarray(v, dtype=np.float64)
-    return reward + shift - float(z) * quadratic_penalty(grad, m)
+    name = bound_name(bound)
+    if name == BOUND_NORMAL_Z:
+        return reward + shift - float(z) * quadratic_penalty(grad, m)
+    if h is None:
+        raise ValueError("bernstein_cs needs H")
+    width = bernstein_width(grad, h, m, b_max, alpha)
+    return reward + shift - width
 
 
 def zhu_reward(
@@ -454,11 +567,18 @@ def ensemble_corrected_reward(
     x: np.ndarray | torch.Tensor,
     z: float = Z_DEFAULT,
     comparator: str = "none",
+    *,
+    bound: str = BOUND_NORMAL_Z,
+    alpha: float = ALPHA_DEFAULT,
 ) -> np.ndarray:
-    """Mean of per-member corrected rewards. ENSLCB is defined on the raw ensemble."""
+    """Mean of per-member corrected rewards. ENSLCB is defined on the raw ensemble.
+
+    ``bound`` applies only when the comparator is FLAP. Omitted, it is ``normal_z``.
+    """
     if len(models) == 0:
         raise ValueError("the reward ensemble is empty")
     kind = str(comparator)
+    name = bound_name(bound)
     if kind == "enslcb":
         return enslcb_reward(models, x, z)
     if len(states) != len(models):
@@ -466,7 +586,19 @@ def ensemble_corrected_reward(
     parts: list[np.ndarray] = []
     for model, state in zip(models, states):
         if kind in {"none", "flap"}:
-            parts.append(flap_reward(model, x, state.v, state.M, z))
+            parts.append(
+                flap_reward(
+                    model,
+                    x,
+                    state.v,
+                    state.M,
+                    z,
+                    bound=name,
+                    h=state.H,
+                    b_max=state.B_max,
+                    alpha=alpha,
+                )
+            )
         elif kind == "zhu":
             parts.append(zhu_reward(model, x, state.H, z))
         elif kind == "sandwich":
@@ -484,13 +616,23 @@ def ensemble_flap_penalty(
     states: list[MemberInfluence] | tuple[MemberInfluence, ...],
     x: np.ndarray | torch.Tensor,
     z: float = Z_DEFAULT,
+    *,
+    bound: str = BOUND_NORMAL_Z,
+    alpha: float = ALPHA_DEFAULT,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """FLAP penalty and uncorrected ensemble-mean reward, both shape ``(n,)``."""
+    """FLAP penalty and uncorrected ensemble-mean reward, both shape ``(n,)``.
+
+    Omitted ``bound`` is ``z`` times the square root. ``bernstein_cs`` uses ``t(x)``.
+    """
+    name = bound_name(bound)
     penalties = []
     raw = []
     for model, state in zip(models, states):
         grad = last_layer_grad(model, x)
-        penalties.append(float(z) * quadratic_penalty(grad, state.M))
+        if name == BOUND_BERNSTEIN_CS:
+            penalties.append(bernstein_width(grad, state.H, state.M, state.B_max, alpha))
+        else:
+            penalties.append(float(z) * quadratic_penalty(grad, state.M))
         raw.append(forward_reward(model, x))
     return np.mean(np.stack(penalties, axis=0), axis=0), np.mean(np.stack(raw, axis=0), axis=0)
 

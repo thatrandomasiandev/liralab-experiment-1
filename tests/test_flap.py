@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import ast
+from pathlib import Path
+
 import numpy as np
 import pytest
 import torch
@@ -13,16 +16,20 @@ from nsd.flap import (
     Z_DEFAULT,
     assemble,
     assign_folds,
+    b_max_of,
+    bernstein_width,
     em_flip_rate,
     enslcb_reward,
     explicit_label_sum,
     flap_reward,
     forward_reward,
+    h_inv_norm,
     kfold_flip_posterior,
     lambda_from_rule,
     last_layer_grad,
     oriented_delta,
     precompute,
+    precompute_bound,
     quadratic_penalty,
     sandwich_matrix,
     sandwich_reward,
@@ -316,6 +323,101 @@ def test_last_layer_grad_includes_tanh():
         model[0].weight.sub_(step)
     base = forward_reward(model, x)
     np.testing.assert_allclose(moved - base, g[:, 0] * step, atol=1e-8)
+
+
+def test_bernstein_width_matches_a_hand_calculation():
+    """Pin r_FLAP_B. L is the natural log. Omitted bound stays on z."""
+    alpha = 0.05
+    ell = float(np.log(1.0 / alpha))
+    b_of_x = 3.0
+    sigma2 = 1.0
+    t = (b_of_x / 3.0) * ell + np.sqrt((b_of_x * ell / 3.0) ** 2 + 2.0 * sigma2 * ell)
+    layer = _zero_linear()
+    with torch.no_grad():
+        layer.weight.copy_(torch.tensor([[0.5]], dtype=torch.float64))
+    # H = 4 so H^{-1} = 1/4. g = 2, so ||g||_{H^{-1}} = 1 and B(x) = 1 * B_max.
+    h = np.array([[4.0]])
+    m = np.array([[0.25]])
+    v = np.array([0.1])
+    x = np.array([[2.0]])
+    g = last_layer_grad(layer, x)
+    assert float(h_inv_norm(g, h)[0]) == pytest.approx(1.0, abs=1e-12)
+    assert float(quadratic_penalty(g, m)[0] ** 2) == pytest.approx(sigma2, abs=1e-12)
+    got = flap_reward(
+        layer, x, v, m, bound="bernstein_cs", h=h, b_max=b_of_x, alpha=alpha
+    )
+    r_hat = float(forward_reward(layer, x)[0])
+    assert r_hat == pytest.approx(1.0, abs=1e-12)
+    assert got[0] == pytest.approx(r_hat + 0.2 - t, abs=1e-12)
+    direct = bernstein_width(g, h, m, b_of_x, alpha)
+    assert float(direct[0]) == pytest.approx(t, abs=1e-12)
+    z_only = flap_reward(layer, x, v, m, z=Z_DEFAULT)
+    assert z_only[0] == pytest.approx(r_hat + 0.2 - Z_DEFAULT * np.sqrt(sigma2), abs=1e-12)
+    assert abs(float(z_only[0] - got[0])) > 1e-3
+    # B_max = 0 leaves the variance term: t = sqrt(2 σ² L).
+    t_floor = np.sqrt(2.0 * sigma2 * ell)
+    floor = flap_reward(layer, x, v, m, bound="bernstein_cs", h=h, b_max=0.0, alpha=alpha)
+    assert floor[0] == pytest.approx(r_hat + 0.2 - t_floor, abs=1e-12)
+
+
+def test_b_max_matches_the_brute_force_max_above_one_thousandth():
+    layer = _zero_linear()
+    with torch.no_grad():
+        layer.weight.copy_(torch.tensor([[0.5]], dtype=torch.float64))
+    # Label 0 orients Δ as seg1 − seg2. The first row is the long one and
+    # sits under the floor, so it must not win the max.
+    seg1 = np.array([[0.0], [0.0], [0.0]])
+    seg2 = np.array([[8.0], [1.0], [3.0]])
+    labels = np.array([0, 0, 0])
+    p = np.array([1e-4, 0.2, 5e-4])
+    h, _v, _m, radius = precompute_bound((seg1, seg2), labels, p, layer, damping=1e-2)
+    g0 = last_layer_grad(layer, seg1)
+    g1 = last_layer_grad(layer, seg2)
+    delta = oriented_delta(g0, g1, labels)
+    kept = []
+    dropped = []
+    for index in range(delta.shape[0]):
+        row = delta[index]
+        norm = float(np.sqrt(max(float(row @ np.linalg.solve(h, row)), 0.0)))
+        if p[index] >= 1e-3:
+            kept.append(norm)
+        else:
+            dropped.append(norm)
+    assert kept
+    assert dropped
+    assert max(dropped) > max(kept)
+    assert radius == pytest.approx(max(kept), abs=1e-12)
+    assert b_max_of(delta, p, h) == pytest.approx(max(kept), abs=1e-12)
+    # precompute itself stays a 3-tuple.
+    triple = precompute((seg1, seg2), labels, p, layer, damping=1e-2)
+    assert len(triple) == 3
+    quiet = np.array([1e-4, 1e-5, 1e-6])
+    assert b_max_of(delta, quiet, h) == 0.0
+
+
+def _call_attr(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        return node.func.attr
+    return None
+
+
+def test_flap_refresh_sits_outside_the_reward_epoch_loop():
+    path = Path(__file__).resolve().parents[1] / "BPref" / "train_PEBBLE.py"
+    tree = ast.parse(path.read_text())
+    learn = None
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef) or node.name != "Workspace":
+            continue
+        for item in node.body:
+            if isinstance(item, ast.FunctionDef) and item.name == "learn_reward":
+                learn = item
+    assert learn is not None
+    inside_loop = []
+    for loop in (node for node in ast.walk(learn) if isinstance(node, ast.For)):
+        inside_loop.extend(call for call in ast.walk(loop) if _call_attr(call) == "refresh_flap")
+    assert inside_loop == []
+    calls = [node for node in ast.walk(learn) if _call_attr(node) == "refresh_flap"]
+    assert len(calls) == 1
 
 
 def test_damping_rule_matches_the_spec_numbers():
