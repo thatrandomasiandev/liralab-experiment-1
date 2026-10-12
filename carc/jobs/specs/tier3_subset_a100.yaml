@@ -1,0 +1,15 @@
+outfile: tier3_subset_a100.job
+job_name: tier3_subset
+log_stem: tier3-subset
+gpu: a100
+header_comment: |
+  # Tier 3 best-of-n, 1% subset, after the P5 pass rule.
+  # Wall clock and memory below come from make_job.py defaults, not from a timing.
+  #SBATCH --constraint=a100-80gb
+body: |
+  cd "${ROOT}"
+  WEIGHTS_DIR="${TIER3_WEIGHTS_DIR:-${ROOT}/tier3/weights}"
+  /usr/bin/time -p python -m tier3.run_subset --stage generation --fraction 0.01 --weights-dir "${WEIGHTS_DIR}" --execute
+  /usr/bin/time -p python -m tier3.run_subset --stage gold_scoring --fraction 0.01 --weights-dir "${WEIGHTS_DIR}" --execute
+  /usr/bin/time -p python -m tier3.run_subset --stage proxy_training --fraction 0.01 --weights-dir "${WEIGHTS_DIR}" --execute
+  /usr/bin/time -p python -m tier3.run_subset --stage fold_refits --fraction 0.01 --weights-dir "${WEIGHTS_DIR}" --execute

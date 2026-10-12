@@ -1,0 +1,14 @@
+{
+  "measured": false,
+  "kind": "unmeasured",
+  "subset_fraction": 0.01,
+  "hardware": "A100-80GB",
+  "stages": {
+    "generation": {"elapsed_sec": null, "a100_hours": null},
+    "gold_scoring": {"elapsed_sec": null, "a100_hours": null},
+    "proxy_training": {"elapsed_sec": null, "a100_hours": null},
+    "fold_refits": {"elapsed_sec": null, "a100_hours": null}
+  },
+  "full_a100_hours": null,
+  "note": "No timing has been run. Fill elapsed_sec only from /usr/bin/time -p on the 1% subset."
+}
