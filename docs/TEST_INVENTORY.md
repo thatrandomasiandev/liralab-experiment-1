@@ -40,6 +40,9 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | Probe secondary helpers | `results/probe_*` | | | | | | `test_nullspace_*` (amendment5, per_member, secondary, toy) |
 | RIME thresholds, β, warmup, KL stats, warm-start loss | `nsd.rime` | ✓ | | | ✓ | | `test_rime` (hand values; planted flips fire; clean buffer does not) |
 | `rime=false` vs PEBBLE at 4d5ba58 | `tools/rime_false_differential.py` | | ✓ | | | | short CPU pair; `duration` is wall-clock and excluded |
+| `last_layer_grad`, `assemble`, `flap_reward`, `zhu_reward`, `sandwich_reward`, `enslcb_reward` | `nsd.flap` | ✓ | ✓ | ✓ | | | `test_flap`: Newton step vs Section 1.4; explicit sum; `p=0`; R6; hypothesis penalty and PSD |
+| `assign_folds`, `em_flip_rate`, `kfold_flip_posterior` | `nsd.flap` | ✓ | | ✓ | | | fold coverage; EM vs empirical flip rate; generator state restored |
+| `lambda_from_rule` | `nsd.flap` | ✓ | | | | | `trace_frac` on `diag(2, 0)` is `10⁻³`; zero trace uses the floor |
 
 ## Counts
 
