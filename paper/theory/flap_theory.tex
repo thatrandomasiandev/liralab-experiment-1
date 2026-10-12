@@ -32,7 +32,7 @@
 
 \title{Flip-aware pessimism: influence, coverage, and the comparators}
 \author{LIRALab Experiment 1 --- Theory}
-\date{2026-10-11}
+\date{2026-10-12}
 
 \input{flap_toy_generated.tex}
 
@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-Eight statements about a pessimistic reward built from per-label flip
+Nine statements about a pessimistic reward built from per-label flip
 influences of a ridge Bradley--Terry model.
 Reversing label \(i\) changes the reward at \(x\), to one Newton step, by
 \(d_i(x)=s_i\,\varphi(x)^\top H^{-1}\Delta_i\) with \(s_i=1-2y_i\).
@@ -50,6 +50,13 @@ third-derivative bound.
 With influences held fixed, a Bernstein tail is a finite-sample lower
 bound.
 The normal multiplier \(z=1.64\) is not.
+Replacing the per-label range by
+\(B(x)=\lVert g(x)\rVert_{H^{-1}} B_{\max}\), with \(B_{\max}\) one
+precomputed scalar, keeps a Bernstein lower bound and costs two
+quadratic forms at query time.
+That scalar is valid only when every label whose flip probability is
+below \(10^{-3}\) is no larger, in the \(H^{-1}\) norm, than the labels
+that define it.
 On 4000 redraws its coverage is \FlapCovEqN\ when influences are equal,
 \FlapCovSkN\ when one influence is rare and negative, and \FlapCovFitN\
 on influences taken from a fitted model.
@@ -61,6 +68,12 @@ In-sample squared residuals underweight a memorized flip.
 A ridge-linear ensemble trained to convergence on one label vector has
 prediction standard deviation below \(10^{-12}\), while a single flip
 influence on the same queries reaches \FlapHerdInf.
+That zero is the uniqueness of a strictly convex fit.
+It is not evidence about neural ensembles.
+Coste, Anwar, Kirk, and Krueger still remove best-of-\(n\)
+overoptimization with worst-case and uncertainty-weighted ensembles
+under the \(25\%\) label noise they add to the Gao--Schulman--Hilton
+setup.
 Zhu's elliptical bonus is the case \(p_i=q_i\), zero ridge, and no mean
 correction.
 A query costs a \(d\times d\) quadratic form.
@@ -108,9 +121,11 @@ A memorized logistic residual collapses for a different reason, and a
 \(K\)-fold probability tracks leave-one-out at rate \(O(1/K)\) only while
 weights stay bounded away from zero. \\
 R5 Ensembles &
-Convex consequence \NEW\ as a statement. &
-A strictly convex ridge fit does not depend on initialization, so a
-converged ensemble's standard deviation does not grow with flip influence. \\
+Convexity artifact \NEW. Not a neural-ensemble result. &
+A strictly convex ridge fit has one minimizer, so a converged ensemble
+on shared labels has prediction standard deviation zero.
+Coste et al.\ still remove best-of-\(n\) overoptimization with worst-case
+and uncertainty-weighted ensembles under \(25\%\) label noise. \\
 R6 Zhu &
 Reduction \NEW. Elliptical bonus \KNOWN. &
 \(M\) equals the Zhu matrix when \(p_i=q_i\) and the ridge is zero.
@@ -124,6 +139,12 @@ R8 Segments &
 Triangle inequality \KNOWN. Reading \NEW. &
 The summed per-step penalty upper-bounds the segment penalty and does
 not identify a split of the segment. \\
+R9 Radius &
+\NEW. &
+Bernstein at range \(\lVert g\rVert_{H^{-1}} B_{\max}\), one scalar.
+Coverage needs every label with \(p_i<10^{-3}\) to be no larger in that
+norm.
+The query is two quadratic forms. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -274,6 +295,7 @@ The median Euclidean error is \FlapROneMedErr\ and the maximum is
 \FlapROneMaxErr, against a maximum bound of \FlapROneBound.
 
 \section{R2: when the lower bound holds}
+\label{sec:r2}
 Fix \(x\) and write \(d_i=d_i(x)\).
 Let \(F_i\) be the indicator that label \(i\) is flipped, and define the
 first-order clean reward
@@ -319,6 +341,33 @@ For every \(t>0\),
 This is Bernstein's inequality \cite{bernstein1924,boucheron2013}.
 \end{lemma}
 
+\begin{lemma}[Positive Bernstein root, \NEW]\label{lem:root}
+Fix \(\sigma\ge 0\), \(B\ge 0\), and \(L>0\).
+The quadratic equation
+\[
+t^2=2\bigl(\sigma^2+B t/3\bigr)L
+\]
+has one positive root when \((\sigma,B)\neq(0,0)\), and a double root at zero when both are zero.
+That nonnegative root is
+\[
+t=\frac{B L}{3}+\sqrt{\Bigl(\frac{B L}{3}\Bigr)^2+2\sigma^2 L}.
+\]
+\end{lemma}
+
+\begin{proof}
+Expand the equation to
+\(t^2-(2BL/3)t-2\sigma^2 L=0\).
+The discriminant is
+\((2BL/3)^2+8\sigma^2 L=4\bigl((BL/3)^2+2\sigma^2 L\bigr)\),
+so the roots are
+\[
+\frac{BL}{3}\pm\sqrt{\Bigl(\frac{BL}{3}\Bigr)^2+2\sigma^2 L}.
+\]
+Their product equals \(-2\sigma^2 L\le 0\), so one root is nonnegative and the other is nonpositive.
+The nonnegative root is the one with the plus sign.
+Substituting it back makes the Bernstein exponent equal to \(L\).
+\end{proof}
+
 \begin{proposition}[Bernstein multiplier, \NEW]\label{prop:r2}
 Assume \ref{ass:flips} and \ref{ass:frozen}, and \(p_i=\pi_i\).
 Set \(X_i=(F_i-p_i)d_i\) and
@@ -345,7 +394,8 @@ For \(\alpha=0.05\) that floor is \(2.448\), not \(1.64\).
 The event \(r_{\mathrm{FLAP}}(x)\le \bar r_1(x)\) is
 \(\sum_i X_i\ge -t(x)\).
 Lemma~\ref{lem:bernstein} bounds the complementary probability by
-\(\alpha\) at this \(t(x)\), which is the positive root of
+\(\alpha\) at this \(t(x)\).
+Lemma~\ref{lem:root} is the positive root of
 \(t^2=2(\sigma^2+M_x t/3)L\).
 The case \(\sigma=0\) forces every \(X_i=0\).
 \end{proof}
@@ -539,15 +589,16 @@ leave-one-out, on eight indices, is \FlapKTwo\ at \(K=2\), \FlapKFive\ at
 The gaps fall as \(K\) grows.
 That is consistent with the rate and is not an estimate of the constant.
 
-\section{R5: ensembles on one label vector}
-\begin{proposition}[Converged linear ensemble, \NEW\ as a statement]\label{prop:r5}
+\section{R5: a convexity artifact}
+\begin{proposition}[Converged ridge ensemble, \NEW\ as a statement]\label{prop:r5}
 Under Assumption~\ref{ass:bt} the loss is strictly convex, so it has one
 minimizer.
 Ensemble members that share the labels, the features, and \(\lambda\), and
 that are optimized to that minimizer, share \(\hat\theta\).
 Their prediction standard deviation at every \(x\) is zero.
-The flip influence \(d_i(x)\) does not appear in that standard deviation,
-and it need not be zero.
+That zero is a convexity artifact.
+It is not evidence about neural ensembles, and the flip influence
+\(d_i(x)\) does not appear in it.
 \end{proposition}
 
 \begin{proof}
@@ -579,10 +630,20 @@ penalty \(6.49\) and Spearman correlation \FlapSpENS\ with
 \(\hat r-r_{\theta^\star}\).
 That standard deviation is initialization, not flip influence.
 
-The statement stops at a strictly convex linear (or last-layer) fit on
-shared labels.
-Bootstrap samples that sometimes omit the flipped label, early stopping,
-and distinct modes of a nonconvex network are outside it.
+Coste, Anwar, Kirk, and Krueger train ensembles of reward models and
+optimize a worst-case objective and an uncertainty-weighted objective
+\cite{coste2024}.
+They write: ``We additionally extend the setup of Gao et al.\ (2023) to
+include \(25\%\) label noise.''
+The novelty check that records that sentence also records that, under
+that noise, those two objectives still removed best-of-\(n\)
+overoptimization.
+Proposition~\ref{prop:r5} does not say ensembles fail when labels are
+noisy.
+It says only that a strictly convex ridge fit on one shared label vector
+cannot express disagreement.
+Bootstrap samples that sometimes omit a label, early stopping, and
+distinct modes of a nonconvex network are outside it.
 
 \section{R6: Zhu's bonus as a special case}
 Zhu, Jordan, and Jiao penalize the linear reward by an elliptical bonus
@@ -698,6 +759,150 @@ In the toy the gap between the segment seminorm and the sum of four step
 seminorms is \FlapSegGap, and collapsing the same sum onto one step
 changes the summed penalty by \FlapSplitGap.
 
+\section{R9: a query-time Bernstein radius}
+\label{sec:r9}
+The radius in Proposition~\ref{prop:r2} reads every \(d_i(x)\).
+This section replaces that list by one scalar, at the price of a wider
+range and one extra assumption.
+Write \(\lVert v\rVert_{H^{-1}}=\sqrt{v^\top H^{-1}v}\).
+Assumption~\ref{ass:bt} gives \(H\succeq\lambda I\) with \(\lambda>0\), so
+\(H^{-1}\) is an inner product and the square root is a norm.
+Let \(b_i\in\{0,1\}\) be the flip indicator, the \(F_i\) of
+Section~\ref{sec:r2}.
+The centered sum is \(\sum_i(b_i-p_i)\,d_i(x)\).
+
+\begin{lemma}[Cauchy--Schwarz on a flip, \NEW]\label{lem:cs}
+Under Assumptions~\ref{ass:linear}--\ref{ass:bt},
+\[
+\lvert d_i(x)\rvert
+=\lvert g(x)^\top H^{-1}\Delta_i\rvert
+\le\lVert g(x)\rVert_{H^{-1}}\,\lVert\Delta_i\rVert_{H^{-1}}.
+\]
+The toy writes \(\varphi(x)\) for \(g(x)\).
+\end{lemma}
+
+\begin{proof}
+\(d_i(x)=s_i\,g(x)^\top H^{-1}\Delta_i\) and \(s_i^2=1\), so the absolute
+value drops \(s_i\).
+The displayed inequality is Cauchy--Schwarz in the inner product
+\(\langle u,w\rangle_{H^{-1}}=u^\top H^{-1}w\).
+\end{proof}
+
+\begin{definition}[Cheap range]\label{def:brange}
+Let \(\mathcal I=\{i:p_i\ge 10^{-3}\}\).
+When \(\mathcal I\) is nonempty, set
+\[
+B_{\max}=\max_{i\in\mathcal I}\lVert\Delta_i\rVert_{H^{-1}},
+\qquad
+B(x)=\lVert g(x)\rVert_{H^{-1}}\,B_{\max}.
+\]
+When \(\mathcal I\) is empty the max is undefined, and the coverage
+claim below is not made.
+\end{definition}
+
+\begin{proposition}[Query-time lower bound, \NEW]\label{prop:r9}
+Assume \ref{ass:flips}, \ref{ass:frozen}, and \(p_i=\pi_i\).
+Assume \(\mathcal I\) is nonempty.
+Assume in addition that every label with \(p_i<10^{-3}\) satisfies
+\(\lVert\Delta_i\rVert_{H^{-1}}\le B_{\max}\).
+If that extra assumption fails, \(|X_i|\) need not be at most \(B(x)\),
+Lemma~\ref{lem:bernstein} does not apply at this range, and the coverage
+claim does not hold.
+Fix \(\alpha=0.05\) and \(L=\log(1/\alpha)\).
+Set \(X_i=(b_i-p_i)\,d_i(x)\) and
+\[
+t(x)
+=\frac{B(x)\,L}{3}
++\sqrt{\Bigl(\frac{B(x)\,L}{3}\Bigr)^2+2\sigma^2(x)\,L},
+\]
+with \(\sigma^2(x)=g(x)^\top M g(x)\).
+Define
+\[
+r_{\mathrm{FLAP\_B}}(x)
+=\hat r(x)+g(x)^\top v-t(x).
+\]
+This subtracts \(t(x)\), not \(z\,\sigma(x)\).
+Then, to first order,
+\(\Prob\bigl(r_{\mathrm{FLAP\_B}}(x)\le\bar r_1(x)\bigr)\ge 1-\alpha\).
+The target is \(\bar r_1\), not the exact refit.
+\end{proposition}
+
+\begin{proof}
+\(|b_i-p_i|\le 1\) because \(b_i\in\{0,1\}\) and \(p_i\in[0,1]\).
+Therefore \(|X_i|\le|d_i(x)|\).
+The factor \(\max(p_i,1-p_i)\) in Proposition~\ref{prop:r2} is at most \(1\),
+so this range is the weaker one.
+Lemma~\ref{lem:cs} and the definition of \(B_{\max}\) give
+\(|d_i(x)|\le B(x)\) for every \(i\in\mathcal I\).
+The extra assumption gives the same bound for every \(i\notin\mathcal I\).
+Hence \(|X_i|\le B(x)\) for every \(i\), and only for those two reasons:
+the label has to sit under the max used in \(B(x)\), and
+\(|b_i-p_i|\) has to be at most \(1\).
+The variables are independent and mean zero under \(p_i=\pi_i\), with
+\(\sum_i\mathrm{Var}(X_i)=\sigma^2(x)\).
+Lemma~\ref{lem:root} is the positive root of
+\(t^2=2(\sigma^2(x)+B(x)\,t/3)L\), so Lemma~\ref{lem:bernstein} bounds
+\(\Prob(\sum_i X_i\le -t(x))\) by \(\alpha\).
+The event \(r_{\mathrm{FLAP\_B}}(x)\le\bar r_1(x)\) is
+\(\sum_i X_i\ge -t(x)\).
+\end{proof}
+
+\begin{proposition}[Query arithmetic, \KNOWN]\label{prop:r9cost}
+\(B_{\max}\) is one scalar.
+Forming \(\Delta_i^\top H^{-1}\Delta_i\) for each label with
+\(p_i\ge 10^{-3}\) is \(\Theta(d^2)\) per label and \(\Theta(nd^2)\) in total,
+which is the same order as the precompute in Proposition~\ref{prop:r7}.
+Only the max is stored.
+At a query, \(g^\top v\) is \(O(d)\), \(g^\top M g\) is \(\Theta(d^2)\), and
+\(g^\top H^{-1} g\) is \(\Theta(d^2)\).
+Then \(B(x)\) is that square root times the stored scalar, and \(t(x)\) is
+the closed form in Proposition~\ref{prop:r9}.
+The query is \(\Theta(d^2)\) and does not revisit the \(n\) labels.
+\end{proposition}
+
+\begin{proposition}[When the cheap radius has Zhu's shape, \NEW]\label{prop:collapse}
+Assume \(B_{\max}\) is finite and \(u(x)=\lVert g(x)\rVert_{H^{-1}}>0\).
+Write \(\kappa(x)=\sigma^2(x)/u(x)^2\) and \(B(x)=B_{\max}\,u(x)\).
+Then
+\[
+t(x)=u(x)\left(
+\frac{B_{\max} L}{3}
++\sqrt{\Bigl(\frac{B_{\max} L}{3}\Bigr)^2+2 L\,\kappa(x)}
+\right).
+\]
+The factor in parentheses depends on \(x\) only through \(\kappa(x)\).
+Call it \(\rho(x)\).
+It is the same number at every such \(x\) if and only if \(\kappa(x)\) is
+constant on those queries.
+A sufficient condition is \(M=c H^{-1}\).
+If in addition \(g(x)^\top v=0\), then
+\(r_{\mathrm{FLAP\_B}}(x)=\hat r(x)-\rho\,u(x)\) with that common
+\(\rho\), which is the Zhu reward displayed before
+Proposition~\ref{prop:r6}, at multiplier \(\rho\) instead of \(z\).
+Let \(a=B_{\max} L/3\) and \(s=2 L\kappa(x)\), and write \(\rho_\infty=2a\)
+for the limit \(\kappa\to 0\).
+The relative gap satisfies
+\[
+\frac{\rho(x)-\rho_\infty}{\rho_\infty}
+\le\frac{9}{2L}\cdot\frac{\sigma^2(x)}{B(x)^2}.
+\]
+Thus a small \(\sigma^2/B^2\) makes \(t(x)\) proportional to
+\(\lVert g(x)\rVert_{H^{-1}}\) even when \(\kappa\) is not constant.
+Both that proportionality and a mean correction near zero are required
+before \(r_{\mathrm{FLAP\_B}}\) is Zhu's shape.
+\end{proposition}
+
+\begin{proof}
+Substitute \(B(x)=B_{\max} u(x)\) and \(\sigma^2=\kappa u^2\) into
+Lemma~\ref{lem:root} and factor \(u(x)\).
+The factor is constant precisely when \(\kappa\) is constant.
+For the gap, \(\rho=a+\sqrt{a^2+s}\) and
+\(\sqrt{a^2+s}-a=s/(\sqrt{a^2+s}+a)\le s/(2a)\), so
+\((\rho-2a)/(2a)\le s/(4a^2)\).
+Then \(s/(4a^2)=(2L\kappa)/(4\cdot B_{\max}^2 L^2/9)=(9\kappa)/(2 B_{\max}^2 L)\),
+and \(\kappa/B_{\max}^2=\sigma^2/B(x)^2\).
+\end{proof}
+
 \section{Toy}
 \label{sec:toy}
 The script is \texttt{nsd/toy/flap\_toy.py}.
@@ -742,16 +947,33 @@ Proposition~\ref{prop:normal}.
 The skewed design is one coordinate \(d=-10\) with probability \(0.12\),
 plus five small coordinates.
 The normal bar there is the failure of \(z=1.64\).
-The fitted-influence coverage \FlapCovFitN\ is not on the figure; it sits
+The fitted-influence coverage \FlapCovFitN\ is not on the left panel; it sits
 between the two designs, at Lyapunov ratio \FlapLyapFit.
+On the same redraws the radius of Proposition~\ref{prop:r9} covers
+\FlapCovEqC, \FlapCovSkC, and \FlapCovFitC.
+The equal and skewed lists are embedded with \(H=1\) and
+\(\Delta_i=d_i\), so Cauchy--Schwarz holds with equality:
+\(\max_i\lvert d_i\rvert/B\) is \FlapCsEq\ and \FlapCsSk.
+The ratio of this \(t\) to the state-dependent Bernstein radius is
+\FlapRatEq\ and \FlapRatSk.
+The fitted probe uses that model's \(H\) and \(\Delta_i\).
+There the largest \(|d_i|\) is \FlapCsFit\ of \(B(x)\), and the same
+ratio of radii is \FlapRatFit.
+Every \(p_i\) in these three designs is at least \(0.12\), so the cutoff
+in Definition~\ref{def:brange} is idle.
+A separate draw puts \FlapFailN\ labels at probability \FlapFailP, below
+the cutoff, and leaves them out of \(B_{\max}\).
+Cheap coverage is \FlapFailCov.
+The ratio \(\max_i\lvert d_i\rvert/B\) is \FlapFailRatio.
+The state-dependent radius still covers \FlapFailState.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.78\textwidth]{figs/flap_r2_coverage.pdf}
-\caption{Coverage of \(\mu-z\sigma\) against \(\sum F_i d_i\).
-The dashed line is \(0.95\).
-Bernstein uses the state-dependent multiplier from
-Proposition~\ref{prop:r2}.}
+\includegraphics[width=0.92\textwidth]{figs/flap_r2_coverage.pdf}
+\caption{Left: coverage of \(\mu-z\sigma\), of the state-dependent
+Bernstein radius, and of \(r_{\mathrm{FLAP\_B}}\).
+Right: labels with \(p_i<10^{-3}\) left out of \(B_{\max}\).
+The dashed line is \(0.95\).}
 \label{fig:r2}
 \end{figure}
 
@@ -786,7 +1008,13 @@ Zhu's bonus selects safe, because the rare trajectory's penalty
 \FlapPenRareZ\ drives its score negative while the safe score stays
 positive.
 FLAP selects rare.
-Its penalty on one trap state is \FlapPenTrapF, against a sandwich
+The query-time score selects \FlapHandB, with true return \FlapHandTrueB.
+On the three states the largest \(|\varphi^\top v|/t\) is \FlapColTMean,
+the relative range of \(t/\lVert\varphi\rVert_{H^{-1}}\) is \FlapColTRho, and
+the largest \(\sigma^2/B^2\) is \FlapColTSig.
+Those quantities are not the corner in Proposition~\ref{prop:collapse},
+so this buffer is not claimed as a collapse onto Zhu.
+FLAP's penalty on one trap state is \FlapPenTrapF, against a sandwich
 penalty \FlapPenTrapS\ and a Zhu penalty \FlapPenTrapZ.
 The planted residual is \FlapResidTrap, so the sandwich has little
 residual weight to spend on that pair.
@@ -810,9 +1038,15 @@ The dashed line is the rare trajectory, the best of the three.}
 The same correlation on an isotropic Mistake cloud at \(\varepsilon=0.2\),
 without a planted pair, is negative for every method:
 \FlapSpFLAP\ for FLAP, \FlapSpZHU\ for Zhu, \FlapSpSAND\ for the sandwich,
-\FlapSpENS\ for the early-stopped ensemble.
-Best-of-eight selection on that cloud returns \FlapRetFLAP\ for every
-method, against an oracle trajectory return \FlapRetOracle.
+\FlapSpENS\ for the early-stopped ensemble, and \FlapSpB\ for
+\(r_{\mathrm{FLAP\_B}}\).
+Best-of-eight selection on that cloud returns \FlapRetFLAP\ for FLAP, Zhu,
+the sandwich, and the early-stopped ensemble, and \FlapRetB\ for the
+query-time score, against an oracle trajectory return \FlapRetOracle.
+On those queries the largest \(|\varphi^\top v|/t\) is \FlapColIMean, the
+relative range of \(t/\lVert\varphi\rVert_{H^{-1}}\) is \FlapColIRho, and the
+largest \(\sigma^2/B^2\) is \FlapColISig.
+Proposition~\ref{prop:collapse} does not apply to this cloud either.
 Spread-out flips plus an isotropic shift do not make the penalty track
 \(\theta^\star\) error, and they do not separate the selectors.
 The separation in Figure~\ref{fig:comp} comes from one flipped direction
@@ -861,6 +1095,20 @@ at least \(2.448\) for \(\alpha=0.05\) and is larger when one influence
 dominates.
 The toy coverage \FlapCovSkN\ is the counterexample for the normal
 multiplier.
+\item The query-time radius in Proposition~\ref{prop:r9} is a different
+guarantee.
+It needs every label with \(p_i<10^{-3}\) to satisfy
+\(\lVert\Delta_i\rVert_{H^{-1}}\le B_{\max}\).
+If that fails, \(|b_i-p_i|\le 1\) does not keep \(|X_i|\le B(x)\),
+Lemma~\ref{lem:bernstein} does not apply at \(B(x)\), and the coverage
+claim does not hold.
+The draw that omits those labels has cheap coverage \FlapFailCov.
+The three main coverage designs have no label below the cutoff.
+Cauchy--Schwarz remains loose when the clause holds: on the fitted probe
+\(\max_i|d_i|/B=\FlapCsFit\), and \(t\) is \FlapRatFit\ times the
+state-dependent radius.
+Proposition~\ref{prop:collapse} is the Zhu-shape condition.
+The trap states and the isotropic queries do not meet it.
 \item The coverage event is pointwise in \(x\).
 A uniform bound on a trajectory needs a union bound or a covering
 argument.
@@ -890,9 +1138,14 @@ The proved shrinkage by \(1-h_{ii}\) is Proposition~\ref{prop:ols}, a
 linear projection identity.
 The logistic fact used by the comparator is the small Pearson residual in
 Proposition~\ref{prop:memo}.
-\item Ensemble standard deviation fails to track flips only for members
-that reach the unique minimizer of a shared strictly convex loss.
-One Newton step from different initializations does not.
+\item The zero ensemble standard deviation in Proposition~\ref{prop:r5} is
+the uniqueness of a strictly convex ridge minimizer.
+It is not a result about neural ensembles.
+Coste, Anwar, Kirk, and Krueger still remove best-of-\(n\)
+overoptimization with worst-case and uncertainty-weighted ensembles under
+the \(25\%\) label noise in their extension of Gao et al.
+One Newton step from different initializations is outside the
+proposition, and it is not that label-noise result.
 \item The \(O(d^2)\) query cost treats \(\varphi(x)\) as already computed.
 Forming last-layer gradients of a network is extra work, and it is not
 counted in Proposition~\ref{prop:r7}.
@@ -907,6 +1160,12 @@ bound on the dependence.
 \end{enumerate}
 
 \begin{thebibliography}{9}
+\bibitem{coste2024}
+Thomas Coste, Usman Anwar, Robert Kirk, and David Krueger.
+\newblock Reward model ensembles help mitigate overoptimization.
+\newblock In \emph{International Conference on Learning Representations}, 2024.
+\newblock arXiv:2310.02743.
+
 \bibitem{jin2021}
 Ying Jin, Zhuoran Yang, and Zhaoran Wang.
 \newblock Is pessimism provably efficient for offline RL?
