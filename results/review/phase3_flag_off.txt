@@ -1,0 +1,7 @@
+command: python3 tools/baselines_false_differential.py --short
+parent: 31cf60288fa9f39edbda58bb1a635c76e023578b
+overrides: tools/rime_false_differential.py SHORT_OVERRIDES (30 steps)
+flags forced off when present: rime, oracle_filter, qpa, enslcb, mcp, flap
+stdout: identical
+exit_code: 0
+note: wiring check, not a 2000-step smoke. train.csv duration is excluded.
