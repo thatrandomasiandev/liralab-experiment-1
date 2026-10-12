@@ -41,11 +41,14 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | RIME thresholds, β, warmup, KL stats, warm-start loss | `nsd.rime` | ✓ | | | ✓ | | `test_rime` (hand values; planted flips fire; clean buffer does not) |
 | `rime=false` vs PEBBLE at 4d5ba58 | `tools/rime_false_differential.py` | | ✓ | | | | short CPU pair; `duration` is wall-clock and excluded |
 | `last_layer_grad`, `assemble`, `flap_reward`, `zhu_reward`, `sandwich_reward`, `enslcb_reward` | `nsd.flap` | ✓ | ✓ | ✓ | | | `test_flap`: Newton step vs Section 1.4; explicit sum; `p=0`; R6; hypothesis penalty and PSD |
+| `bernstein_width`, `b_max_of`, `precompute_bound` | `nsd.flap` | ✓ | | | | | hand `t(x)` at `α=0.05`; brute-force `B_max` over `p_i ≥ 10^{-3}`; omitted `bound` stays `normal_z` |
+| `learn_reward` refresh | `BPref/train_PEBBLE.py` | | | | ✓ | | `refresh_flap` once, outside the epoch loop; smoke writes one `flap_update_metrics.csv` row per step, with `rebuild_s` |
 | `assign_folds`, `em_flip_rate`, `kfold_flip_posterior` | `nsd.flap` | ✓ | | ✓ | | | fold coverage; EM vs empirical flip rate; generator state restored |
 | `lambda_from_rule` | `nsd.flap` | ✓ | | | | | `trace_frac` on `diag(2, 0)` is `10⁻³`; zero trace uses the floor |
 | `flap=false` vs parent `4802939` | `tools/flap_false_differential.py` | | ✓ | | | | short CPU pair; `duration` is wall-clock and excluded |
-| `flap=true` Walker smoke | `tests/test_flap_smoke.py` | | | | | ✓ | writes `flap_update_metrics.csv`; `ε̂` stays in `[0, 0.49]` |
+| `flap=true` Walker smoke | `tests/test_flap_smoke.py` | | | | | ✓ | writes one `flap_update_metrics.csv` row per step, including `rebuild_s`; `ε̂` stays in `[0, 0.49]` |
 | `bernstein_root`, `b_max_scalar` | `nsd.toy.flap_toy` | ✓ | | ✓ | ✓ | | `test_flap_toy`: algebraic Bernstein root; Cauchy--Schwarz; `B_max` is a scalar; labels with `p_i<10^{-3}` drop cheap coverage |
+| CPU overhead projection | `tools/flap_overhead.py` | | | | | | short `SHORT_OVERRIDES` pair; `results/flap_overhead/overhead.json` stores the ratio and `median_s * ratio`. Not a measured P100 time |
 
 ## Counts
 
@@ -60,6 +63,6 @@ Categories: **R** reference · **D** differential · **P** property · **F** can
 | Parallel identity | 1 | 1 |
 
 ```bash
-python3 -m pytest --co -q | grep -c '::'   # → 287 on 2026-10-11, after FLAP
+python3 -m pytest --co -q | grep -c '::'   # → 294 on 2026-10-12, after the query-time bound and the Bernstein width
 make check                                  # → CHECK OK
 ```

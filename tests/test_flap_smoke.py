@@ -65,8 +65,13 @@ def test_flap_true_cpu_smoke_writes_update_metrics():
             "penalty_q10",
             "frac_penalty_gt_abs_r",
             "diag_rseg_agree",
+            "rebuild_s",
         ):
             assert name in fields
+        steps = [row["step"] for row in rows]
+        assert len(steps) == len(set(steps))
+        for row in rows:
+            assert float(row["rebuild_s"]) >= 0.0
         eps = float(rows[-1]["eps_hat"])
         assert 0.0 <= eps <= 0.49
         pref = list(out.rglob("prefbuf_*.npz"))

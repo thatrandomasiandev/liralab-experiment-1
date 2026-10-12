@@ -123,6 +123,13 @@ def _write_versions_json(work_dir, cfg):
 
 class Workspace(object):
     def __init__(self, cfg):
+        # Before _write_versions_json, which imports nsd. An editable install
+        # otherwise keeps the first nsd it sees, and flap would not be this tree.
+        if bool(getattr(cfg, "flap", False)):
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if root not in sys.path:
+                sys.path.insert(0, root)
+
         self.work_dir = os.getcwd()
         print(f'workspace: {self.work_dir}')
 
@@ -197,10 +204,6 @@ class Workspace(object):
             )
             self.agent.rime_intrinsic = True
             self.agent.rime_state = StateEntStats()
-        if self.flap:
-            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            if root not in sys.path:
-                sys.path.insert(0, root)
 
         # instantiating the reward model
         self.reward_model = RewardModel(
@@ -244,6 +247,7 @@ class Workspace(object):
             flap_seed=int(getattr(cfg, "flap_seed", 0)),
             flap_fold_steps=int(getattr(cfg, "flap_fold_steps", 200)),
             flap_fold_lr=float(cfg.reward_lr),
+            flap_bound=str(getattr(cfg, "flap_bound", "bernstein_cs")),
         )
         
     def _init_causal_csvs(self):
@@ -528,6 +532,7 @@ class Workspace(object):
         total_acc = 0
         if self.labeled_feedback > 0:
             # update reward
+            completed_epoch = None
             for epoch in range(self.cfg.reward_update):
                 if self.rime:
                     train_acc = self.reward_model.train_reward()
@@ -537,9 +542,7 @@ class Workspace(object):
                 else:
                     train_acc = self.reward_model.train_reward()
                 total_acc = np.mean(train_acc)
-                if self.flap:
-                    self.reward_model.refresh_flap(epoch, self._flap_replay_rows())
-                    self._append_flap_update_row(epoch)
+                completed_epoch = epoch
 
                 if self.rime:
                     least = int(getattr(self.cfg, "rime_least_reward_update", 15))
@@ -547,6 +550,10 @@ class Workspace(object):
                         break
                 elif total_acc > 0.97:
                     break
+            # One rebuild after the last completed epoch, including an early stop.
+            if self.flap and completed_epoch is not None:
+                self.reward_model.refresh_flap(completed_epoch, self._flap_replay_rows())
+                self._append_flap_update_row(completed_epoch)
                     
         print("Reward function is updated!! ACC: " + str(total_acc))
         self.log_reward_update_metrics(total_acc)
@@ -596,7 +603,7 @@ class Workspace(object):
             "p_q10", "p_q50", "p_q90",
             "H_trace", "H_cond",
             "penalty_q10", "penalty_q50", "penalty_q90",
-            "frac_penalty_gt_abs_r", "diag_rseg_agree",
+            "frac_penalty_gt_abs_r", "diag_rseg_agree", "rebuild_s",
         ]
         out = {"step": self.step, "reward_epoch": int(epoch)}
         out.update(row)

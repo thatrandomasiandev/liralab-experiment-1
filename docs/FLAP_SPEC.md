@@ -3,7 +3,7 @@
 **Status:** locked before the training flag. This commit does not change a run.  
 **Method:** Flip-Aware Pessimism, as stated in `docs/prompts/FLAP_AGENT_PROMPTS_2026-10-11.md`.  
 **Code read for the sign:** `BPref/reward_model.py` `train_reward` (cross-entropy on segment sums) and `get_label` (label `0` prefers segment 1, label `1` prefers segment 2).  
-**Theory note:** `paper/theory/flap_theory.tex` is not in the tree. Where that note is absent, this file is the lock. The unsigned expression `d_i = gᵀ H⁻¹ Δ_i` in `results/review/lit/FLAP_NOVELTY_2026-10.md` is not the sign used here.  
+**Theory note:** `paper/theory/flap_theory.tex` is in the tree. Its remark on the implementation writing says this file's preferred-segment `Δ_i` and `s_i = -1` match that note's fixed-order product `s_i^{raw} Δ_i^{raw}`. The unsigned expression `d_i = gᵀ H⁻¹ Δ_i` in `results/review/lit/FLAP_NOVELTY_2026-10.md` is not the sign used here. Section 3's Bernstein width is the `B_max` form below. Proposition R2 in the note writes a different range, `M_x = max_i max(p_i, 1-p_i) |d_i|`. This file does not replace one range by the other.  
 **Rule:** `flap=false` does not call this math, does not advance the global NumPy or Torch generators, and does not change `train.csv` except the wall-clock column `duration`.
 
 FLAP wraps the reward the policy reads. It does not change the Bradley–Terry update that fits the ensemble.
@@ -16,7 +16,7 @@ FLAP wraps the reward the policy reads. It does not change the Bradley–Terry u
 | --- | --- | --- |
 | Gradients, Gauss–Newton matrix, `v`, `M`, corrected rewards, K-fold flip posterior | `nsd/flap.py` | No BPref import |
 | Flag, per-member precompute, `r_hat` / `r_hat_batch` wrapper, preference-buffer columns | `BPref/reward_model.py`, only if `flap=true` | SAC reward |
-| When to recompute, CSV, replay-sample quantiles | `BPref/train_PEBBLE.py`, only if `flap=true` | After each reward epoch |
+| When to recompute, CSV, replay-sample quantiles | `BPref/train_PEBBLE.py`, only if `flap=true` | Once per reward update, after its final epoch |
 | Keys and defaults | `BPref/config/train_PEBBLE.yaml` | Default off |
 
 Out of scope: phase-2 job files, phase-2 specs, CARC submission, and any use of `r_seg` inside the fit or the correction.
@@ -150,7 +150,11 @@ A = Σ_i p_i (1 − p_i) Δ_i Δ_iᵀ
 M = H⁻¹ A H⁻¹
 ```
 
-`precompute` returns `(H, v, M)`. Then
+`precompute` returns `(H, v, M)`. `B_max` is stored on the per-member bundle and is the fourth return of `precompute_bound`. `precompute` stays a 3-tuple.
+
+`flap_bound` selects the width subtracted from `r̂ + gᵀ v`.
+
+`normal_z` is
 
 ```text
 r_FLAP(x) = r̂(x) + g(x)ᵀ v − z √(g(x)ᵀ M g(x))
@@ -158,7 +162,25 @@ r_FLAP(x) = r̂(x) + g(x)ᵀ v − z √(g(x)ᵀ M g(x))
 
 with `z = flap_z = 1.64`. A negative argument of the square root, from roundoff only, is replaced by zero before the root. The penalty `z √(gᵀ M g)` is therefore nonnegative.
 
-`gᵀ v` and `gᵀ M g` equal `Σ_i p_i d_i` and `Σ_i p_i(1−p_i) d_i²`. If every `p_i = 0`, then `v = 0` and `M = 0`, so `r_FLAP = r̂`.
+`bernstein_cs` uses `α = 0.05` and `L = log(1/α)`, the natural logarithm. For a vector `u`,
+
+```text
+||u||_{H^{-1}} = √(uᵀ H^{-1} u)
+B_max = max_{i : p_i ≥ 10^{-3}} ||Δ_i||_{H^{-1}}
+```
+
+If no hard label has `p_i ≥ 10^{-3}`, then `B_max = 0`. With `B(x) = ||g(x)||_{H^{-1}} B_max` and `σ²(x) = g(x)ᵀ M g(x)`,
+
+```text
+t(x) = (B(x)/3) L + √( (B(x) L / 3)² + 2 σ²(x) L )
+r_FLAP_B(x) = r̂(x) + g(x)ᵀ v − t(x)
+```
+
+A negative roundoff argument is replaced by zero before either square root, so `t(x) ≥ 0`. `Δ_i` in `B_max` is the same label-oriented difference as in `v` and `M`, and the constant inside `v` remains `s_i = -1`.
+
+`nsd.flap.flap_reward` uses `normal_z` when `bound` is omitted, so existing callers keep today's formula. `BPref/config/train_PEBBLE.yaml` sets `flap_bound: bernstein_cs`, and the training wrapper passes that key. Those two defaults are different on purpose.
+
+`gᵀ v` and `gᵀ M g` equal `Σ_i p_i d_i` and `Σ_i p_i(1−p_i) d_i²`. If every `p_i = 0`, then `v = 0` and `M = 0`, so both rewards equal `r̂`. `B_max` is then 0 as well, because no `p_i` clears `10^{-3}`.
 
 `M` is positive semidefinite when `H` is positive definite, because `A` is a sum of positive semidefinite outer products.
 
@@ -168,11 +190,7 @@ with `z = flap_z = 1.64`. A negative argument of the square root, from roundoff 
 
 The policy’s reward ensemble stays the PEBBLE ensemble. Each member keeps its own last-layer `g`, its own in-sample `q_j`, and its own `(H, v, M)`. The K-fold models of Section 5 are not members of this ensemble.
 
-The shared input is one vector `p`. Member `m` contributes
-
-```text
-r_m(x) + g_m(x)ᵀ v_m − z √(g_m(x)ᵀ M_m g_m(x))
-```
+The shared input is one vector `p`. Member `m` contributes its Section 3 reward: `normal_z` or `r_FLAP_B`, using that member's `(H_m, v_m, M_m, B_max,m)`.
 
 The SAC reward is the arithmetic mean of those scalars. It is not the FLAP formula applied to the averaged reward, and it is not a gradient with respect to a concatenated parameter.
 
@@ -190,7 +208,7 @@ If `n < K`, only `n` folds are built, one index each. If a fold’s complement i
 
 ### 5.2 Two ways to fit the held-out model
 
-**`full` (default).** Fold `k` is a new network of the same architecture as one reward member, initialized under Torch seed `flap_seed + 10007 * (update_index + 1) + k`, and trained on every hard label whose fold is not `k`. `update_index` is the zero-based reward epoch inside the current `learn_reward`.
+**`full` (default).** Fold `k` is a new network of the same architecture as one reward member, initialized under Torch seed `flap_seed + 10007 * (update_index + 1) + k`, and trained on every hard label whose fold is not `k`. `update_index` is the zero-based index of the final completed epoch of the current `learn_reward`. The fold seed therefore matches the last epoch that a per-epoch refresh would have kept.
 
 **`last_layer`.** The trunk is a copy of ensemble member 0, including the weights that member has just been trained with. Every parameter is frozen except the last `nn.Linear`. That linear layer is reinitialized under the same per-fold seed and then trained on the complement. The other ensemble members do not get their own folds. They still build their own `(H, v, M)` and they share this `p`. The feature extractor has seen every label; the held-out last layer has not. That leak is the reason `full` is the default.
 
@@ -242,7 +260,7 @@ On synthetic labels where the held-out probability is `1 − 10⁻⁶` on unflip
 
 `flap=false` leaves `r_hat`, `r_hat_batch`, `train_reward`, `relabel_with_predictor`, critic reset, and the `prefbuf_*.npz` key set on their current paths.
 
-`flap=true` recomputes `p`, and per member `H`, `v`, `M`, after every completed call to `train_reward` or `train_soft_reward` inside `learn_reward`. The early-stop `break` does not refresh again. An empty hard-label buffer leaves the previous state in place, or leaves the reward uncorrected if no state exists yet.
+`flap=true` recomputes `p`, and per member `H`, `v`, `M`, and `B_max`, once per `learn_reward`, after that call's final completed epoch. The early-stop `break` ends the epoch loop and does not cause a second rebuild. An empty hard-label buffer leaves the previous state in place, or leaves the reward uncorrected if no state exists yet. The rebuild does not run inside the epoch loop.
 
 Until the first successful precompute, `r_hat` and `r_hat_batch` are the uncorrected ensemble means. After that, both are the Section 4 or Section 6 reward. New transitions (`train_PEBBLE.py`, the `env.step` reward) and relabeling (`ReplayBuffer.relabel_with_predictor`) both go through those two methods. `evaluate` calls `r_hat`, so once a precompute exists the logged proxy return is the corrected reward.
 
@@ -254,12 +272,12 @@ When `total_feedback` has reached `max_feedback`, `learn_reward` is not called. 
 
 ## 8. Logging
 
-When `flap=true`, each refresh appends one row to `flap_update_metrics.csv` in the run directory. The file is not created when the flag is false.
+When `flap=true`, each reward update appends one row to `flap_update_metrics.csv` in the run directory, after the rebuild that follows the final epoch. The file is not created when the flag is false. There is not one row per epoch.
 
 | Column | Definition |
 | --- | --- |
 | `step` | Environment step of the `learn_reward` call |
-| `reward_epoch` | Zero-based epoch inside that call |
+| `reward_epoch` | Zero-based index of the final completed epoch of that call |
 | `eps_hat` | Final global `ε̂` |
 | `p_q10`, `p_q50`, `p_q90` | Linear quantiles of `p` (`numpy.quantile`, method `linear`) |
 | `H_trace` | Mean over ensemble members of `trace(H_m)` |
@@ -267,8 +285,9 @@ When `flap=true`, each refresh appends one row to `flap_update_metrics.csv` in t
 | `penalty_q10`, `penalty_q50`, `penalty_q90` | Linear quantiles of the delivered penalty on the replay sample below |
 | `frac_penalty_gt_abs_r` | Fraction of that sample with penalty `>` absolute uncorrected ensemble-mean reward |
 | `diag_rseg_agree` | Diagnostic only. See below |
+| `rebuild_s` | Wall-clock seconds of that update's rebuild: the K-fold fit plus per-member `(H, v, M, B_max)`. The replay-sample quantiles and `diag_rseg_agree` are outside this timer |
 
-The replay sample is the current replay prefix (`idx` rows, or the whole buffer if full). If that prefix is longer than 1024, 1024 rows are drawn from `Generator(PCG64(flap_seed + 1000003 * (reward_epoch + 1)))`. The penalty on a row is `z` times the mean over members of `√(g_mᵀ M_m g_m)`, including when the delivered reward is a comparator: the quantiles always describe the FLAP penalty, not the comparator’s penalty. The fraction uses the uncorrected `|r̂|` in the denominator comparison, not `r_FLAP`.
+The replay sample is the current replay prefix (`idx` rows, or the whole buffer if full). If that prefix is longer than 1024, 1024 rows are drawn from `Generator(PCG64(flap_seed + 1000003 * (reward_epoch + 1)))`. Under `normal_z`, the penalty on a row is `z` times the mean over members of `√(g_mᵀ M_m g_m)`. Under `bernstein_cs`, it is the mean over members of `t_m(x)`. Either way the quantiles describe the FLAP width, including when the delivered reward is a comparator, and not the comparator’s own penalty. The fraction uses the uncorrected `|r̂|` in the denominator comparison, not the corrected reward.
 
 `diag_rseg_agree` is the fraction of hard-label buffer pairs with finite `r_seg` and `r_seg1 ≠ r_seg2` on which the ensemble-mean segment sums prefer the same side as the larger `r_seg`. The denominator excludes ties and non-finite sums. An empty denominator is NaN. The value is written and then discarded. It is not a weight, a mask, or a target.
 
@@ -282,6 +301,7 @@ When `flap=true` and a precompute exists, `prefbuf_*.npz` gains two arrays align
 | --- | --- |
 | `flap` | `false` |
 | `flap_z` | `1.64` |
+| `flap_bound` | `bernstein_cs` |
 | `flap_folds` | `5` |
 | `flap_mode` | `full` |
 | `flap_damping_rule` | `trace_frac` |
@@ -293,7 +313,7 @@ When `flap=true` and a precompute exists, `prefbuf_*.npz` gains two arrays align
 | `flap_fold_steps` | `200` |
 | `flap_fold_lr` | `0.0003` |
 
-`flap_comparator` is one of `none`, `zhu`, `sandwich`, `enslcb`. `flap_mode` is `full` or `last_layer`. `flap_damping_rule` is `trace_frac`, `fixed`, or `none`. The driver passes `flap_fold_lr` from `reward_lr` when it builds the reward model, and the yaml value is the fallback for a caller that does not.
+`flap_comparator` is one of `none`, `zhu`, `sandwich`, `enslcb`. `flap_mode` is `full` or `last_layer`. `flap_damping_rule` is `trace_frac`, `fixed`, or `none`. `flap_bound` is `bernstein_cs` or `normal_z`. The driver passes `flap_fold_lr` from `reward_lr` when it builds the reward model, and the yaml value is the fallback for a caller that does not. Omitting `bound` on `flap_reward` is `normal_z` even though this table's default is `bernstein_cs`.
 
 No phase-2 job gains a `flap` override. Omitted, the key stays false.
 
@@ -323,7 +343,9 @@ Tests that lock this file:
 - `d_i` against one Newton step of a flipped label on a tiny linear model, at the tolerance of the worked step in Section 1.4.
 - `gᵀ v` and `gᵀ M g` against the explicit sums over labels.
 - `p = 0` implies `r_FLAP = r̂`.
+- The Section 3 Bernstein formula against a hand calculation, and `B_max` against a brute-force max of `||Δ_i||_{H^{-1}}` over `p_i ≥ 10^{-3}`.
 - ZHU equals FLAP on the Section 6 one-dimensional R6 point, and they differ once `p` is heterogeneous.
+- `refresh_flap` is called once in `learn_reward`, outside the reward-epoch loop.
 - Fold assignment is stable across two calls and covers every index once.
 - EM on a perfect clean/flipped `q` returns the empirical flip rate.
 - Hypothesis: penalty `≥ 0`, and `M` is positive semidefinite.

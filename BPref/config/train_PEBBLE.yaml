@@ -90,6 +90,8 @@ oracle_filter: false
 # FLAP (docs/FLAP_SPEC.md). false leaves r_hat on the PEBBLE ensemble mean.
 flap: false
 flap_z: 1.64
+# Training default. nsd.flap.flap_reward omits bound and stays on normal_z.
+flap_bound: bernstein_cs
 flap_folds: 5
 flap_mode: full
 flap_damping_rule: trace_frac

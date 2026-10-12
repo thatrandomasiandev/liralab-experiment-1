@@ -121,7 +121,8 @@ class RewardModel:
                  flap_comparator='none',
                  flap_seed=0,
                  flap_fold_steps=200,
-                 flap_fold_lr=3e-4):
+                 flap_fold_lr=3e-4,
+                 flap_bound='bernstein_cs'):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -225,6 +226,11 @@ class RewardModel:
         self.flap_seed = int(flap_seed)
         self.flap_fold_steps = int(flap_fold_steps)
         self.flap_fold_lr = float(flap_fold_lr)
+        self.flap_bound = str(flap_bound)
+        if self.flap_bound not in ("bernstein_cs", "normal_z"):
+            raise ValueError(
+                "flap_bound must be bernstein_cs or normal_z, got %s" % self.flap_bound
+            )
         self._flap_state = None
         self._flap_p = None
         self._flap_fold = None
@@ -476,6 +482,7 @@ class RewardModel:
             x,
             z=self.flap_z,
             comparator=self.flap_comparator,
+            bound=self.flap_bound,
         )
 
     def _new_flap_member(self):
@@ -488,10 +495,11 @@ class RewardModel:
         )).float().to(device)
 
     def refresh_flap(self, update_index, replay_sa=None):
-        """Recompute p, H, v, and M after one reward-model epoch.
+        """Recompute p, H, v, M, and B_max once after a reward update's last epoch.
 
         Does nothing when the flag is off. Does not read r_seg except to fill
-        the diagnostic column ``diag_rseg_agree``.
+        the diagnostic column ``diag_rseg_agree``. ``rebuild_s`` is the
+        wall-clock of the K-fold fit and the per-member assembly only.
         """
         if not self.flap:
             return
@@ -505,6 +513,7 @@ class RewardModel:
             return
         seg1 = self.buffer_seg1[:max_len]
         seg2 = self.buffer_seg2[:max_len]
+        rebuild_start = time.perf_counter()
         posterior = flap.kfold_flip_posterior(
             seg1,
             seg2,
@@ -530,6 +539,7 @@ class RewardModel:
                 damping_floor=self.flap_damping_floor,
                 damping_value=self.flap_damping_value,
             ))
+        rebuild_s = time.perf_counter() - rebuild_start
         self._flap_state = states
         self._flap_p = np.asarray(posterior.p, dtype=np.float64).copy()
         self._flap_fold = np.asarray(posterior.fold_id, dtype=np.int64).copy()
@@ -541,7 +551,7 @@ class RewardModel:
         sample = self._flap_replay_sample(replay_sa, int(update_index))
         if sample is not None and sample.shape[0] > 0:
             penalty, raw = flap.ensemble_flap_penalty(
-                self.ensemble, states, sample, z=self.flap_z
+                self.ensemble, states, sample, z=self.flap_z, bound=self.flap_bound
             )
             penalty_q = flap.linear_quantiles(penalty)
             frac = float(np.mean(penalty > np.abs(raw)))
@@ -557,6 +567,7 @@ class RewardModel:
             "penalty_q90": float(penalty_q[2]),
             "frac_penalty_gt_abs_r": frac,
             "diag_rseg_agree": self._diag_rseg_agree(max_len),
+            "rebuild_s": float(rebuild_s),
         }
 
     def _flap_replay_sample(self, replay_sa, update_index):
