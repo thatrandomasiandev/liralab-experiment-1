@@ -103,6 +103,24 @@ flap_seed: 0
 flap_fold_steps: 200
 flap_fold_lr: 0.0003
 
+# QPA (Hu et al., ICLR 2024). false keeps the trajectory FIFO at max_size=100
+# and SAC on ReplayBuffer.sample. N=10 and omega=0.5 are the paper defaults
+# for the tasks other than Drawer-open, Door-unlock, and Door-open.
+# Temporal augmentation is not implemented. See docs/BASELINES.md.
+qpa: false
+qpa_n: 10
+qpa_omega: 0.5
+
+# Prompt ENSLCB. false leaves r_hat on the ensemble mean.
+# The penalty is flap_z times the population standard deviation.
+enslcb: false
+
+# MCP mixup (JongKook-Heo/MCP). false leaves train_reward on PEBBLE cross-entropy.
+# alpha 8 and original_concat true are train_PEBBLE_mixup.yaml at b1cd9c5.
+mcp: false
+mcp_alpha: 8
+mcp_original_concat: true
+
 # hydra configuration
 hydra:
     name: ${env}

@@ -166,6 +166,8 @@ class Workspace(object):
             self.env.action_space.shape,
             int(cfg.replay_buffer_capacity),
             self.device)
+        if bool(getattr(cfg, "qpa", False)):
+            self.replay_buffer.max_episode_len = int(self.env._max_episode_steps)
         
         # for logging
         self.total_feedback = 0
@@ -189,6 +191,7 @@ class Workspace(object):
 
         self.rime = bool(getattr(cfg, "rime", False))
         self.flap = bool(getattr(cfg, "flap", False))
+        self.qpa = bool(getattr(cfg, "qpa", False))
         self.rime_warmup_steps = 0
         self.rime_k = int(getattr(cfg, "rime_k", 60))
         if self.rime:
@@ -204,6 +207,10 @@ class Workspace(object):
             )
             self.agent.rime_intrinsic = True
             self.agent.rime_state = StateEntStats()
+        if self.flap or self.qpa or bool(getattr(cfg, "enslcb", False)) or bool(getattr(cfg, "mcp", False)):
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if root not in sys.path:
+                sys.path.insert(0, root)
 
         # instantiating the reward model
         self.reward_model = RewardModel(
@@ -248,6 +255,12 @@ class Workspace(object):
             flap_fold_steps=int(getattr(cfg, "flap_fold_steps", 200)),
             flap_fold_lr=float(cfg.reward_lr),
             flap_bound=str(getattr(cfg, "flap_bound", "bernstein_cs")),
+            qpa=self.qpa,
+            qpa_n=int(getattr(cfg, "qpa_n", 10)),
+            enslcb=bool(getattr(cfg, "enslcb", False)),
+            mcp=bool(getattr(cfg, "mcp", False)),
+            mcp_alpha=float(getattr(cfg, "mcp_alpha", 8.0)),
+            mcp_original_concat=bool(getattr(cfg, "mcp_original_concat", True)),
         )
         
     def _init_causal_csvs(self):
@@ -792,7 +805,27 @@ class Workspace(object):
                         self.replay_buffer.relabel_with_predictor(self.reward_model)
                         interact_count = 0
                         
-                self.agent.update(self.replay_buffer, self.logger, self.step, 1)
+                if self.qpa and self.total_feedback < self.cfg.max_feedback:
+                    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                    if root not in sys.path:
+                        sys.path.insert(0, root)
+                    from nsd.qpa import hybrid_batch_sizes
+                    n_replay, n_aligned = hybrid_batch_sizes(
+                        self.agent.batch_size, float(self.cfg.qpa_omega)
+                    )
+                    n_eps = min(
+                        int(self.cfg.qpa_n),
+                        max(0, len(self.reward_model.inputs) - 1),
+                    )
+                    if n_eps > 0 and n_replay > 0 and n_aligned > 0:
+                        self.agent.update_qpa(
+                            self.replay_buffer, self.logger, self.step,
+                            n_replay, n_aligned, n_eps, 1,
+                        )
+                    else:
+                        self.agent.update(self.replay_buffer, self.logger, self.step, 1)
+                else:
+                    self.agent.update(self.replay_buffer, self.logger, self.step, 1)
                 
             # unsupervised exploration
             elif self.step > self.cfg.num_seed_steps:

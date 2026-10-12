@@ -289,6 +289,38 @@ class SACAgent(Agent):
         if step % self.critic_target_update_frequency == 0:
             utils.soft_update_params(self.critic, self.critic_target,
                                      self.critic_tau)
+
+    def update_qpa(self, replay_buffer, logger, step, n_replay, n_aligned, n_episodes, gradient_update=1):
+        """Hybrid replay: ``n_replay`` from the full buffer, then ``n_aligned`` from the recent window.
+
+        Matches AIR-DI/QPA ``update_onpolicy_sample`` at 20297eb, including
+        the concatenation order. Called only when ``qpa`` is true.
+        """
+        for index in range(gradient_update):
+            obs, action, reward, next_obs, not_done, not_done_no_max = replay_buffer.sample(
+                int(n_replay))
+            obs_on, action_on, reward_on, next_obs_on, not_done_on, not_done_no_max_on = replay_buffer.sample_onpolicy(
+                int(n_aligned), int(n_episodes))
+            obs = torch.cat([obs, obs_on], axis=0)
+            action = torch.cat([action, action_on], axis=0)
+            reward = torch.cat([reward, reward_on], axis=0)
+            next_obs = torch.cat([next_obs, next_obs_on], axis=0)
+            not_done_no_max = torch.cat([not_done_no_max, not_done_no_max_on], axis=0)
+
+            print_flag = False
+            if index == gradient_update - 1:
+                logger.log('train/batch_reward', reward.mean(), step)
+                print_flag = True
+
+            self.update_critic(obs, action, reward, next_obs, not_done_no_max,
+                               logger, step, print_flag)
+
+            if step % self.actor_update_frequency == 0:
+                self.update_actor_and_alpha(obs, logger, step, print_flag)
+
+        if step % self.critic_target_update_frequency == 0:
+            utils.soft_update_params(self.critic, self.critic_target,
+                                     self.critic_tau)
             
     def update_after_reset(self, replay_buffer, logger, step, gradient_update=1, policy_update=True):
         for index in range(gradient_update):

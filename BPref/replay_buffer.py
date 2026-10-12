@@ -4,7 +4,7 @@ import utils
 
 class ReplayBuffer(object):
     """Buffer to store environment transitions."""
-    def __init__(self, obs_shape, action_shape, capacity, device, window=1):
+    def __init__(self, obs_shape, action_shape, capacity, device, window=1, max_episode_len=1000):
         self.capacity = capacity
         self.device = device
 
@@ -18,6 +18,7 @@ class ReplayBuffer(object):
         self.not_dones = np.empty((capacity, 1), dtype=np.float32)
         self.not_dones_no_max = np.empty((capacity, 1), dtype=np.float32)
         self.window = window
+        self.max_episode_len = int(max_episode_len)
 
         self.idx = 0
         self.last_save = 0
@@ -100,6 +101,33 @@ class ReplayBuffer(object):
         not_dones_no_max = torch.as_tensor(self.not_dones_no_max[idxs],
                                            device=self.device)
 
+        return obses, actions, rewards, next_obses, not_dones, not_dones_no_max
+
+    def sample_onpolicy(self, batch_size, n_episodes):
+        """Uniform draw from the last ``n_episodes`` episodes.
+
+        The window is ``nsd.qpa.onpolicy_window``. Upstream QPA
+        (AIR-DI/QPA 20297eb, ``ReplayBuffer.sample_onpolicy``) uses the
+        same span and does not clamp a negative low index.
+        """
+        import os
+        import sys
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from nsd.qpa import onpolicy_window
+
+        low, high = onpolicy_window(self.idx, int(n_episodes), self.max_episode_len)
+        if high <= low:
+            raise ValueError("the policy-aligned replay window is empty")
+        idxs = np.random.randint(low, high, size=batch_size)
+        obses = torch.as_tensor(self.obses[idxs], device=self.device).float()
+        actions = torch.as_tensor(self.actions[idxs], device=self.device)
+        rewards = torch.as_tensor(self.rewards[idxs], device=self.device)
+        next_obses = torch.as_tensor(self.next_obses[idxs], device=self.device).float()
+        not_dones = torch.as_tensor(self.not_dones[idxs], device=self.device)
+        not_dones_no_max = torch.as_tensor(self.not_dones_no_max[idxs], device=self.device)
         return obses, actions, rewards, next_obses, not_dones, not_dones_no_max
     
     def sample_state_ent(self, batch_size):

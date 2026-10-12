@@ -122,7 +122,13 @@ class RewardModel:
                  flap_seed=0,
                  flap_fold_steps=200,
                  flap_fold_lr=3e-4,
-                 flap_bound='bernstein_cs'):
+                 flap_bound='bernstein_cs',
+                 qpa=False,
+                 qpa_n=10,
+                 enslcb=False,
+                 mcp=False,
+                 mcp_alpha=8.0,
+                 mcp_original_concat=True):
         
         # train data is trajectories, must process to sa and s..   
         self.ds = ds
@@ -235,6 +241,14 @@ class RewardModel:
         self._flap_p = None
         self._flap_fold = None
         self.last_flap_log = None
+        self.qpa = bool(qpa)
+        self.qpa_n = int(qpa_n)
+        if self.qpa:
+            self.max_size = self.qpa_n
+        self.enslcb = bool(enslcb)
+        self.mcp = bool(mcp)
+        self.mcp_alpha = float(mcp_alpha)
+        self.mcp_original_concat = bool(mcp_original_concat)
         if self.rime:
             from nsd.rime import KLRunningStats
             self.rime_kl = KLRunningStats()
@@ -454,6 +468,8 @@ class RewardModel:
             if np.asarray(x).ndim == 1:
                 return np.mean(corrected)
             return corrected
+        if self.enslcb:
+            return self._enslcb_reward(x, batch=False)
         r_hats = []
         for member in range(self.de):
             r_hats.append(self.r_hat_member(x, member=member).detach().cpu().numpy())
@@ -466,12 +482,24 @@ class RewardModel:
         if self.flap and self._flap_state is not None:
             corrected = self._flap_corrected(x)
             return np.asarray(corrected, dtype=np.float64).reshape(-1, 1)
+        if self.enslcb:
+            return self._enslcb_reward(x, batch=True)
         r_hats = []
         for member in range(self.de):
             r_hats.append(self.r_hat_member(x, member=member).detach().cpu().numpy())
         r_hats = np.array(r_hats)
 
         return np.mean(r_hats, axis=0)
+
+    def _enslcb_reward(self, x, batch):
+        import nsd.flap as flap
+
+        corrected = flap.enslcb_reward(self.ensemble, x, z=self.flap_z)
+        if batch:
+            return np.asarray(corrected, dtype=np.float64).reshape(-1, 1)
+        if np.asarray(x).ndim == 1:
+            return np.mean(corrected)
+        return corrected
 
     def _flap_corrected(self, x):
         import nsd.flap as flap
@@ -1238,6 +1266,8 @@ class RewardModel:
     def train_reward(self):
         if self.rime:
             return self._train_reward_rime()
+        if self.mcp:
+            return self._train_reward_mcp()
         ensemble_losses = [[] for _ in range(self.de)]
         ensemble_acc = np.array([0 for _ in range(self.de)])
         
@@ -1294,6 +1324,79 @@ class RewardModel:
         
         ensemble_acc = ensemble_acc / total
         
+        return ensemble_acc
+
+    def _train_reward_mcp(self):
+        """PEBBLE cross-entropy with MCP mixup on the same batch.
+
+        Official ``train_reward_mixup`` (JongKook-Heo/MCP b1cd9c5) draws one
+        Beta(α, α) weight, mixes both segments and the soft target, and by
+        default concatenates the original batch with the mixed batch
+        (``original_concat: true``). Accuracy is counted on the original
+        rows only. ``r_seg`` is not read.
+        """
+        import nsd.mcp as mcp
+
+        ensemble_losses = [[] for _ in range(self.de)]
+        ensemble_acc = np.array([0 for _ in range(self.de)])
+        max_len = self.capacity if self.buffer_full else self.buffer_index
+        if max_len == 0:
+            return ensemble_acc.astype(np.float64)
+        total_batch_index = []
+        for _ in range(self.de):
+            total_batch_index.append(np.random.permutation(max_len))
+        num_epochs = int(np.ceil(max_len / self.train_batch_size))
+        total = 0
+        for epoch in range(num_epochs):
+            self.opt.zero_grad()
+            loss = 0.0
+            last_index = (epoch + 1) * self.train_batch_size
+            if last_index > max_len:
+                last_index = max_len
+            for member in range(self.de):
+                idxs = total_batch_index[member][epoch * self.train_batch_size:last_index]
+                sa_t_1 = np.array(self.buffer_seg1[idxs], copy=True)
+                sa_t_2 = np.array(self.buffer_seg2[idxs], copy=True)
+                labels = self.buffer_label[idxs]
+                labels = torch.from_numpy(labels.flatten()).long()
+                if member == 0:
+                    total += labels.size(0)
+                uniform_index = labels == -1
+                labels = labels.clone()
+                labels[uniform_index] = 0
+                target = torch.zeros((labels.size(0), 2))
+                target.scatter_(1, labels.unsqueeze(1), self.label_target)
+                target += self.label_margin
+                if int(uniform_index.sum().item()) > 0:
+                    target[uniform_index] = 0.5
+                lam = float(np.random.beta(self.mcp_alpha, self.mcp_alpha))
+                perm = torch.randperm(labels.size(0)).cpu().numpy()
+                mixed_1, mixed_2, mixed_y = mcp.apply_mixup(
+                    sa_t_1, sa_t_2, target.numpy(), lam, perm
+                )
+                # The official loop always forwards the concatenated batch.
+                # original_concat selects whether the loss includes the original rows.
+                in1 = np.concatenate([sa_t_1, mixed_1], axis=0)
+                in2 = np.concatenate([sa_t_2, mixed_2], axis=0)
+                soft = np.concatenate([target.numpy(), mixed_y], axis=0)
+                r_hat1 = self.r_hat_member(in1, member=member)
+                r_hat2 = self.r_hat_member(in2, member=member)
+                r_hat = torch.cat([r_hat1.sum(axis=1), r_hat2.sum(axis=1)], axis=-1)
+                soft_t = torch.from_numpy(np.ascontiguousarray(soft)).float().to(device)
+                n_orig = labels.size(0)
+                if self.mcp_original_concat:
+                    curr_loss = self.softXEnt_loss(r_hat, soft_t)
+                else:
+                    curr_loss = self.softXEnt_loss(r_hat[n_orig:], soft_t[n_orig:])
+                loss += curr_loss
+                ensemble_losses[member].append(curr_loss.item())
+                scored = r_hat[:n_orig]
+                _, predicted = torch.max(scored.data, 1)
+                correct = (predicted == labels.to(device)).sum().item()
+                ensemble_acc[member] += correct
+            loss.backward()
+            self.opt.step()
+        ensemble_acc = ensemble_acc / total
         return ensemble_acc
     
     def train_soft_reward(self):
