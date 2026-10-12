@@ -1,0 +1,38 @@
+outfile: tier2_flap_l40s.job
+job_name: tier2_flap_l40s
+log_stem: tier2-flap-l40s
+gpu: L40S
+time_limit: "08:00:00"
+array: "0-17"
+cpus: 8
+mem: 32G
+header_comment: |
+  # Tier 2 offline PbRL. L40S. Same body as the A40 spec. Run one GPU type,
+  # not both, for a given task. Walltime is the unmeasured 08:00:00 placeholder.
+  # Natural labels are array slots 0-5. Secondary flips are +0.1 and +0.2.
+  # TIER2_SEED is not locked here.
+body: |
+  if [[ -z "${TIER2_SEED:-}" ]]; then
+    echo "TIER2_SEED is unset. P9 assigns seeds."
+    exit 2
+  fi
+  TASKS=(
+    walker2d-medium-replay-v2
+    walker2d-medium-expert-v2
+    hopper-medium-replay-v2
+    hopper-medium-expert-v2
+    halfcheetah-medium-replay-v2
+    antmaze-umaze-v2
+  )
+  NOISES=(0.0 0.1 0.2)
+  IDX="${SLURM_ARRAY_TASK_ID}"
+  TASK="${TASKS[$((IDX % 6))]}"
+  NOISE="${NOISES[$((IDX / 6))]}"
+  cd "${ROOT}"
+  python -u -m tier2.run \
+    --task "${TASK}" \
+    --noise "${NOISE}" \
+    --seed "${TIER2_SEED}" \
+    --labels "${ROOT}/data/uni-rlhf/crowdsource_human_labels" \
+    --transitions "${ROOT}/data/d4rl/${TASK}.npz" \
+    --out "${ROOT}/tier2/runs/${TASK}/noise_${NOISE}/seed_${TIER2_SEED}"

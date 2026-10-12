@@ -1,0 +1,39 @@
+outfile: tier2_flap_a40.job
+job_name: tier2_flap_a40
+log_stem: tier2-flap-a40
+gpu: A40
+time_limit: "08:00:00"
+array: "0-17"
+cpus: 8
+mem: 32G
+header_comment: |
+  # Tier 2 offline PbRL. A40. Not a measured walltime: tools/make_job.py's
+  # unknown-GPU placeholder is 08:00:00. Replace it after python -m tier2.throughput.
+  # Array 0-5 is natural crowd labels. 6-11 is +0.1. 12-17 is +0.2.
+  # TIER2_SEED must be set by Josh after P9. This spec does not lock a seed.
+  # Do not sbatch until P5 passes. Do not pool this GPU with an L40S run.
+body: |
+  if [[ -z "${TIER2_SEED:-}" ]]; then
+    echo "TIER2_SEED is unset. P9 assigns seeds."
+    exit 2
+  fi
+  TASKS=(
+    walker2d-medium-replay-v2
+    walker2d-medium-expert-v2
+    hopper-medium-replay-v2
+    hopper-medium-expert-v2
+    halfcheetah-medium-replay-v2
+    antmaze-umaze-v2
+  )
+  NOISES=(0.0 0.1 0.2)
+  IDX="${SLURM_ARRAY_TASK_ID}"
+  TASK="${TASKS[$((IDX % 6))]}"
+  NOISE="${NOISES[$((IDX / 6))]}"
+  cd "${ROOT}"
+  python -u -m tier2.run \
+    --task "${TASK}" \
+    --noise "${NOISE}" \
+    --seed "${TIER2_SEED}" \
+    --labels "${ROOT}/data/uni-rlhf/crowdsource_human_labels" \
+    --transitions "${ROOT}/data/d4rl/${TASK}.npz" \
+    --out "${ROOT}/tier2/runs/${TASK}/noise_${NOISE}/seed_${TIER2_SEED}"
