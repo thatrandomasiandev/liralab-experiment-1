@@ -12,12 +12,14 @@ The driver writes `results/flap_replay/runs/<family>_seed<seed>.json` only after
 | stoc_mistake | 21052 | `results/flap_replay/runs/stoc_mistake_seed21052.json` | `0296143` | 2074.8882092919666 |
 | stoc_mistake | 21053 | `results/flap_replay/runs/stoc_mistake_seed21053.json` | `634c18a` | 2076.7759719159803 |
 | stoc_mistake | 21054 | `results/flap_replay/runs/stoc_mistake_seed21054.json` | `4648244` | 2038.3809362499742 |
+| stoc_mistake | 21055 | `results/flap_replay/runs/stoc_mistake_seed21055.json` | `7602b1a` | 344.5427198749967 |
+| stoc_mistake | 21056 | `results/flap_replay/runs/stoc_mistake_seed21056.json` | `7602b1a` | 350.5204779999913 |
+| stoc_mistake | 21057 | `results/flap_replay/runs/stoc_mistake_seed21057.json` | `7602b1a` | 348.81813295802567 |
+| stoc_mistake | 21058 | `results/flap_replay/runs/stoc_mistake_seed21058.json` | `6daaba4` | 392.7656176669989 |
 
-Each process exited 0 and the JSON parses. Seed 21051 ran alone with `--threads 8`. Seeds 21052, 21053, and 21054 ran together with `--threads 2`.
+Each process exited 0 and the JSON parses. Each file has 15 archives. Seed 21051 ran alone with `--threads 8`. Seeds 21052, 21053, and 21054 ran together with `--threads 2`. Seeds 21055–21058 ran one at a time with `--threads 8`.
 
-## Stopped before a file existed
-
-Stoc Mistake seeds 21055 and 21056 were killed while archive scoring was still printing. `write_json` had not run. No replay partial was on disk. They are remaining runs, not completed runs.
+The one-at-a-time queue was stopped after seed 21058 returned. It had not started seed 21059. No partial file exists for 21059 or later.
 
 ## Remaining
 
@@ -27,10 +29,6 @@ Family (a), still required. One command per seed, from the worktree root, after 
 cd "/Users/joshuaterranova/Desktop/Coding Projects/exp1-flap-replay"
 ln -sfn "/Users/joshuaterranova/Desktop/Coding Projects/LIRALab Experiment 1/BPref/exp" BPref/exp
 
-python3 tools/flap_replay.py run --family stoc_mistake --seed 21055 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21055.json
-python3 tools/flap_replay.py run --family stoc_mistake --seed 21056 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21056.json
-python3 tools/flap_replay.py run --family stoc_mistake --seed 21057 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21057.json
-python3 tools/flap_replay.py run --family stoc_mistake --seed 21058 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21058.json
 python3 tools/flap_replay.py run --family stoc_mistake --seed 21059 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21059.json
 python3 tools/flap_replay.py run --family stoc_mistake --seed 21060 --threads 8 --out results/flap_replay/runs/stoc_mistake_seed21060.json
 
