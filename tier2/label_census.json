@@ -1,0 +1,53 @@
+{
+  "source": "pickles opened from https://github.com/pickxiguapi/Clean-Offline-RLHF main, crowdsource_human_labels/",
+  "paper_table": "Yuan et al. ICLR 2024 PDF Table 13 lists Queries Num 2000 and Queries Length 200 for these tasks",
+  "annotator_ids_in_opened_pickles": false,
+  "opened": {
+    "walker2d-medium-expert-v2": {
+      "human_label_bytes": 16151,
+      "shape": [2000],
+      "dtype": "int64",
+      "counts": {"-1": 245, "0": 925, "1": 830},
+      "indices_1_dtype": "int64",
+      "indices_1_min": 106,
+      "indices_1_max": 1995852,
+      "indices_2_min": 1775,
+      "indices_2_max": 1997130
+    },
+    "walker2d-medium-replay-v2": {
+      "human_label_bytes": 16151,
+      "shape": [2000],
+      "dtype": "int64",
+      "counts": {"-1": 175, "0": 960, "1": 865}
+    },
+    "hopper-medium-replay-v2": {
+      "human_label_bytes": 16151,
+      "shape": [2000],
+      "dtype": "int64",
+      "counts": {"-1": 292, "0": 875, "1": 833}
+    },
+    "hopper-medium-expert-v2": {
+      "human_label_bytes": 16151,
+      "shape": [2000],
+      "dtype": "int64",
+      "counts": {"-1": 197, "0": 917, "1": 886}
+    },
+    "halfcheetah-medium-replay-v2": {
+      "human_label_bytes": 16151,
+      "shape": [2000],
+      "dtype": "int64",
+      "counts": {"-1": 193, "0": 908, "1": 899}
+    },
+    "antmaze-umaze-v2": {
+      "human_label_bytes": 16151,
+      "indices_bytes": 8151,
+      "shape": [2000],
+      "dtype": "int64",
+      "indices_1_dtype": "int32",
+      "counts": {"-1": 1329, "0": 332, "1": 339},
+      "indices_1_min": 49,
+      "indices_1_max": 997153
+    }
+  },
+  "not_opened": "D4RL transition files and the Google Drive raw bundle were not downloaded. Offline transition counts are unknown from these pickles. An index maximum is not a dataset size."
+}
