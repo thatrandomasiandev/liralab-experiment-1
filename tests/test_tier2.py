@@ -19,6 +19,7 @@ from tier2.sources import load_preference_labels
 
 
 def _linear() -> nn.Linear:
+    torch.manual_seed(0)
     layer = nn.Linear(1, 1, bias=False).double()
     with torch.no_grad():
         layer.weight.fill_(1.0)
