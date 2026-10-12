@@ -271,6 +271,12 @@ documents:
       - "PEBBLE_phase2_control_m0.2_fb1000*"
       - "PEBBLE_phase2_rime_m0.2_fb1000*"
 
+  - path: results/PHASE2_PREREG_AMENDMENT2_ADDENDUM_2026-10-11.md
+    note: Addendum to Amendment 2. Report-only age strata and a between-run AUROC-spread design calculation. Changes no GO rule, bar, W, k, embedding, tolerance, n, or Stage B order. No phase-2 outcome file opened.
+    experiments:
+      - "PEBBLE_phase2_control_m0.2_fb1000*"
+      - "PEBBLE_phase2_rime_m0.2_fb1000*"
+
   - path: results/review/PHASE2_BLINDING_LOG.md
     note: Review ledger for phase-2 blinding. Governs no run outputs. Runtime checks may read only step and duration fields.
     experiments: []
