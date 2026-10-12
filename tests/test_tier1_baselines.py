@@ -145,7 +145,7 @@ def test_zhu_and_sandwich_comparators_reach_the_reward_call():
 
     seen = []
 
-    def _capture(models, states, x, z, comparator):
+    def _capture(models, states, x, z, comparator, bound="normal_z"):
         seen.append(comparator)
         return np.zeros(np.asarray(x).shape[0], dtype=np.float64)
 
