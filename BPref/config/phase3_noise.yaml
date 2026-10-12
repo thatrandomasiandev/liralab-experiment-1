@@ -1,0 +1,32 @@
+# Phase-3 Tier-1 noise grid. This file is not on the Hydra defaults list.
+# train_PEBBLE.yaml stays at teacher_beta: -1 and teacher_eps_mistake: 0.
+#
+# Mistake. B-Pref README, "Mistake teacher":
+#   teacher_beta=-1, teacher_gamma=1, teacher_eps_mistake=0.1,
+#   teacher_eps_skip=0, teacher_eps_equal=0.
+# The grid below replaces 0.1 with the four rates for this study.
+# Pass one rate as teacher_eps_mistake=<rate> and leave teacher_beta at -1.
+mistake_eps:
+  - 0
+  - 0.1
+  - 0.2
+  - 0.3
+mistake_overrides:
+  teacher_beta: -1
+  teacher_gamma: 1
+  teacher_eps_skip: 0
+  teacher_eps_equal: 0
+
+# Stochastic Bradley-Terry teacher.
+# B-Pref README, "Noisy teacher":
+#   teacher_beta=1, teacher_gamma=1, teacher_eps_mistake=0,
+#   teacher_eps_skip=0, teacher_eps_equal=0.
+# Lee et al., NeurIPS 2021, Section 3.2, the Stoc bullet:
+#   SimTeacher beta = 1, gamma = 1, epsilon = 0, delta_skip = 0, delta_equal = 0.
+# The paper's equation (1) is the Bradley-Terry probability with rationality beta.
+stoc:
+  teacher_beta: 1
+  teacher_gamma: 1
+  teacher_eps_mistake: 0
+  teacher_eps_skip: 0
+  teacher_eps_equal: 0
