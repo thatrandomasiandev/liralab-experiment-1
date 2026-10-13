@@ -39,7 +39,6 @@ from nsd.flap import (  # noqa: E402
     MemberInfluence,
     assemble,
     b_max_of,
-    bernstein_width,
     forward_reward,
     gauss_newton,
     hard_label_index,
@@ -47,7 +46,6 @@ from nsd.flap import (  # noqa: E402
     last_layer_grad,
     linear_quantiles,
     oriented_delta,
-    quadratic_penalty,
     segment_sums_and_grads,
     stored_label_prob,
 )
@@ -298,6 +296,23 @@ def _add(total, value):
     return total + value
 
 
+def _quadratic(grad: np.ndarray, matrix: np.ndarray) -> np.ndarray:
+    """``gᵀ M g`` per row. GEMM, same value as ``nsd.flap.quadratic_form``."""
+    mat = np.asarray(matrix, dtype=np.float64)
+    return np.einsum("ij,ij->i", grad @ mat, grad)
+
+
+def _width_and_norm(grad: np.ndarray, state: MemberInfluence) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Bernstein width, ``||g||_{H^{-1}}``, and ``gᵀ M g``. One solve, one GEMM."""
+    solved = np.linalg.solve(np.asarray(state.H, dtype=np.float64), grad.T).T
+    hinv = np.sqrt(np.maximum(np.einsum("ij,ij->i", grad, solved), 0.0))
+    sigma2 = np.maximum(_quadratic(grad, state.M), 0.0)
+    ell = float(math.log(1.0 / ALPHA_DEFAULT))
+    half = hinv * float(state.B_max) * ell / 3.0
+    width = half + np.sqrt(half * half + 2.0 * sigma2 * ell)
+    return width, hinv, sigma2
+
+
 def reduce_members(rewards_and_grads, states: list) -> dict[str, np.ndarray]:
     """Ensemble means. Formulas match ``tools/flap_replay.py`` ``score_rows``."""
     if len(rewards_and_grads) != len(states) or not states:
@@ -305,10 +320,8 @@ def reduce_members(rewards_and_grads, states: list) -> dict[str, np.ndarray]:
     sum_r = sum_shift = sum_width = sum_z = sum_zhu = sum_hinv = None
     for (reward, grad), state in zip(rewards_and_grads, states):
         shift = grad @ np.asarray(state.v, dtype=np.float64)
-        width = bernstein_width(grad, state.H, state.M, state.B_max, ALPHA_DEFAULT)
-        z_sigma = float(Z_DEFAULT) * quadratic_penalty(grad, state.M)
-        solved = np.linalg.solve(np.asarray(state.H, dtype=np.float64), grad.T).T
-        hinv = np.sqrt(np.maximum(np.einsum("ij,ij->i", grad, solved), 0.0))
+        width, hinv, sigma2 = _width_and_norm(grad, state)
+        z_sigma = float(Z_DEFAULT) * np.sqrt(sigma2)
         zhu = float(Z_DEFAULT) * hinv
         sum_r = _add(sum_r, reward)
         sum_shift = _add(sum_shift, shift)
