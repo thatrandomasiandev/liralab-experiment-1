@@ -764,6 +764,9 @@ def collate(seed_records: list[dict]) -> dict[str, dict]:
             "eps_hat": spread(flip_rows, ("eps_hat",)),
             "auroc": spread(flip_rows, ("auroc",)),
             "realized_flip_rate": spread(flip_rows, ("realized_flip_rate",)),
+            "p_q10": spread([{ "q": row["p_quantiles"]["q10"] } for row in flip_rows], ("q",)),
+            "p_q50": spread([{ "q": row["p_quantiles"]["q50"] } for row in flip_rows], ("q",)),
+            "p_q90": spread([{ "q": row["p_quantiles"]["q90"] } for row in flip_rows], ("q",)),
         },
         "pooled_auroc": pooled_auroc,
         "pooled_n_scored": n_scored,
@@ -940,11 +943,30 @@ def build_lead(reports: dict[str, dict]) -> list[str]:
         if flip["detects_flips"]
         else "The out-of-sample posteriors do not detect flips."
     )
+    silent = []
+    if not flags["saturation"]:
+        silent.append("saturation")
+    if not flags["rank_deficiency_damped"] and not flags["rank_deficiency_undamped"]:
+        silent.append("rank deficiency")
+    elif not flags["rank_deficiency_damped"]:
+        silent.append("rank deficiency of the damped Hessian")
+    if not flags["uninformative_p"]:
+        silent.append("uninformative flip posteriors")
+    if not silent:
+        silent_text = "Every named hypothesis fires."
+    elif len(silent) == 1:
+        silent_text = f"{silent[0]} does not fire."
+    elif len(silent) == 2:
+        silent_text = f"{silent[0]} and {silent[1]} do not fire."
+    else:
+        silent_text = ", ".join(silent[:-1]) + ", and " + silent[-1] + " do not fire."
+    silent_text = silent_text[0].upper() + silent_text[1:]
     sentence_1 = (
         f"Across these Stoc Mistake runs the mean episode return is {fmt(mag['mean_episode_return_bernstein']['mean'])} "
-        f"for bernstein_cs and {fmt(mag['mean_episode_return_rhat']['mean'])} for r-hat, "
-        f"while the mean Bernstein width is {fmt(mag['ratio_bernstein_width']['mean'])} times the mean absolute r-hat "
-        f"and the mean absolute correction is {fmt(mag['ratio_correction']['mean'])} times that denominator."
+        f"for bernstein_cs and {fmt(mag['mean_episode_return_rhat']['mean'])} for r-hat: "
+        f"the mean Bernstein width is {fmt(mag['ratio_bernstein_width']['mean'])} times the mean absolute r-hat, "
+        f"and the mean signed correction is {fmt(mag['mean_signed_correction']['mean'])} per step "
+        f"against a mean signed r-hat of {fmt(mag['mean_rhat']['mean'])}."
     )
     sentence_2 = (
         f"The Q1 mean Spearman is {fmt(abl['over_seeds']['rhat']['mean'])} for r-hat, "
@@ -955,7 +977,7 @@ def build_lead(reports: dict[str, dict]) -> list[str]:
         f"{worst_text}"
     )
     sentence_3 = (
-        f"The pre-set flags that fire are {_names(flags)}. {detect} "
+        f"The pre-set flags that fire are {_names(flags)}. {silent_text} {detect} "
         f"Pooled AUROC is {fmt(flip['pooled_auroc'])} and the mean eps-hat is {fmt(flip['over_seeds']['eps_hat']['mean'])} "
         f"against the nominal mistake rate {fmt(flip['true_rate'])}."
     )
@@ -1000,7 +1022,7 @@ def _render(reports: dict[str, dict]) -> str:
     flip = reports["flip_posteriors"]
     curv = reports["curvature"]["over_seeds"]
     sat = reports["saturation"]["over_seeds"]
-    detect = "do" if flip["detects_flips"] else "do not"
+    detect = "detect" if flip["detects_flips"] else "do not detect"
     paragraphs = [
         "# FLAP replay diagnostic",
         "",
@@ -1046,7 +1068,9 @@ def _render(reports: dict[str, dict]) -> str:
         f"of which {fmt(flip['pooled_n_flips'])} are flips. "
         f"Pooled AUROC of p_i is {fmt(flip['pooled_auroc'])}. "
         f"The mean of the per-seed AUROCs is {fmt(flip['over_seeds']['auroc']['mean'])}. "
-        f"The out-of-sample posteriors {detect} detect flips.",
+        f"The mean of the per-seed p_i quantiles is q10 {fmt(flip['over_seeds']['p_q10']['mean'])}, "
+        f"q50 {fmt(flip['over_seeds']['p_q50']['mean'])}, and q90 {fmt(flip['over_seeds']['p_q90']['mean'])}. "
+        f"The out-of-sample posteriors {detect} flips.",
         "",
         "## 4. Term magnitudes",
         "",
@@ -1120,16 +1144,16 @@ def _render(reports: dict[str, dict]) -> str:
             "",
             "## Not evidence yet",
             "",
-            "The sensitivity sweep is not evidence. Ten exploratory runs cannot separate saturation from the bound, "
-            "and the P5 failure stands. Fingerprint equality with the committed replay is recorded per seed in the ablation JSON; "
-            "the score check is the match that matters for Q1.",
+            "The sensitivity sweep is not evidence and cannot be confirmed on these runs. "
+            "The P5 failure stands. The precompute hash differs on these refits; "
+            "the score check against the committed replay is the match that matters for Q1.",
             "",
             "## To claim a finding",
             "",
-            "A finding would need a pre-registered intervention, not a refit of these ten buffers. "
-            "The smallest such protocol is a fresh set of Stoc Mistake runs that change one switch: "
-            "either the damping multiplier, or the q(1-q) floor inside H, with the same Q1 Spearman as the primary endpoint "
-            "and the episode return of bernstein_cs as the level endpoint, at the paper seed count rather than these ten.",
+            "A finding would need a pre-registered intervention on new runs, not another pass over these ten buffers. "
+            "The smallest protocol is a fresh Stoc Mistake set that changes one switch, the damping multiplier or the scale of the correction, "
+            "with two endpoints: the Q1 Spearman of r-hat plus the correction, and the episode return of bernstein_cs, "
+            "at the paper seed count rather than these ten.",
             "",
         ]
     )
