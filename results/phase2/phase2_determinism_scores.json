@@ -1,0 +1,459 @@
+{
+  "audit_note": "Dated note, 2026-10-13. Item 3 was scored from the phase-2 determinism reruns copied that day by tools/phase2_determinism_copy.sh at c00c4c6 (16 files; jobs 12862554 and 12862555). The comparison is results/PHASE2_DETERMINISM_RESULTS.md, produced by tools/score_phase2_determinism.py. Historical-environment job 12862554: seed 21053 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43); seed 21055 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43); seed 21051 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43); seed 21052 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43). PYTHONHASHSEED=0 job 12862555: seed 21053 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43); seed 21055 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43); seed 21051 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43); seed 21052 reproduced (SHIPPED_COMMIT bfb194de0d2236c4c91af1b261d3905215fb0b43). The code is equivalent to the Stoc path at this tolerance. The opened 2/10 versus 0/50 E2 gap is then attributable to the seeds. The audit's post-hoc Fisher figures stay post-hoc. This rerun does not replace them with a rate test.",
+  "copy": {
+    "date": "2026-10-13",
+    "n_files_reported_by_script": 16,
+    "script": "tools/phase2_determinism_copy.sh",
+    "script_commit": "c00c4c6"
+  },
+  "criterion": {
+    "absolute_tolerance": 0,
+    "amendment": "results/PHASE2_PREREG_AMENDMENT1_HISTENV_2026-10-08.md",
+    "e2_threshold_below": 100.0,
+    "incomplete_max_step_below": 490000,
+    "min_episodes": 20,
+    "source": "results/PHASE2_PREREG.md \u00a73",
+    "step_limit": 500000
+  },
+  "interpretation": {
+    "entered_in_table": true,
+    "sentences": [
+      "The code is equivalent to the Stoc path at this tolerance. The opened 2/10 versus 0/50 E2 gap is then attributable to the seeds."
+    ],
+    "table_rows": [
+      1
+    ]
+  },
+  "opened_paths": [
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/versions.json",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+    "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/versions.json"
+  ],
+  "originals": [
+    {
+      "registered_grid": true,
+      "seed": 21053,
+      "summary": {
+        "e2": true,
+        "file_order_disagrees": false,
+        "file_order_final_return": "92.72793031150107",
+        "final_return": "92.72793031150107",
+        "incomplete": false,
+        "max_step": 499000,
+        "n_episodes": 498
+      },
+      "tag": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+      "train_sha256": "8bce08c32a6a2ede21966f7556b125e2ca4952d761665b426f2631e06d21003b"
+    },
+    {
+      "registered_grid": true,
+      "seed": 21055,
+      "summary": {
+        "e2": true,
+        "file_order_disagrees": false,
+        "file_order_final_return": "62.94848114355911",
+        "final_return": "62.94848114355911",
+        "incomplete": false,
+        "max_step": 499000,
+        "n_episodes": 498
+      },
+      "tag": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+      "train_sha256": "921c34d9bd8b0218cad364730991fc0fcc07eeab3ed174b88d1220e21149c587"
+    },
+    {
+      "registered_grid": true,
+      "seed": 21051,
+      "summary": {
+        "e2": false,
+        "file_order_disagrees": false,
+        "file_order_final_return": "573.6909222713606",
+        "final_return": "573.6909222713606",
+        "incomplete": false,
+        "max_step": 499000,
+        "n_episodes": 498
+      },
+      "tag": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+      "train_sha256": "5e452db38e05d9a158ac219fddf10a3be3e967d0edc2d14f404d1082d47a117f"
+    },
+    {
+      "registered_grid": true,
+      "seed": 21052,
+      "summary": {
+        "e2": false,
+        "file_order_disagrees": false,
+        "file_order_final_return": "442.2004595642631",
+        "final_return": "442.2004595642631",
+        "incomplete": false,
+        "max_step": 499000,
+        "n_episodes": 498
+      },
+      "tag": "PEBBLE_nullspace_stoc_mistake_m0.2_fb1000",
+      "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_nullspace_stoc_mistake_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+      "train_sha256": "9f66a144a4361a79096179e1f924700f5a221b8d4300dd52eae65d58cbb890a5"
+    }
+  ],
+  "variants": [
+    {
+      "id": "histenv",
+      "job_id": "12862554",
+      "label": "historical-environment",
+      "pythonhashseed": null,
+      "role": "primary",
+      "seeds": [
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862554",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21053,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": true,
+            "file_order_disagrees": false,
+            "file_order_final_return": "92.72793031150107",
+            "final_return": "92.72793031150107",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_histenv_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+          "train_sha256": "a1bcf00da1d3417453dd6b59ddc3969dad49665d81727138dea4686b75421e27",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/versions.json",
+          "versions_sha256": "62b9f30f8abcfa3f69f81cb7c91309f3c6314e528cec5bde962ef2040b985893"
+        },
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862554",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21055,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": true,
+            "file_order_disagrees": false,
+            "file_order_final_return": "62.94848114355911",
+            "final_return": "62.94848114355911",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_histenv_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+          "train_sha256": "92f4fda9a1c3ced7b4c80e2a664080411938db61c9c5247f86173b0f85f875ac",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/versions.json",
+          "versions_sha256": "363e6d14e8629d067127ddb927cf4554508f0435f52a4ee89139494d32ac4fb5"
+        },
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862554",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21051,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": false,
+            "file_order_disagrees": false,
+            "file_order_final_return": "573.6909222713606",
+            "final_return": "573.6909222713606",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_histenv_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+          "train_sha256": "59826c2b4723fcd4b84f5a1d533405b54dba49f1140da0b313779c41e8c63dd6",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/versions.json",
+          "versions_sha256": "0135629ad4a81cf23bd0b5ac2feee2bef342d248d0bdbd516f6a7b9b612f4590"
+        },
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862554",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21052,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": false,
+            "file_order_disagrees": false,
+            "file_order_final_return": "442.2004595642631",
+            "final_return": "442.2004595642631",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_histenv_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+          "train_sha256": "5e9194792e3545e3a193fabd8cb0f4314065ae4e5a588f0cdbf3a8ba4d1242d0",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_histenv_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/versions.json",
+          "versions_sha256": "7e6c578a44569fe0528432e5896f695d4d524841a322fd9dfa1cdaf0ac7fe6cf"
+        }
+      ],
+      "status": "reproduced",
+      "tag": "PEBBLE_phase2_determinism_histenv_m0.2_fb1000"
+    },
+    {
+      "id": "hashseed",
+      "job_id": "12862555",
+      "label": "PYTHONHASHSEED=0",
+      "pythonhashseed": "0",
+      "role": "secondary",
+      "seeds": [
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862555",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21053,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": true,
+            "file_order_disagrees": false,
+            "file_order_final_return": "92.72793031150107",
+            "final_return": "92.72793031150107",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/train.csv",
+          "train_sha256": "54ec142541cb56500eda5c499304e936367e04764c83dc223624736ab78aae70",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21053/versions.json",
+          "versions_sha256": "009aaca31264f5e4136a0c8972bab5ac6f02bea95a664b0b85e643f21098eba4"
+        },
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862555",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21055,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": true,
+            "file_order_disagrees": false,
+            "file_order_final_return": "62.94848114355911",
+            "final_return": "62.94848114355911",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/train.csv",
+          "train_sha256": "c30163d793424bb019a2aa468329544d599dc013b34205d8cc337894e184aecf",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21055/versions.json",
+          "versions_sha256": "300deda6e956ce2811eb8bc284c2def54a6c1382febb0e16d73f3d9c17a0a080"
+        },
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862555",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21051,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": false,
+            "file_order_disagrees": false,
+            "file_order_final_return": "573.6909222713606",
+            "final_return": "573.6909222713606",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/train.csv",
+          "train_sha256": "74b5476fb8ee78ffbcda7ff97f45e0798c5112286c5f4ab1d9fa30a7a3d62181",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21051/versions.json",
+          "versions_sha256": "c2628d0e9134826d9187e6bceee7e966ade13bf1c4467e6b56fadf94dbe817b2"
+        },
+        {
+          "columns_differing_from_original": [
+            "duration"
+          ],
+          "comparison": {
+            "first_diverging_step": null,
+            "max_abs_diff": "0.0",
+            "n_comparison_rows_original": 498,
+            "n_comparison_rows_rerun": 498,
+            "n_steps_only_original": 0,
+            "n_steps_only_rerun": 0,
+            "n_steps_value_differ": 0,
+            "original_present": null,
+            "original_value": null,
+            "reproduced": true,
+            "rerun_present": null,
+            "rerun_value": null
+          },
+          "e2_matches_original": true,
+          "job_id": "12862555",
+          "provenance_ok": true,
+          "provenance_reason": null,
+          "seed": 21052,
+          "shipped_commit": "bfb194de0d2236c4c91af1b261d3905215fb0b43",
+          "summary": {
+            "e2": false,
+            "file_order_disagrees": false,
+            "file_order_final_return": "442.2004595642631",
+            "final_return": "442.2004595642631",
+            "incomplete": false,
+            "max_step": 499000,
+            "n_episodes": 498
+          },
+          "tag": "PEBBLE_phase2_determinism_m0.2_fb1000",
+          "train_csv": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/train.csv",
+          "train_sha256": "59ae59fe03a2c9af078c2131c905f4a1d8cbe53dbf6c80f5e30ae3f07c227394",
+          "verdict": "reproduced",
+          "versions_json": "BPref/exp/walker_walk/H1024_L2_lr0.0005/teacher_b-1_g1_m0.2_s0_e0/label_smooth_0.0/schedule_0/PEBBLE_phase2_determinism_m0.2_fb1000_init1000_unsup9000_inter20000_maxfeed1000_seg50_acttanh_Rlr0.0003_Rbatch100_Rupdate50_en3_sample0_large_batch10_seed21052/versions.json",
+          "versions_sha256": "4b01256ccdc0755fb3742940d42a30844ea091580e1ba4ff4ef5e79a045a1cb7"
+        }
+      ],
+      "status": "reproduced",
+      "tag": "PEBBLE_phase2_determinism_m0.2_fb1000"
+    }
+  ]
+}

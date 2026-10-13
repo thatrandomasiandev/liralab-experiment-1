@@ -315,6 +315,28 @@ different Phase 1/planted memorization table.
 4. A pre-specified, independently seeded replication if the scientific claim
    is that the underlying collapse rates differ.
 
+**Dated note, 2026-10-13.** Item 3 was scored from the phase-2 determinism
+reruns copied that day by `tools/phase2_determinism_copy.sh` at `c00c4c6`
+(16 files; jobs 12862554 and 12862555). The comparison is
+`results/PHASE2_DETERMINISM_RESULTS.md`, produced by
+`tools/score_phase2_determinism.py`. Historical-environment job 12862554:
+seed 21053 reproduced (SHIPPED_COMMIT
+`bfb194de0d2236c4c91af1b261d3905215fb0b43`); seed 21055 reproduced
+(SHIPPED_COMMIT `bfb194de0d2236c4c91af1b261d3905215fb0b43`); seed 21051
+reproduced (SHIPPED_COMMIT `bfb194de0d2236c4c91af1b261d3905215fb0b43`);
+seed 21052 reproduced (SHIPPED_COMMIT
+`bfb194de0d2236c4c91af1b261d3905215fb0b43`). `PYTHONHASHSEED=0` job
+12862555: seed 21053 reproduced (SHIPPED_COMMIT
+`bfb194de0d2236c4c91af1b261d3905215fb0b43`); seed 21055 reproduced
+(SHIPPED_COMMIT `bfb194de0d2236c4c91af1b261d3905215fb0b43`); seed 21051
+reproduced (SHIPPED_COMMIT `bfb194de0d2236c4c91af1b261d3905215fb0b43`);
+seed 21052 reproduced (SHIPPED_COMMIT
+`bfb194de0d2236c4c91af1b261d3905215fb0b43`). The code is equivalent to the
+Stoc path at this tolerance. The opened 2/10 versus 0/50 E2 gap is then
+attributable to the seeds. The audit's post-hoc Fisher figures stay
+post-hoc. This rerun does not replace them with a rate test. Items 1, 2,
+and 4 are unchanged.
+
 ## Ready / Not evidence yet / To claim
 
 **Ready:** the job/spec reconstruction, all identified configuration
