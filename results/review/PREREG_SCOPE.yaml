@@ -266,16 +266,35 @@ documents:
       - "PEBBLE_phase2_determinism_histenv_*"
 
   - path: results/PHASE2_PREREG_AMENDMENT2_FLIP_AUDIT_2026-10-10.md
-    note: Pre-Stage-A amendment. Arm-B blind-spot gate and report-only flip clauses. No phase-2 outcome file opened. The CARC name-and-size listing is appended before the Stage A copy.
+    note: Pre-Stage-A amendment. Arm-B blind-spot gate and report-only flip clauses. No phase-2 outcome file opened. The CARC name-and-size listing is appended before the Stage A copy. Covered by the 2026-10-13 data-present declaration.
     experiments:
       - "PEBBLE_phase2_control_m0.2_fb1000*"
       - "PEBBLE_phase2_rime_m0.2_fb1000*"
+    inputs: &phase2_amendment2_inputs
+      - "versions.json"
+      - "rime_update_metrics.csv"
+      - "checkpoints/prefbuf_*.npz"
+      - "checkpoints/archive_*.npz"
+      - "checkpoints/reward_model_*.pt"
+    manifest: results/review/PHASE2_AMENDMENT2_DATA_PRESENT.sha256
+    covered_by: results/PHASE2_PREREG_AMENDMENT2_DATA_PRESENT_2026-10-13.md
 
   - path: results/PHASE2_PREREG_AMENDMENT2_ADDENDUM_2026-10-11.md
-    note: Addendum to Amendment 2. Report-only age strata and a between-run AUROC-spread design calculation. Changes no GO rule, bar, W, k, embedding, tolerance, n, or Stage B order. No phase-2 outcome file opened.
+    note: Addendum to Amendment 2. Report-only age strata and a between-run AUROC-spread design calculation. Changes no GO rule, bar, W, k, embedding, tolerance, n, or Stage B order. No phase-2 outcome file opened. Covered by the 2026-10-13 data-present declaration.
     experiments:
       - "PEBBLE_phase2_control_m0.2_fb1000*"
       - "PEBBLE_phase2_rime_m0.2_fb1000*"
+    inputs: *phase2_amendment2_inputs
+    manifest: results/review/PHASE2_AMENDMENT2_DATA_PRESENT.sha256
+    covered_by: results/PHASE2_PREREG_AMENDMENT2_DATA_PRESENT_2026-10-13.md
+
+  - path: results/PHASE2_PREREG_AMENDMENT2_DATA_PRESENT_2026-10-13.md
+    note: Data-present declaration for Amendment 2 and its addendum after the blinded Stage A input copy.
+    experiments:
+      - "PEBBLE_phase2_control_m0.2_fb1000*"
+      - "PEBBLE_phase2_rime_m0.2_fb1000*"
+    inputs: *phase2_amendment2_inputs
+    manifest: results/review/PHASE2_AMENDMENT2_DATA_PRESENT.sha256
 
   - path: results/review/PHASE2_BLINDING_LOG.md
     note: Review ledger for phase-2 blinding. Governs no run outputs. Runtime checks may read only step and duration fields.
