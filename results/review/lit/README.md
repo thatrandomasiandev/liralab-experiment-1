@@ -90,3 +90,29 @@ Verdict: [../NOVELTY_VERDICT_FLIPS.md](../NOVELTY_VERDICT_FLIPS.md).
 | [natarajan2013_noisy_labels](natarajan2013_noisy_labels.md) | Class-conditional noise | none | partial | none |
 | [oyen2022_noise_shape](oyen2022_noise_shape.md) | Noise-shape robustness | none | partial | none |
 | [menon2018_instance_noise](menon2018_instance_noise.md) | Boundary-consistent noise | none | partial | none |
+
+## Label-dependence pass (2026-10-18)
+
+Question: is preserving posterior dependence between corrected preference labels novel? Search trail: [SEARCH_LOG_LABEL_DEPENDENCE.md](SEARCH_LOG_LABEL_DEPENDENCE.md). Verdict: [../NOVELTY_VERDICT_LABEL_DEPENDENCE.md](../NOVELTY_VERDICT_LABEL_DEPENDENCE.md). No headline contribution.
+
+| Note | Paper | Verdict on the dependence claim |
+|------|-------|----------------------------------|
+| [dawid1979](dawid1979.md) | Dawid & Skene | joint truth and reliability; conditional independence assumed |
+| [li2019_ebcc](li2019_ebcc.md) | EBCC | worker correlation; mean-field posterior |
+| [venanzi2014_communitybcc](venanzi2014_communitybcc.md) | CommunityBCC | community reliability and aggregated label |
+| [chen2013_crowdbt](chen2013_crowdbt.md) | Crowd-BT | Bradley–Terry with annotator quality |
+| [nielsen2003](nielsen2003.md) | Nielsen 2003 | abstract only; Bayesian MI is not generally proper |
+| [murray2018](murray2018.md) | Murray 2018 | proper imputation and between-imputation variance |
+| [rao1996](rao1996.md) | Rao 1996 | abstract only; single-imputation jackknife |
+| [andridge2011](andridge2011.md) | Andridge 2011 | fixed-effects imputation overstates variance |
+| [bailey2020](bailey2020.md) | Bailey et al. 2020 | matched mean, variance depends on clustering |
+| [ludtke2017](ludtke2017.md) | Lüdtke et al. 2017 | ignoring clusters biases the ICC |
+| [drechsler2015](drechsler2015.md) | Drechsler 2015 | dummy indicators versus multilevel imputation |
+| [balasubramanian2026](balasubramanian2026.md) | Ising label aggregation | correct marginals, wrong dependence |
+| [li2026_community_notes](li2026_community_notes.md) | Li & Bakker 2026 | Bradley–Terry logit, SEs clustered by rater |
+| [salinas2026](salinas2026.md) | Salinas et al. 2026 | BT sandwich; clustering is on another logit |
+| [rankjudge2026](rankjudge2026.md) | RankJudge | sandwich clustered by pair, not annotator |
+| [sween2025_unresolved](sween2025_unresolved.md) | SSRN 5991014 | not resolved |
+| [zhu2023](zhu2023.md) | Zhu et al. 2023 | independent comparisons; annotator clustering unshown |
+| [darc2026](darc2026.md) | DARC | own i.i.d. assumption; not a Zhu analysis |
+| [liu2025_reward_uq](liu2025_reward_uq.md) | Liu, Lu & Sun 2025 | reward intervals; i.i.d. samples |
