@@ -74,3 +74,11 @@ Array 0–5 → (ε, seed) ∈
 For Q1 I’m moving from ε-bar comparisons to checkpoint-level scatters of RM accuracy vs next-window true return, with Pearson/Spearman. Even with the current 4 runs, held-out is not monotone with return among successes (ε=0 has higher held-out than 0.05/0.1 but lower return). Train accuracy does not track performance; late held-out / fixed-ref / on-policy do better. I’m expanding this with multi-seed runs.
 
 For Q2 I’m keeping scope narrow: 3 seeds at ε=0.2 and 3 at ε=0 to check whether the collapse replicates, then comparing measurable factors (held-out, fixed-ref, train−heldout gap, Goodhart window counts, etc.) between successful and failed runs.
+
+---
+
+## Update after multi-seed (revised)
+
+ε=0.2 collapse is **seed-dependent** (1/3 failed). Fail 12348 and ok 20011 have nearly identical final held-out (~0.597), so scalar accuracy is not enough.
+
+**Next focus (per postdoc): pair autopsy**, not sweep expansion — see `results/POSTDOC_PAIR_ANALYSIS.md`.

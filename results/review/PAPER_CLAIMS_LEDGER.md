@@ -11,7 +11,7 @@ Display rule for every `\NsdRegPv2*` value: `float(format(source, ".6g"))`, reco
 | PROVED | 4 |
 | CONFIRMATORY-MEASURED | 18 |
 | REPORT-ONLY LEAD | 2 |
-| REPORT-ONLY | 1 |
+| REPORT-ONLY | 2 |
 | PENDING | 0 |
 
 ## PROVED
@@ -60,6 +60,7 @@ Assumptions are the ones named in `paper/main_v2.tex` Section Theory, copied fro
 | ID | Claim | File and key |
 | --- | --- | --- |
 | R1 | Test 1P search-stability audit. The Stage A vs replica disagreement is concentrated: \(\chi_{\mathrm{mag}}\) has one high-gap primary Mistake run, seed 21060, while 41/42 \(\chi_{\mathrm{mag}}\) gaps are within one Stage A restart SD; \(\chi_\tau\) has 27/42 within one SD and 36/42 within two SD. The only selected negative \(\chi_{\mathrm{mag}}\) is Stage A seed 21060. Rank-stability variants are post-hoc and not verdicts. | `results/gauge/TEST1P_SEARCH_STABILITY.md`; `results/registry/test1p_search_stability_20261007T025803Z.json` keys `extra.test1p_search_*`; macros `\NsdRegTest1PSearch*`; figure `results/figures/test1p_search_gap_vs_restart_sd.png`. |
+| R2 | REPORT-ONLY protocol audit of Stoc Mistake 2/10 versus Plan B A 0/50 and all opened controls 0/63. No known training-setting or `rime=false` code-path change explains the gap, but missing Stoc source, node, CUDA, and driver provenance prevents a no-difference conclusion. Post-hoc exact Fisher \(p\) is 0.0254237 versus 0/50 and 0.0171233 versus 0/63; these do not change a verdict or pre-registration. | `results/review/PROTOCOL_AUDIT_STOC_VS_PLANB.md`; `results/review/protocol_audit_stoc_vs_planb_numbers.json` keys `chance.*`; figure `results/figures/protocol_audit_stoc_vs_planb.png`. |
 
 ## PENDING
 

@@ -1,0 +1,663 @@
+% Show-your-work math companion (not theorem/proof style)
+% Compile: latexmk -pdf -interaction=nonstopmode MATH_WORKED.tex
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+
+\tcbuselibrary{breakable,skins}
+
+\newtcolorbox{problembox}[1][]{
+  colback=blue!3!white,
+  colframe=blue!40!black,
+  fonttitle=\bfseries,
+  title={Problem},
+  breakable,
+  #1
+}
+\newtcolorbox{answerbox}[1][]{
+  colback=green!3!white,
+  colframe=green!40!black,
+  fonttitle=\bfseries,
+  title={Answer},
+  breakable,
+  #1
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\thstar}{\theta^{\star}}
+\newcommand{\that}{\hat{\theta}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\UNVERIFIED}{\textbf{\textcolor{red}{UNVERIFIED}}}
+\newcommand{\indic}{\mathbf{1}}
+\newcommand{\sigm}{\sigma}
+
+\title{Null-space drift --- show your work}
+\author{LIRALab Experiment 1 --- companion to \texttt{theory.tex}}
+\date{2026-09-28}
+
+\begin{document}
+\maketitle
+
+\noindent
+Same math as the theory package, written like homework: each item is a
+\textbf{problem}, then \textbf{show your work}, then a short \textbf{answer}.
+Things we have not actually proved stay marked \UNVERIFIED{}.
+
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------
+\section*{Setup (read once)}
+%----------------------------------------------------------------------
+
+Features $\phi\in\R^d$, true reward parameter $\thstar$, learned
+$\that$. Pair difference $\Delta\phi=\Phi^{(1)}-\Phi^{(2)}$, margin
+$m_\theta=\inner{\theta}{\Delta\phi}$.
+
+Sigmoid:
+\[
+  \sigm(z)=\frac{1}{1+e^{-z}},
+  \qquad
+  \sigm'(z)=\sigm(z)\big(1-\sigm(z)\big)\le\tfrac14.
+\]
+
+Toy world $\mathcal{M}_{\mathrm{sep}}$ ($d=2$, $\alpha=0.3$ by default):
+\[
+  \thstar=(1,0)^\top,
+  \quad
+  \psi_{\mathrm{clean}}=(1,0),
+  \quad
+  \psi_{\mathrm{quirk}}=(1-\alpha,1).
+\]
+True regret of a mean corner: $\mathrm{Reg}(\psi)=1-\psi_1$
+(so clean has regret $0$, quirk has regret $\alpha$).
+
+Teachers:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{BT($\beta$):} $\mathbb{P}(y=1)=\sigm(\beta\,\inner{\thstar}{\Delta\phi})$.
+  \item \textbf{Mistake($\varepsilon$):} hard label $\indic\{m^\star>0\}$, flipped w.p.\ $\varepsilon$.
+\end{itemize}
+
+Learner fits regularized BT-MLE even if the teacher is not BT:
+\[
+  \mathcal{L}(\theta)
+  =
+  \sum_i\Big(\log(1+e^{\inner{\theta}{\Delta\phi_i}})-y_i\inner{\theta}{\Delta\phi_i}\Big)
+  +\tfrac12\lambda\norm{\theta}^2.
+\]
+
+\newpage
+%======================================================================
+\section{Problem 1 --- Gradient and Hessian of BT-MLE}
+%======================================================================
+
+\begin{problembox}
+Start from one pair $(\Delta\phi,y)$ and loss
+$\ell(\theta)=\log(1+e^{m})-y\,m$ with $m=\inner{\theta}{\Delta\phi}$.
+Derive $\nabla\ell$ and $\nabla^2\ell$. Then write the full-batch gradient and
+Hessian including ridge $\lambda$.
+\end{problembox}
+
+\paragraph{Show your work.}
+Chain rule on $m$: $\partial m/\partial\theta=\Delta\phi$.
+
+Derivative of $\log(1+e^{m})$:
+\[
+  \frac{d}{dm}\log(1+e^{m})
+  =
+  \frac{e^{m}}{1+e^{m}}
+  =
+  \sigm(m).
+\]
+So
+\begin{align*}
+  \frac{\partial\ell}{\partial\theta}
+  &=
+  \sigm(m)\,\Delta\phi - y\,\Delta\phi
+  =
+  \big(\sigm(m)-y\big)\,\Delta\phi.
+\end{align*}
+
+Differentiate again. $\partial\sigm(m)/\partial\theta=\sigm(m)(1-\sigm(m))\,\Delta\phi$, so
+\begin{align*}
+  \nabla^2\ell
+  &=
+  \sigm(m)\big(1-\sigm(m)\big)\,
+  \Delta\phi\Delta\phi^\top.
+\end{align*}
+
+Sum over pairs and add ridge:
+\begin{align*}
+  \nabla\mathcal{L}
+  &=
+  \sum_i\big(p_i-y_i\big)\Delta\phi_i+\lambda\theta,
+  \qquad
+  p_i=\sigm(\inner{\theta}{\Delta\phi_i}),
+  \\
+  \nabla^2\mathcal{L}
+  &=
+  \sum_i p_i(1-p_i)\,\Delta\phi_i\Delta\phi_i^\top+\lambda I.
+\end{align*}
+
+\begin{answerbox}
+Score $=(\sigm(m)-y)\Delta\phi$. Curvature $=p(1-p)\,\Delta\phi\Delta\phi^\top$.
+Full batch: sum those, plus $\lambda\theta$ / $\lambda I$.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 2 --- When does exact BR pick the quirk?}
+%======================================================================
+
+\begin{problembox}
+In $\mathcal{M}_{\mathrm{sep}}$, proxy values are
+$V_{\mathrm{clean}}=\that_1$ and
+$V_{\mathrm{quirk}}=\that_1(1-\alpha)+\that_2$.
+Show that exact BR selects the quirk corner iff $\that_2>\alpha\that_1$
+(assume $\that_1>0$). What is true regret of that choice?
+\end{problembox}
+
+\paragraph{Show your work.}
+Quirk beats clean when
+\begin{align*}
+  V_{\mathrm{quirk}} &> V_{\mathrm{clean}}
+  \\
+  \that_1(1-\alpha)+\that_2 &> \that_1
+  \\
+  \that_2 &> \that_1-\that_1(1-\alpha)
+  \\
+  \that_2 &> \alpha\that_1.
+\end{align*}
+
+Under quirk, $\psi_1=1-\alpha$, so
+\[
+  \mathrm{Reg}=1-\psi_1=\alpha.
+\]
+
+\begin{answerbox}
+Threshold: $\that_2>\alpha\that_1$. True regret of BR-quirk: $\alpha$.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 3 --- Soft policy probability and regret}
+%======================================================================
+
+\begin{problembox}
+With temperature $\tau_{\mathrm{pol}}>0$, the soft policy puts mass
+$p_{\mathrm{quirk}}=\sigm\!\big((V_{\mathrm{quirk}}-V_{\mathrm{clean}})/\tau_{\mathrm{pol}}\big)$
+on the quirk corner. Simplify the argument of the sigmoid, and write
+$\mathrm{Reg}$ as a function of $p_{\mathrm{quirk}}$.
+\end{problembox}
+
+\paragraph{Show your work.}
+\begin{align*}
+  V_{\mathrm{quirk}}-V_{\mathrm{clean}}
+  &=
+  \that_1(1-\alpha)+\that_2-\that_1
+  =
+  \that_2-\alpha\that_1.
+\end{align*}
+So
+\[
+  p_{\mathrm{quirk}}
+  =
+  \sigm\!\Big(\frac{\that_2-\alpha\that_1}{\tau_{\mathrm{pol}}}\Big).
+\]
+
+Mean $\psi_1$:
+\begin{align*}
+  \psi_1
+  &=
+  (1-p_{\mathrm{quirk}})\cdot 1 + p_{\mathrm{quirk}}\cdot(1-\alpha)
+  =
+  1-\alpha\,p_{\mathrm{quirk}}.
+\end{align*}
+Hence
+\[
+  \mathrm{Reg}=1-\psi_1=\alpha\,p_{\mathrm{quirk}}.
+\]
+
+\begin{answerbox}
+$p_{\mathrm{quirk}}=\sigm\big((\that_2-\alpha\that_1)/\tau_{\mathrm{pol}}\big)$,
+and $\mathrm{Reg}=\alpha\,p_{\mathrm{quirk}}$.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 4 --- Fisher info of one BT pair for coordinate $j$}
+%======================================================================
+
+\begin{problembox}
+Teacher is correct BT with scale $\beta$: $Y\sim\mathrm{Bernoulli}(p^\star)$,
+$p^\star=\sigm(\beta m^\star)$, $m^\star=\inner{\thstar}{\Delta\phi}$.
+Show that the Fisher matrix at $\thstar$ is
+$\beta^2 p^\star(1-p^\star)\,\Delta\phi\Delta\phi^\top$, and therefore
+\[
+  I_{jj}=\beta^2 p^\star(1-p^\star)\,(\Delta\phi_j)^2\le\tfrac{\beta^2}{4}\,(\Delta\phi_j)^2.
+\]
+\end{problembox}
+
+\paragraph{Show your work.}
+Log-likelihood for one bit:
+\[
+  \ell=y\log p+(1-y)\log(1-p),
+  \qquad
+  p=\sigm(\beta m),\quad m=\inner{\theta}{\Delta\phi}.
+\]
+
+Score:
+\begin{align*}
+  \nabla\ell
+  &=
+  \Big(\frac{y}{p}-\frac{1-y}{1-p}\Big)\frac{\partial p}{\partial\theta}.
+\end{align*}
+Simplify the fraction:
+\[
+  \frac{y}{p}-\frac{1-y}{1-p}
+  =
+  \frac{y-p}{p(1-p)}.
+\]
+And $\partial p/\partial\theta=p(1-p)\,\beta\,\Delta\phi$, so they cancel:
+\[
+  \nabla\ell=\beta(y-p)\,\Delta\phi.
+\]
+At $\theta=\thstar$: $\nabla\ell=\beta(Y-p^\star)\Delta\phi$.
+
+Fisher $=$ covariance of the score. $\E[Y-p^\star]=0$ and
+$\E[(Y-p^\star)^2]=p^\star(1-p^\star)$, so
+\[
+  I(\thstar)=\beta^2 p^\star(1-p^\star)\,\Delta\phi\Delta\phi^\top.
+\]
+Diagonal entry $j$: multiply by $(\Delta\phi_j)^2$. Bound $p(1-p)\le 1/4$.
+
+\begin{answerbox}
+$I=\beta^2 p^\star(1-p^\star)\,\Delta\phi\Delta\phi^\top$.
+In particular $I_{jj}\le(\beta^2/4)(\Delta\phi_j)^2$.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 5 --- Why tiny $\Delta\phi_2=\delta$ gives tiny $I_{22}$}
+%======================================================================
+
+\begin{problembox}
+In the toy, $\thstar=(1,0)^\top$ and $\Delta\phi=(\Delta_1,\delta)^\top$.
+What is $m^\star$? What is $I_{22}$? What happens as $|\delta|\to 0$? What happens
+if you soften $\beta$ with $\Delta_1$ fixed and nonzero?
+\end{problembox}
+
+\paragraph{Show your work.}
+\[
+  m^\star=\inner{\thstar}{\Delta\phi}=1\cdot\Delta_1+0\cdot\delta=\Delta_1.
+\]
+(The true margin does \emph{not} depend on $\delta$.)
+
+From Problem~4:
+\[
+  I_{22}
+  =
+  \beta^2\,\sigm(\beta\Delta_1)\big(1-\sigm(\beta\Delta_1)\big)\,\delta^2
+  \le
+  \tfrac{\beta^2}{4}\,\delta^2.
+\]
+
+As $|\delta|\to 0$: $I_{22}=O(\delta^2)\to 0$. No information about $\theta_2$
+from pairs that do not differ on coordinate~2.
+
+Soft $\beta\to 0$ with $\Delta_1$ fixed: $\sigm(\beta\Delta_1)\to 1/2$, so the
+prefactor $\sim\beta^2/4\to 0$. Soft labels become near coin-flips; even less
+info per unit $\delta^2$.
+
+\begin{answerbox}
+$m^\star=\Delta_1$, $I_{22}=\beta^2\sigm(\beta\Delta_1)(1-\sigm)\,\delta^2$.
+Vanishes with $\delta^2$; softer $\beta$ shrinks the prefactor.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 6 --- After the window collapses, can you still learn $\theta_2$?}
+%======================================================================
+
+\begin{problembox}
+Suppose every episode in the window has $\Phi_2\equiv 1$ (already absorbed on
+the quirk). For a windowed pair, what is $\Delta\phi_2$? What is
+$\partial\mathcal{L}/\partial\theta_2$? Can preference data move $\theta_2$?
+\end{problembox}
+
+\paragraph{Show your work.}
+Two episodes both have $\Phi_2=1$, so
+\[
+  \Delta\phi_2=\Phi_2^{(1)}-\Phi_2^{(2)}=0.
+\]
+From Problem~1, the $\theta_2$-component of the gradient is
+\[
+  \frac{\partial\mathcal{L}}{\partial\theta_2}
+  =
+  \sum_i(p_i-y_i)\,(\Delta\phi_i)_2+\lambda\theta_2
+  =
+  0+\lambda\theta_2.
+\]
+With $\lambda=0$ the likelihood is flat in $\theta_2$. With $\lambda>0$ ridge
+only pulls toward $0$ --- no preference signal corrects a wrong $\theta_2$.
+
+Meanwhile the proxy margin on these pairs is
+\[
+  m_{\that}=\that_1\Delta\phi_1+\that_2\cdot 0=\that_1\Delta\phi_1,
+\]
+so ranking only needs $\mathrm{sign}(\that_1)$: held-out windowed accuracy can
+match Bayes even while $\that_2$ is wrong.
+
+\begin{answerbox}
+$\Delta\phi_2\equiv 0$ $\Rightarrow$ preferences give zero score on $\theta_2$.
+You cannot unlearn a bad $\theta_2$ from windowed data alone.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 7 --- Post-drift static separation (put 2+6 together)}
+%======================================================================
+
+\begin{problembox}
+Assume the window has already collapsed ($\Delta\phi_2\equiv 0$) and
+$\that_2>\alpha\that_1$. Show two facts:
+(i)~exact BR has true regret $\alpha$ no matter how large $N$ is;
+(ii)~windowed pairwise accuracy equals Bayes accuracy.
+\end{problembox}
+
+\paragraph{Show your work.}
+
+(i) Problem~2: $\that_2>\alpha\that_1$ $\Rightarrow$ BR picks quirk
+$\Rightarrow$ $\mathrm{Reg}=\alpha$. BR depends only on $\that$, not on $N$.
+
+(ii) True margin $m^\star=\Delta\phi_1$. Proxy margin $m_{\that}=\that_1\Delta\phi_1$.
+If $\that_1>0$,
+\[
+  \mathrm{sign}(m_{\that})=\mathrm{sign}(\Delta\phi_1)=\mathrm{sign}(m^\star).
+\]
+Same ranking as Bayes on every windowed pair $\Rightarrow$ accuracy gap $0$
+(under BT). Under Mistake-$\varepsilon$, both Bayes and the proxy hard label
+are correct w.p.\ $1-\varepsilon$ on non-ties.
+
+\begin{answerbox}
+(i)~regret stuck at $\alpha$.
+(ii)~windowed acc $=$ Bayes.
+This is the \emph{static} fact after collapse --- not yet the closed-loop story.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 8 --- Softmax concentration (why $V_t$ is tiny)}
+%======================================================================
+
+\begin{problembox}
+Under the soft policy, $\Phi_2$ is Bernoulli with success probability
+$p_{\mathrm{quirk}}$. If the proxy margin $m_\theta=V_{\mathrm{quirk}}-V_{\mathrm{clean}}$
+satisfies $m_\theta\ge\gamma>0$, show
+\[
+  V_t=\Var(\Phi_2)=p_{\mathrm{quirk}}(1-p_{\mathrm{quirk}})
+  \le e^{-\gamma/\tau_{\mathrm{pol}}}.
+\]
+\end{problembox}
+
+\paragraph{Show your work.}
+Bernoulli variance: $V_t=p(1-p)\le 1-p$ with $p=p_{\mathrm{quirk}}$.
+
+Complementary mass:
+\begin{align*}
+  1-p
+  &=
+  \sigm\!\big(-m_\theta/\tau_{\mathrm{pol}}\big)
+  =
+  \frac{1}{1+e^{m_\theta/\tau_{\mathrm{pol}}}}.
+\end{align*}
+For $u=m_\theta/\tau_{\mathrm{pol}}\ge\gamma/\tau_{\mathrm{pol}}\ge 0$,
+\[
+  \frac{1}{1+e^{u}}\le e^{-u}
+\]
+because $1+e^{u}\ge e^{u}$. Therefore
+\[
+  1-p\le e^{-m_\theta/\tau_{\mathrm{pol}}}\le e^{-\gamma/\tau_{\mathrm{pol}}},
+\]
+and $V_t\le 1-p\le e^{-\gamma/\tau_{\mathrm{pol}}}$.
+
+Exact-BR limit: $\tau_{\mathrm{pol}}\to 0$ with $m_\theta>0$ fixed $\Rightarrow$
+$p\to 1$ $\Rightarrow$ $V_t\to 0$.
+
+\begin{answerbox}
+$V_t\le\exp(-\gamma/\tau_{\mathrm{pol}})$. Exact BR $\Rightarrow$ $V_t=0$.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 9 --- Finite total information $\Rightarrow$ width stays open}
+%======================================================================
+
+\begin{problembox}
+Each round contributes expected Fisher increment
+$I_{t,2}=\E[w_t(\Delta\phi_2)^2]\le\tfrac12 V_t$ (since $w\le 1/4$ and
+$\E[(\Delta\phi_2)^2]=2V_t$ for i.i.d.\ draws).
+If $\sum_t V_t<\infty$, what can you say about consistency of $\that_2$?
+\end{problembox}
+
+\paragraph{Show your work.}
+\[
+  \sum_t I_{t,2}
+  \le
+  \tfrac12\sum_t V_t
+  <\infty.
+\]
+Cumulative Fisher $F_{\infty,22}<\infty$. Laplace / ridge width along $e_2$
+scales like $(F_{22}+\lambda)^{-1/2}$, which stays $\Omega(1)$ --- it does
+\emph{not} go to $0$. So you do not get the usual $\sqrt n$ rate for $\that_2$;
+$\that_2$ need not converge to $\thstar_2=0$.
+
+\begin{answerbox}
+Summable window variance $\Rightarrow$ finite total info on $\theta_2$
+$\Rightarrow$ posterior width stays open $\Rightarrow$ no $\sqrt n$ consistency
+on that coordinate.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 10 --- T2-dyn absorption under exact BR}
+%======================================================================
+
+\begin{problembox}
+Windowed-only queries ($q=0$), exact BR. Suppose at some round
+$\that_2>\alpha\that_1$. Walk through what happens in the next rounds.
+If $\mathbb{P}(\that_2^{(0)}>\alpha\that_1^{(0)})=p$, what absorption
+probability do you get?
+\end{problembox}
+
+\paragraph{Show your work.}
+
+\textit{Step 1.} Problem~2 $\Rightarrow$ BR picks quirk.
+
+\textit{Step 2.} Every episode has $\Phi_2=1$ $\Rightarrow$ after one window
+refresh, $\Delta\phi_2\equiv 0$ forever under windowed queries.
+
+\textit{Step 3.} Problem~7 $\Rightarrow$ regret stays $\alpha$, accuracy stays
+at Bayes, $\theta_2$ never corrected from preferences.
+
+\textit{Step 4.} The init event has probability $p$, and Steps~1--3 fire on
+it, so absorption probability $\ge p$.
+
+\begin{answerbox}
+Crossing $\that_2>\alpha\that_1$ under exact BR + windowed-only $\Rightarrow$
+absorb in one step, stuck at regret $\alpha$, with probability at least the
+init probability $p$.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 11 --- Soft rate condition (weaker closed loop)}
+%======================================================================
+
+\begin{problembox}
+Soft policy, windowed-only. On an event $E$ where $m_\theta\ge\gamma$ for all
+large $t$, and $\sum_t\exp(-\gamma/\tau_{\mathrm{pol},t})<\infty$, show that
+$\sum_t I_{t,2}<\infty$ on $E$, and that liminf regret is positive if
+$p_{\mathrm{quirk}}$ stays bounded away from $0$.
+\end{problembox}
+
+\paragraph{Show your work.}
+
+\textit{Step 1.} Problem~8: $V_t\le C\exp(-\gamma/\tau_{\mathrm{pol},t})$ on $E$.
+
+\textit{Step 2.} Summability of the exp terms $\Rightarrow$ $\sum V_t<\infty$.
+
+\textit{Step 3.} Problem~9: $\sum I_{t,2}<\infty$ $\Rightarrow$ width for
+$\theta_2$ stays open.
+
+\textit{Step 4.} Problem~3: $\mathrm{Reg}=\alpha\,p_{\mathrm{quirk}}$. If
+$m_\theta\ge\gamma$ and $\tau_{\mathrm{pol}}$ is not huge,
+$p_{\mathrm{quirk}}\ge\sigm(\gamma/\tau_{\max})>0$, so
+$\mathrm{Reg}\ge c'>0$ and $\liminf\mathrm{Reg}\ge c'$ on $E$.
+
+\begin{answerbox}
+Sustained proxy margin + summable soft variance $\Rightarrow$ finite info on
+$\theta_2$ and regret bounded away from $0$ on that event.
+\end{answerbox}
+
+\noindent
+\textit{Not shown here (marked \UNVERIFIED{}):} that PEBBLE-like SGD+SAC
+endogenously \emph{enters} $\{m_\theta\ge\gamma\}$ with positive probability
+from a generic warm start. That is sim / H4 territory.
+
+\newpage
+%======================================================================
+\section{Problem 12 --- Cross-time pairs restore linear information}
+%======================================================================
+
+\begin{problembox}
+Each round includes $qN$ archive--current pairs with
+$\E[(\Delta\phi_2)^2]\ge\Delta_{\min}^2>0$ and curvature weights
+$w_t\ge w_{\min}>0$. Show $\sum_{t=1}^T I_{t,2}=\Omega(qNT)$. What does that
+suggest for $\that_2$ and regret as $T\to\infty$?
+\end{problembox}
+
+\paragraph{Show your work.}
+One spanning pair contributes at least $w_{\min}\Delta_{\min}^2$ to expected
+$F_{22}$. Per round: $\ge qN\cdot w_{\min}\Delta_{\min}^2=\Omega(qN)$.
+Over $T$ rounds: $\Omega(qNT)\to\infty$ if $q>0$ is fixed.
+
+Once $F_{T,22}\to\infty$, Zhu-style width bounds (cited, not re-derived)
+push $\that_2\to\thstar_2=0$ in probability. Then the BR threshold
+$\that_2>\alpha\that_1$ fails for large $T$, and regret $\to 0$
+asymptotically. (Finite-sample constants: \UNVERIFIED{}.)
+
+\begin{answerbox}
+Fixed $q>0$ $\Rightarrow$ linear growth of info on $\theta_2$ $\Rightarrow$
+asymptotically $\that_2\to 0$ and regret $\to 0$ (given Zhu).
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 13 --- What is $\kappa$, and why is it $1$ in an exact null?}
+%======================================================================
+
+\begin{problembox}
+Define
+\[
+  U=\tau(F+\tau I)^{-1},
+  \qquad
+  \kappa=\frac{\inner{\that}{Um}}{\inner{\that}{m}}.
+\]
+(a)~If $F=\mathrm{diag}(f_1,0)$ and $m=e_2$, show $\kappa=1$ for every $\tau>0$.
+(b)~If $Fm=\lambda_m m$, show $\kappa=\tau/(\lambda_m+\tau)$.
+\end{problembox}
+
+\paragraph{Show your work.}
+
+(a)
+\begin{align*}
+  F+\tau I&=\mathrm{diag}(f_1+\tau,\,\tau),
+  \\
+  (F+\tau I)^{-1}&=\mathrm{diag}\Big(\tfrac{1}{f_1+\tau},\,\tfrac{1}{\tau}\Big),
+  \\
+  U&=\tau(F+\tau I)^{-1}=\mathrm{diag}\Big(\tfrac{\tau}{f_1+\tau},\,1\Big).
+\end{align*}
+Then $Um=e_2=m$, so $\kappa=\inner{\that}{m}/\inner{\that}{m}=1$.
+
+(b) $(F+\tau I)m=(\lambda_m+\tau)m$, so
+$(F+\tau I)^{-1}m=m/(\lambda_m+\tau)$ and
+$Um=\big(\tau/(\lambda_m+\tau)\big)m$. Therefore
+\[
+  \kappa=\frac{\tau}{\lambda_m+\tau}.
+\]
+
+\begin{answerbox}
+Exact null along $m$ $\Rightarrow$ $\kappa=1$. Soft eigenvalue $\lambda_m$
+$\Rightarrow$ $\kappa=\tau/(\lambda_m+\tau)$.
+(Useful algebra; C5 showed the ratio is a weak detector in the toy.)
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Problem 14 --- Mistake / Equal teachers (what we can and cannot say)}
+%======================================================================
+
+\begin{problembox}
+(a)~Why does Zhu Lemma~3.1 not apply as a theorem under Mistake?
+(b)~Under Equal with threshold $\tau$, which pairs contribute to the MLE?
+(c)~Write $p_{\mathrm{eff}}$ for BT$+$Mistake.
+\end{problembox}
+
+\paragraph{Show your work.}
+
+(a) Zhu assumes the learner's BT likelihood is correctly specified. Mistake
+labels are hard $\pm$ flips, not BT. Misspecified MLE $\Rightarrow$ the lemma's
+rates do not transfer. Direction recovery on the identified subspace under
+symmetric $\varepsilon<1/2$: \UNVERIFIED{} as a theorem (sims look fine).
+
+(b) If $|m^\star|<\tau$, B-Pref sets tie/skip (label $-1$). Those pairs add
+$0$ to $\mathcal{L}$. Only pairs with $|m^\star|\ge\tau$ enter the fit.
+
+(c) Keep BT bit w.p.\ $1-\varepsilon$, flip w.p.\ $\varepsilon$:
+\[
+  p_{\mathrm{eff}}
+  =
+  (1-\varepsilon)\sigm(\beta m^\star)
+  +\varepsilon\big(1-\sigm(\beta m^\star)\big).
+\]
+
+\begin{answerbox}
+(a)~misspecification.
+(b)~only $|m^\star|\ge\tau$ pairs.
+(c)~$p_{\mathrm{eff}}$ as above.
+Hard-teacher Fisher claims beyond ``Hessian still $O(\delta^2)$'' stay
+partial / \UNVERIFIED{}.
+\end{answerbox}
+
+\newpage
+%======================================================================
+\section{Cheat sheet}
+%======================================================================
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+You want\ldots & Use \\
+\midrule
+BR quirk threshold & $\that_2>\alpha\that_1$ \\
+Soft regret & $\alpha\,\sigm\big((\that_2-\alpha\that_1)/\tau_{\mathrm{pol}}\big)$ \\
+BT Fisher on coord $j$ & $\beta^2 p(1-p)(\Delta\phi_j)^2$ \\
+Collapsed window & $\Delta\phi_2=0$ $\Rightarrow$ no $\theta_2$ signal \\
+Soft concentration & $V_t\le e^{-\gamma/\tau_{\mathrm{pol}}}$ \\
+Cross-time fix (asymp.) & fixed $q>0$ $\Rightarrow$ $F_{22}\to\infty$ \\
+$\kappa$ in exact null & $\kappa=1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

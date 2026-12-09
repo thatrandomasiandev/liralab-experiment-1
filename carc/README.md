@@ -66,6 +66,8 @@ Then set `CARC_ACCOUNT` / `CARC_PARTITION` in `carc/env.sh` accordingly.
 | `jobs/baseline_pebble_walker_oracle.job` | Paper-default Walker Oracle run |
 | `jobs/causal_pebble_walker_oracle.job` | 500k Oracle + causal instrumentation |
 | `jobs/causal_pebble_walker_mistake_sweep.job` | Array: ε∈{0,0.05,0.1,0.2} + causal metrics |
+| `jobs/causal_pebble_walker_multiseed.job` | Dev multi-seed ε∈{0,0.2} (metric design only) |
+| `jobs/causal_pebble_walker_heldout.job` | Fork A held-out ε=0.2 seeds 21021–21023 — see `results/HELD_OUT_FREEZE_RM_GRID_PLAN.md` |
 
 ### Causal experiment outputs (per Hydra run dir)
 
